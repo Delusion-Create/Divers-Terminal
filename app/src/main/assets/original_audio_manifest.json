@@ -1,0 +1,1189 @@
+﻿{
+    "generatedAt":  "2026-07-23T19:20:04+08:00",
+    "sourceRoot":  "artifacts/audio/original-game",
+    "count":  197,
+    "files":  [
+                  {
+                      "kind":  "helldiver",
+                      "resource":  "og_helldiver_zh_v1_sentry",
+                      "source":  "bilingual-ready/ogg/cn/voice_1/sentry_1057120975.ogg",
+                      "bytes":  12151
+                  },
+                  {
+                      "kind":  "helldiver",
+                      "resource":  "og_helldiver_zh_v1_support_weapon",
+                      "source":  "bilingual-ready/ogg/cn/voice_1/support_weapon_781611125.ogg",
+                      "bytes":  14175
+                  },
+                  {
+                      "kind":  "helldiver",
+                      "resource":  "og_helldiver_zh_v1_vehicle",
+                      "source":  "bilingual-ready/ogg/cn/voice_1/vehicle_914921890.ogg",
+                      "bytes":  12515
+                  },
+                  {
+                      "kind":  "helldiver",
+                      "resource":  "og_helldiver_zh_v1_walker",
+                      "source":  "bilingual-ready/ogg/cn/voice_1/walker_575207847.ogg",
+                      "bytes":  13501
+                  },
+                  {
+                      "kind":  "helldiver",
+                      "resource":  "og_helldiver_zh_v1_equipment",
+                      "source":  "bilingual-ready/ogg/cn/voice_1/equipment_1027557664.ogg",
+                      "bytes":  15071
+                  },
+                  {
+                      "kind":  "helldiver",
+                      "resource":  "og_helldiver_zh_v1_fortifications",
+                      "source":  "bilingual-ready/ogg/cn/voice_1/fortifications_231953321.ogg",
+                      "bytes":  16968
+                  },
+                  {
+                      "kind":  "helldiver",
+                      "resource":  "og_helldiver_zh_v1_supplies",
+                      "source":  "bilingual-ready/ogg/cn/voice_1/supplies_35923071.ogg",
+                      "bytes":  11767
+                  },
+                  {
+                      "kind":  "helldiver",
+                      "resource":  "og_helldiver_zh_v1_hellbomb",
+                      "source":  "bilingual-ready/ogg/cn/voice_1/hellbomb_481945775.ogg",
+                      "bytes":  18819
+                  },
+                  {
+                      "kind":  "helldiver",
+                      "resource":  "og_helldiver_zh_v1_eagle",
+                      "source":  "bilingual-ready/ogg/cn/voice_1/eagle_424024702.ogg",
+                      "bytes":  11204
+                  },
+                  {
+                      "kind":  "helldiver",
+                      "resource":  "og_helldiver_zh_v1_orbital",
+                      "source":  "bilingual-ready/ogg/cn/voice_1/orbital_760043731.ogg",
+                      "bytes":  16988
+                  },
+                  {
+                      "kind":  "helldiver",
+                      "resource":  "og_helldiver_zh_v1_reinforcements",
+                      "source":  "bilingual-ready/ogg/cn/voice_1/reinforcements_296479566.ogg",
+                      "bytes":  13943
+                  },
+                  {
+                      "kind":  "helldiver",
+                      "resource":  "og_helldiver_zh_v1_sos",
+                      "source":  "bilingual-ready/ogg/cn/voice_1/sos_343286213.ogg",
+                      "bytes":  13766
+                  },
+                  {
+                      "kind":  "helldiver",
+                      "resource":  "og_helldiver_zh_v1_stratagem_selected",
+                      "source":  "bilingual-ready/ogg/cn/voice_1/stratagem_selected_21572332.ogg",
+                      "bytes":  17635
+                  },
+                  {
+                      "kind":  "helldiver",
+                      "resource":  "og_helldiver_zh_v2_sentry",
+                      "source":  "bilingual-ready/ogg/cn/voice_2/sentry_957892801.ogg",
+                      "bytes":  10637
+                  },
+                  {
+                      "kind":  "helldiver",
+                      "resource":  "og_helldiver_zh_v2_support_weapon",
+                      "source":  "bilingual-ready/ogg/cn/voice_2/support_weapon_12276062.ogg",
+                      "bytes":  13182
+                  },
+                  {
+                      "kind":  "helldiver",
+                      "resource":  "og_helldiver_zh_v2_vehicle",
+                      "source":  "bilingual-ready/ogg/cn/voice_2/vehicle_616648806.ogg",
+                      "bytes":  12966
+                  },
+                  {
+                      "kind":  "helldiver",
+                      "resource":  "og_helldiver_zh_v2_walker",
+                      "source":  "bilingual-ready/ogg/cn/voice_2/walker_304931915.ogg",
+                      "bytes":  15326
+                  },
+                  {
+                      "kind":  "helldiver",
+                      "resource":  "og_helldiver_zh_v2_equipment",
+                      "source":  "bilingual-ready/ogg/cn/voice_2/equipment_484322970.ogg",
+                      "bytes":  10799
+                  },
+                  {
+                      "kind":  "helldiver",
+                      "resource":  "og_helldiver_zh_v2_fortifications",
+                      "source":  "bilingual-ready/ogg/cn/voice_2/fortifications_604431459.ogg",
+                      "bytes":  15481
+                  },
+                  {
+                      "kind":  "helldiver",
+                      "resource":  "og_helldiver_zh_v2_supplies",
+                      "source":  "bilingual-ready/ogg/cn/voice_2/supplies_1039654282.ogg",
+                      "bytes":  16612
+                  },
+                  {
+                      "kind":  "helldiver",
+                      "resource":  "og_helldiver_zh_v2_hellbomb",
+                      "source":  "bilingual-ready/ogg/cn/voice_2/hellbomb_6877096.ogg",
+                      "bytes":  14123
+                  },
+                  {
+                      "kind":  "helldiver",
+                      "resource":  "og_helldiver_zh_v2_eagle",
+                      "source":  "bilingual-ready/ogg/cn/voice_2/eagle_84853689.ogg",
+                      "bytes":  12795
+                  },
+                  {
+                      "kind":  "helldiver",
+                      "resource":  "og_helldiver_zh_v2_orbital",
+                      "source":  "bilingual-ready/ogg/cn/voice_2/orbital_387756662.ogg",
+                      "bytes":  15066
+                  },
+                  {
+                      "kind":  "helldiver",
+                      "resource":  "og_helldiver_zh_v2_reinforcements",
+                      "source":  "bilingual-ready/ogg/cn/voice_2/reinforcements_217561099.ogg",
+                      "bytes":  14586
+                  },
+                  {
+                      "kind":  "helldiver",
+                      "resource":  "og_helldiver_zh_v2_sos",
+                      "source":  "bilingual-ready/ogg/cn/voice_2/sos_958194987.ogg",
+                      "bytes":  13095
+                  },
+                  {
+                      "kind":  "helldiver",
+                      "resource":  "og_helldiver_zh_v2_stratagem_selected",
+                      "source":  "bilingual-ready/ogg/cn/voice_2/stratagem_selected_140959319.ogg",
+                      "bytes":  14405
+                  },
+                  {
+                      "kind":  "helldiver",
+                      "resource":  "og_helldiver_zh_v3_sentry",
+                      "source":  "bilingual-ready/ogg/cn/voice_3/sentry_35754374.ogg",
+                      "bytes":  15918
+                  },
+                  {
+                      "kind":  "helldiver",
+                      "resource":  "og_helldiver_zh_v3_support_weapon",
+                      "source":  "bilingual-ready/ogg/cn/voice_3/support_weapon_1043739846.ogg",
+                      "bytes":  17036
+                  },
+                  {
+                      "kind":  "helldiver",
+                      "resource":  "og_helldiver_zh_v3_vehicle",
+                      "source":  "bilingual-ready/ogg/cn/voice_3/vehicle_339129899.ogg",
+                      "bytes":  15128
+                  },
+                  {
+                      "kind":  "helldiver",
+                      "resource":  "og_helldiver_zh_v3_walker",
+                      "source":  "bilingual-ready/ogg/cn/voice_3/walker_865413505.ogg",
+                      "bytes":  12798
+                  },
+                  {
+                      "kind":  "helldiver",
+                      "resource":  "og_helldiver_zh_v3_equipment",
+                      "source":  "bilingual-ready/ogg/cn/voice_3/equipment_711298268.ogg",
+                      "bytes":  14035
+                  },
+                  {
+                      "kind":  "helldiver",
+                      "resource":  "og_helldiver_zh_v3_fortifications",
+                      "source":  "bilingual-ready/ogg/cn/voice_3/fortifications_533371132.ogg",
+                      "bytes":  17483
+                  },
+                  {
+                      "kind":  "helldiver",
+                      "resource":  "og_helldiver_zh_v3_supplies",
+                      "source":  "bilingual-ready/ogg/cn/voice_3/supplies_785705539.ogg",
+                      "bytes":  13356
+                  },
+                  {
+                      "kind":  "helldiver",
+                      "resource":  "og_helldiver_zh_v3_hellbomb",
+                      "source":  "bilingual-ready/ogg/cn/voice_3/hellbomb_874464078.ogg",
+                      "bytes":  14929
+                  },
+                  {
+                      "kind":  "helldiver",
+                      "resource":  "og_helldiver_zh_v3_eagle",
+                      "source":  "bilingual-ready/ogg/cn/voice_3/eagle_297653455.ogg",
+                      "bytes":  15264
+                  },
+                  {
+                      "kind":  "helldiver",
+                      "resource":  "og_helldiver_zh_v3_orbital",
+                      "source":  "bilingual-ready/ogg/cn/voice_3/orbital_988004239.ogg",
+                      "bytes":  15656
+                  },
+                  {
+                      "kind":  "helldiver",
+                      "resource":  "og_helldiver_zh_v3_reinforcements",
+                      "source":  "bilingual-ready/ogg/cn/voice_3/reinforcements_123004202.ogg",
+                      "bytes":  16703
+                  },
+                  {
+                      "kind":  "helldiver",
+                      "resource":  "og_helldiver_zh_v3_sos",
+                      "source":  "bilingual-ready/ogg/cn/voice_3/sos_420081115.ogg",
+                      "bytes":  18787
+                  },
+                  {
+                      "kind":  "helldiver",
+                      "resource":  "og_helldiver_zh_v3_stratagem_selected",
+                      "source":  "bilingual-ready/ogg/cn/voice_3/stratagem_selected_793646676.ogg",
+                      "bytes":  20374
+                  },
+                  {
+                      "kind":  "helldiver",
+                      "resource":  "og_helldiver_zh_v4_sentry",
+                      "source":  "bilingual-ready/ogg/cn/voice_4/sentry_68452007.ogg",
+                      "bytes":  12298
+                  },
+                  {
+                      "kind":  "helldiver",
+                      "resource":  "og_helldiver_zh_v4_support_weapon",
+                      "source":  "bilingual-ready/ogg/cn/voice_4/support_weapon_528171569.ogg",
+                      "bytes":  12858
+                  },
+                  {
+                      "kind":  "helldiver",
+                      "resource":  "og_helldiver_zh_v4_vehicle",
+                      "source":  "bilingual-ready/ogg/cn/voice_4/vehicle_746803624.ogg",
+                      "bytes":  12665
+                  },
+                  {
+                      "kind":  "helldiver",
+                      "resource":  "og_helldiver_zh_v4_walker",
+                      "source":  "bilingual-ready/ogg/cn/voice_4/walker_62199849.ogg",
+                      "bytes":  12344
+                  },
+                  {
+                      "kind":  "helldiver",
+                      "resource":  "og_helldiver_zh_v4_equipment",
+                      "source":  "bilingual-ready/ogg/cn/voice_4/equipment_796127560.ogg",
+                      "bytes":  12131
+                  },
+                  {
+                      "kind":  "helldiver",
+                      "resource":  "og_helldiver_zh_v4_fortifications",
+                      "source":  "bilingual-ready/ogg/cn/voice_4/fortifications_994883222.ogg",
+                      "bytes":  16184
+                  },
+                  {
+                      "kind":  "helldiver",
+                      "resource":  "og_helldiver_zh_v4_supplies",
+                      "source":  "bilingual-ready/ogg/cn/voice_4/supplies_293898266.ogg",
+                      "bytes":  14540
+                  },
+                  {
+                      "kind":  "helldiver",
+                      "resource":  "og_helldiver_zh_v4_hellbomb",
+                      "source":  "bilingual-ready/ogg/cn/voice_4/hellbomb_494342968.ogg",
+                      "bytes":  16194
+                  },
+                  {
+                      "kind":  "helldiver",
+                      "resource":  "og_helldiver_zh_v4_eagle",
+                      "source":  "bilingual-ready/ogg/cn/voice_4/eagle_580537021.ogg",
+                      "bytes":  13203
+                  },
+                  {
+                      "kind":  "helldiver",
+                      "resource":  "og_helldiver_zh_v4_orbital",
+                      "source":  "bilingual-ready/ogg/cn/voice_4/orbital_12129155.ogg",
+                      "bytes":  14811
+                  },
+                  {
+                      "kind":  "helldiver",
+                      "resource":  "og_helldiver_zh_v4_reinforcements",
+                      "source":  "bilingual-ready/ogg/cn/voice_4/reinforcements_526183175.ogg",
+                      "bytes":  14149
+                  },
+                  {
+                      "kind":  "helldiver",
+                      "resource":  "og_helldiver_zh_v4_sos",
+                      "source":  "bilingual-ready/ogg/cn/voice_4/sos_939087476.ogg",
+                      "bytes":  12041
+                  },
+                  {
+                      "kind":  "helldiver",
+                      "resource":  "og_helldiver_zh_v4_stratagem_selected",
+                      "source":  "bilingual-ready/ogg/cn/voice_4/stratagem_selected_681540126.ogg",
+                      "bytes":  11952
+                  },
+                  {
+                      "kind":  "helldiver",
+                      "resource":  "og_helldiver_en_v1_sentry",
+                      "source":  "bilingual-ready/ogg/en/voice_1/sentry_276406368.ogg",
+                      "bytes":  13061
+                  },
+                  {
+                      "kind":  "helldiver",
+                      "resource":  "og_helldiver_en_v1_support_weapon",
+                      "source":  "bilingual-ready/ogg/en/voice_1/support_weapon_101875389.ogg",
+                      "bytes":  14525
+                  },
+                  {
+                      "kind":  "helldiver",
+                      "resource":  "og_helldiver_en_v1_vehicle",
+                      "source":  "bilingual-ready/ogg/en/voice_1/vehicle_105223085.ogg",
+                      "bytes":  13486
+                  },
+                  {
+                      "kind":  "helldiver",
+                      "resource":  "og_helldiver_en_v1_walker",
+                      "source":  "bilingual-ready/ogg/en/voice_1/walker_174928212.ogg",
+                      "bytes":  13790
+                  },
+                  {
+                      "kind":  "helldiver",
+                      "resource":  "og_helldiver_en_v1_equipment",
+                      "source":  "bilingual-ready/ogg/en/voice_1/equipment_435368324.ogg",
+                      "bytes":  14262
+                  },
+                  {
+                      "kind":  "helldiver",
+                      "resource":  "og_helldiver_en_v1_fortifications",
+                      "source":  "bilingual-ready/ogg/en/voice_1/fortifications_301757512.ogg",
+                      "bytes":  16361
+                  },
+                  {
+                      "kind":  "helldiver",
+                      "resource":  "og_helldiver_en_v1_supplies",
+                      "source":  "bilingual-ready/ogg/en/voice_1/supplies_252921981.ogg",
+                      "bytes":  12873
+                  },
+                  {
+                      "kind":  "helldiver",
+                      "resource":  "og_helldiver_en_v1_hellbomb",
+                      "source":  "bilingual-ready/ogg/en/voice_1/hellbomb_644137687.ogg",
+                      "bytes":  18118
+                  },
+                  {
+                      "kind":  "helldiver",
+                      "resource":  "og_helldiver_en_v1_eagle",
+                      "source":  "bilingual-ready/ogg/en/voice_1/eagle_382178504.ogg",
+                      "bytes":  12820
+                  },
+                  {
+                      "kind":  "helldiver",
+                      "resource":  "og_helldiver_en_v1_orbital",
+                      "source":  "bilingual-ready/ogg/en/voice_1/orbital_164263648.ogg",
+                      "bytes":  17962
+                  },
+                  {
+                      "kind":  "helldiver",
+                      "resource":  "og_helldiver_en_v1_reinforcements",
+                      "source":  "bilingual-ready/ogg/en/voice_1/reinforcements_171978726.ogg",
+                      "bytes":  15015
+                  },
+                  {
+                      "kind":  "helldiver",
+                      "resource":  "og_helldiver_en_v1_sos",
+                      "source":  "bilingual-ready/ogg/en/voice_1/sos_736142849.ogg",
+                      "bytes":  16612
+                  },
+                  {
+                      "kind":  "helldiver",
+                      "resource":  "og_helldiver_en_v1_stratagem_selected",
+                      "source":  "bilingual-ready/ogg/en/voice_1/stratagem_selected_929135473.ogg",
+                      "bytes":  18197
+                  },
+                  {
+                      "kind":  "helldiver",
+                      "resource":  "og_helldiver_en_v2_sentry",
+                      "source":  "bilingual-ready/ogg/en/voice_2/sentry_585323341.ogg",
+                      "bytes":  12959
+                  },
+                  {
+                      "kind":  "helldiver",
+                      "resource":  "og_helldiver_en_v2_support_weapon",
+                      "source":  "bilingual-ready/ogg/en/voice_2/support_weapon_534019384.ogg",
+                      "bytes":  15631
+                  },
+                  {
+                      "kind":  "helldiver",
+                      "resource":  "og_helldiver_en_v2_vehicle",
+                      "source":  "bilingual-ready/ogg/en/voice_2/vehicle_94265732.ogg",
+                      "bytes":  13312
+                  },
+                  {
+                      "kind":  "helldiver",
+                      "resource":  "og_helldiver_en_v2_walker",
+                      "source":  "bilingual-ready/ogg/en/voice_2/walker_154668240.ogg",
+                      "bytes":  16822
+                  },
+                  {
+                      "kind":  "helldiver",
+                      "resource":  "og_helldiver_en_v2_equipment",
+                      "source":  "bilingual-ready/ogg/en/voice_2/equipment_65822909.ogg",
+                      "bytes":  14439
+                  },
+                  {
+                      "kind":  "helldiver",
+                      "resource":  "og_helldiver_en_v2_fortifications",
+                      "source":  "bilingual-ready/ogg/en/voice_2/fortifications_41998894.ogg",
+                      "bytes":  16726
+                  },
+                  {
+                      "kind":  "helldiver",
+                      "resource":  "og_helldiver_en_v2_supplies",
+                      "source":  "bilingual-ready/ogg/en/voice_2/supplies_167572197.ogg",
+                      "bytes":  15879
+                  },
+                  {
+                      "kind":  "helldiver",
+                      "resource":  "og_helldiver_en_v2_hellbomb",
+                      "source":  "bilingual-ready/ogg/en/voice_2/hellbomb_81357313.ogg",
+                      "bytes":  13647
+                  },
+                  {
+                      "kind":  "helldiver",
+                      "resource":  "og_helldiver_en_v2_eagle",
+                      "source":  "bilingual-ready/ogg/en/voice_2/eagle_629131918.ogg",
+                      "bytes":  11697
+                  },
+                  {
+                      "kind":  "helldiver",
+                      "resource":  "og_helldiver_en_v2_orbital",
+                      "source":  "bilingual-ready/ogg/en/voice_2/orbital_494363541.ogg",
+                      "bytes":  15569
+                  },
+                  {
+                      "kind":  "helldiver",
+                      "resource":  "og_helldiver_en_v2_reinforcements",
+                      "source":  "bilingual-ready/ogg/en/voice_2/reinforcements_177934.ogg",
+                      "bytes":  16689
+                  },
+                  {
+                      "kind":  "helldiver",
+                      "resource":  "og_helldiver_en_v2_sos",
+                      "source":  "bilingual-ready/ogg/en/voice_2/sos_42414475.ogg",
+                      "bytes":  13916
+                  },
+                  {
+                      "kind":  "helldiver",
+                      "resource":  "og_helldiver_en_v2_stratagem_selected",
+                      "source":  "bilingual-ready/ogg/en/voice_2/stratagem_selected_290429774.ogg",
+                      "bytes":  13276
+                  },
+                  {
+                      "kind":  "helldiver",
+                      "resource":  "og_helldiver_en_v3_sentry",
+                      "source":  "bilingual-ready/ogg/en/voice_3/sentry_10816314.ogg",
+                      "bytes":  15597
+                  },
+                  {
+                      "kind":  "helldiver",
+                      "resource":  "og_helldiver_en_v3_support_weapon",
+                      "source":  "bilingual-ready/ogg/en/voice_3/support_weapon_896056074.ogg",
+                      "bytes":  16999
+                  },
+                  {
+                      "kind":  "helldiver",
+                      "resource":  "og_helldiver_en_v3_vehicle",
+                      "source":  "bilingual-ready/ogg/en/voice_3/vehicle_84972749.ogg",
+                      "bytes":  15283
+                  },
+                  {
+                      "kind":  "helldiver",
+                      "resource":  "og_helldiver_en_v3_walker",
+                      "source":  "bilingual-ready/ogg/en/voice_3/walker_650401266.ogg",
+                      "bytes":  12177
+                  },
+                  {
+                      "kind":  "helldiver",
+                      "resource":  "og_helldiver_en_v3_equipment",
+                      "source":  "bilingual-ready/ogg/en/voice_3/equipment_400019257.ogg",
+                      "bytes":  12441
+                  },
+                  {
+                      "kind":  "helldiver",
+                      "resource":  "og_helldiver_en_v3_fortifications",
+                      "source":  "bilingual-ready/ogg/en/voice_3/fortifications_111779683.ogg",
+                      "bytes":  17496
+                  },
+                  {
+                      "kind":  "helldiver",
+                      "resource":  "og_helldiver_en_v3_supplies",
+                      "source":  "bilingual-ready/ogg/en/voice_3/supplies_877840955.ogg",
+                      "bytes":  13016
+                  },
+                  {
+                      "kind":  "helldiver",
+                      "resource":  "og_helldiver_en_v3_hellbomb",
+                      "source":  "bilingual-ready/ogg/en/voice_3/hellbomb_758092443.ogg",
+                      "bytes":  12459
+                  },
+                  {
+                      "kind":  "helldiver",
+                      "resource":  "og_helldiver_en_v3_eagle",
+                      "source":  "bilingual-ready/ogg/en/voice_3/eagle_1018709824.ogg",
+                      "bytes":  12623
+                  },
+                  {
+                      "kind":  "helldiver",
+                      "resource":  "og_helldiver_en_v3_orbital",
+                      "source":  "bilingual-ready/ogg/en/voice_3/orbital_236060950.ogg",
+                      "bytes":  15402
+                  },
+                  {
+                      "kind":  "helldiver",
+                      "resource":  "og_helldiver_en_v3_reinforcements",
+                      "source":  "bilingual-ready/ogg/en/voice_3/reinforcements_537981685.ogg",
+                      "bytes":  14617
+                  },
+                  {
+                      "kind":  "helldiver",
+                      "resource":  "og_helldiver_en_v3_sos",
+                      "source":  "bilingual-ready/ogg/en/voice_3/sos_532545887.ogg",
+                      "bytes":  19544
+                  },
+                  {
+                      "kind":  "helldiver",
+                      "resource":  "og_helldiver_en_v3_stratagem_selected",
+                      "source":  "bilingual-ready/ogg/en/voice_3/stratagem_selected_280426868.ogg",
+                      "bytes":  20117
+                  },
+                  {
+                      "kind":  "helldiver",
+                      "resource":  "og_helldiver_en_v4_sentry",
+                      "source":  "bilingual-ready/ogg/en/voice_4/sentry_650568740.ogg",
+                      "bytes":  13937
+                  },
+                  {
+                      "kind":  "helldiver",
+                      "resource":  "og_helldiver_en_v4_support_weapon",
+                      "source":  "bilingual-ready/ogg/en/voice_4/support_weapon_233671907.ogg",
+                      "bytes":  14475
+                  },
+                  {
+                      "kind":  "helldiver",
+                      "resource":  "og_helldiver_en_v4_vehicle",
+                      "source":  "bilingual-ready/ogg/en/voice_4/vehicle_93169872.ogg",
+                      "bytes":  12464
+                  },
+                  {
+                      "kind":  "helldiver",
+                      "resource":  "og_helldiver_en_v4_walker",
+                      "source":  "bilingual-ready/ogg/en/voice_4/walker_172278407.ogg",
+                      "bytes":  12370
+                  },
+                  {
+                      "kind":  "helldiver",
+                      "resource":  "og_helldiver_en_v4_equipment",
+                      "source":  "bilingual-ready/ogg/en/voice_4/equipment_416342814.ogg",
+                      "bytes":  12825
+                  },
+                  {
+                      "kind":  "helldiver",
+                      "resource":  "og_helldiver_en_v4_fortifications",
+                      "source":  "bilingual-ready/ogg/en/voice_4/fortifications_113016375.ogg",
+                      "bytes":  18830
+                  },
+                  {
+                      "kind":  "helldiver",
+                      "resource":  "og_helldiver_en_v4_supplies",
+                      "source":  "bilingual-ready/ogg/en/voice_4/supplies_155259533.ogg",
+                      "bytes":  13742
+                  },
+                  {
+                      "kind":  "helldiver",
+                      "resource":  "og_helldiver_en_v4_hellbomb",
+                      "source":  "bilingual-ready/ogg/en/voice_4/hellbomb_975518568.ogg",
+                      "bytes":  15901
+                  },
+                  {
+                      "kind":  "helldiver",
+                      "resource":  "og_helldiver_en_v4_eagle",
+                      "source":  "bilingual-ready/ogg/en/voice_4/eagle_825600556.ogg",
+                      "bytes":  12763
+                  },
+                  {
+                      "kind":  "helldiver",
+                      "resource":  "og_helldiver_en_v4_orbital",
+                      "source":  "bilingual-ready/ogg/en/voice_4/orbital_56507628.ogg",
+                      "bytes":  15594
+                  },
+                  {
+                      "kind":  "helldiver",
+                      "resource":  "og_helldiver_en_v4_reinforcements",
+                      "source":  "bilingual-ready/ogg/en/voice_4/reinforcements_916929696.ogg",
+                      "bytes":  16765
+                  },
+                  {
+                      "kind":  "helldiver",
+                      "resource":  "og_helldiver_en_v4_sos",
+                      "source":  "bilingual-ready/ogg/en/voice_4/sos_674033801.ogg",
+                      "bytes":  16029
+                  },
+                  {
+                      "kind":  "helldiver",
+                      "resource":  "og_helldiver_en_v4_stratagem_selected",
+                      "source":  "bilingual-ready/ogg/en/voice_4/stratagem_selected_803737896.ogg",
+                      "bytes":  13856
+                  },
+                  {
+                      "kind":  "dispatcher",
+                      "resource":  "og_dispatch_zh_sentry",
+                      "source":  "expanded/featured/cn/mission-control/118874698.ogg",
+                      "bytes":  12479
+                  },
+                  {
+                      "kind":  "dispatcher",
+                      "resource":  "og_dispatch_zh_support_weapon",
+                      "source":  "expanded/featured/cn/mission-control/253916960.ogg",
+                      "bytes":  14087
+                  },
+                  {
+                      "kind":  "dispatcher",
+                      "resource":  "og_dispatch_zh_equipment",
+                      "source":  "expanded/featured/cn/mission-control/174021836.ogg",
+                      "bytes":  14188
+                  },
+                  {
+                      "kind":  "dispatcher",
+                      "resource":  "og_dispatch_zh_fortification",
+                      "source":  "expanded/featured/cn/mission-control/125866859.ogg",
+                      "bytes":  13497
+                  },
+                  {
+                      "kind":  "dispatcher",
+                      "resource":  "og_dispatch_zh_weapon_emplacement",
+                      "source":  "expanded/featured/cn/mission-control/149361160.ogg",
+                      "bytes":  13901
+                  },
+                  {
+                      "kind":  "dispatcher",
+                      "resource":  "og_dispatch_zh_minefield",
+                      "source":  "expanded/featured/cn/mission-control/435905923.ogg",
+                      "bytes":  17728
+                  },
+                  {
+                      "kind":  "dispatcher",
+                      "resource":  "og_dispatch_zh_support_station",
+                      "source":  "expanded/featured/cn/mission-control/396986881.ogg",
+                      "bytes":  12336
+                  },
+                  {
+                      "kind":  "dispatcher",
+                      "resource":  "og_dispatch_zh_reinforcements",
+                      "source":  "expanded/featured/cn/mission-control/617693117.ogg",
+                      "bytes":  19943
+                  },
+                  {
+                      "kind":  "dispatcher",
+                      "resource":  "og_dispatch_zh_orbital_strike",
+                      "source":  "expanded/featured/cn/mission-control/151163325.ogg",
+                      "bytes":  14614
+                  },
+                  {
+                      "kind":  "dispatcher",
+                      "resource":  "og_dispatch_zh_orbital_barrage",
+                      "source":  "expanded/featured/cn/mission-control/172835727.ogg",
+                      "bytes":  24830
+                  },
+                  {
+                      "kind":  "dispatcher",
+                      "resource":  "og_dispatch_zh_orbital_laser",
+                      "source":  "expanded/featured/cn/mission-control/226359966.ogg",
+                      "bytes":  14373
+                  },
+                  {
+                      "kind":  "dispatcher",
+                      "resource":  "og_dispatch_zh_smoke_screen",
+                      "source":  "expanded/featured/cn/mission-control/200823284.ogg",
+                      "bytes":  12700
+                  },
+                  {
+                      "kind":  "dispatcher",
+                      "resource":  "og_dispatch_zh_gas_strike",
+                      "source":  "expanded/featured/cn/mission-control/671198220.ogg",
+                      "bytes":  12721
+                  },
+                  {
+                      "kind":  "dispatcher",
+                      "resource":  "og_dispatch_zh_illumination_flare",
+                      "source":  "expanded/featured/cn/mission-control/153270549.ogg",
+                      "bytes":  12622
+                  },
+                  {
+                      "kind":  "dispatcher",
+                      "resource":  "og_dispatch_zh_non_lethal_payload",
+                      "source":  "expanded/featured/cn/mission-control/235950389.ogg",
+                      "bytes":  15566
+                  },
+                  {
+                      "kind":  "dispatcher",
+                      "resource":  "og_dispatch_zh_hellbomb",
+                      "source":  "expanded/featured/cn/mission-control/227033162.ogg",
+                      "bytes":  27880
+                  },
+                  {
+                      "kind":  "dispatcher",
+                      "resource":  "og_dispatch_en_sentry",
+                      "source":  "expanded/featured/en/mission-control/118874698.ogg",
+                      "bytes":  13078
+                  },
+                  {
+                      "kind":  "dispatcher",
+                      "resource":  "og_dispatch_en_support_weapon",
+                      "source":  "expanded/featured/en/mission-control/253916960.ogg",
+                      "bytes":  14750
+                  },
+                  {
+                      "kind":  "dispatcher",
+                      "resource":  "og_dispatch_en_equipment",
+                      "source":  "expanded/featured/en/mission-control/174021836.ogg",
+                      "bytes":  17786
+                  },
+                  {
+                      "kind":  "dispatcher",
+                      "resource":  "og_dispatch_en_fortification",
+                      "source":  "expanded/featured/en/mission-control/125866859.ogg",
+                      "bytes":  17282
+                  },
+                  {
+                      "kind":  "dispatcher",
+                      "resource":  "og_dispatch_en_weapon_emplacement",
+                      "source":  "expanded/featured/en/mission-control/149361160.ogg",
+                      "bytes":  16315
+                  },
+                  {
+                      "kind":  "dispatcher",
+                      "resource":  "og_dispatch_en_minefield",
+                      "source":  "expanded/featured/en/mission-control/435905923.ogg",
+                      "bytes":  19978
+                  },
+                  {
+                      "kind":  "dispatcher",
+                      "resource":  "og_dispatch_en_support_station",
+                      "source":  "expanded/featured/en/mission-control/396986881.ogg",
+                      "bytes":  16039
+                  },
+                  {
+                      "kind":  "dispatcher",
+                      "resource":  "og_dispatch_en_reinforcements",
+                      "source":  "expanded/featured/en/mission-control/617693117.ogg",
+                      "bytes":  23449
+                  },
+                  {
+                      "kind":  "dispatcher",
+                      "resource":  "og_dispatch_en_orbital_strike",
+                      "source":  "expanded/featured/en/mission-control/151163325.ogg",
+                      "bytes":  17583
+                  },
+                  {
+                      "kind":  "dispatcher",
+                      "resource":  "og_dispatch_en_orbital_barrage",
+                      "source":  "expanded/featured/en/mission-control/172835727.ogg",
+                      "bytes":  26612
+                  },
+                  {
+                      "kind":  "dispatcher",
+                      "resource":  "og_dispatch_en_orbital_laser",
+                      "source":  "expanded/featured/en/mission-control/226359966.ogg",
+                      "bytes":  15162
+                  },
+                  {
+                      "kind":  "dispatcher",
+                      "resource":  "og_dispatch_en_smoke_screen",
+                      "source":  "expanded/featured/en/mission-control/200823284.ogg",
+                      "bytes":  14060
+                  },
+                  {
+                      "kind":  "dispatcher",
+                      "resource":  "og_dispatch_en_gas_strike",
+                      "source":  "expanded/featured/en/mission-control/671198220.ogg",
+                      "bytes":  12727
+                  },
+                  {
+                      "kind":  "dispatcher",
+                      "resource":  "og_dispatch_en_illumination_flare",
+                      "source":  "expanded/featured/en/mission-control/153270549.ogg",
+                      "bytes":  15798
+                  },
+                  {
+                      "kind":  "dispatcher",
+                      "resource":  "og_dispatch_en_non_lethal_payload",
+                      "source":  "expanded/featured/en/mission-control/235950389.ogg",
+                      "bytes":  17312
+                  },
+                  {
+                      "kind":  "dispatcher",
+                      "resource":  "og_dispatch_en_hellbomb",
+                      "source":  "expanded/featured/en/mission-control/227033162.ogg",
+                      "bytes":  26289
+                  },
+                  {
+                      "kind":  "eagle_pilot",
+                      "resource":  "og_eagle_zh_attack_underway",
+                      "source":  "expanded/featured/cn/eagle-pilot/322119018.ogg",
+                      "bytes":  14308
+                  },
+                  {
+                      "kind":  "eagle_pilot",
+                      "resource":  "og_eagle_zh_delivering_payload",
+                      "source":  "expanded/featured/cn/eagle-pilot/4706947.ogg",
+                      "bytes":  14479
+                  },
+                  {
+                      "kind":  "eagle_pilot",
+                      "resource":  "og_eagle_zh_democracy_on_its_way",
+                      "source":  "expanded/featured/cn/eagle-pilot/608823169.ogg",
+                      "bytes":  16716
+                  },
+                  {
+                      "kind":  "eagle_pilot",
+                      "resource":  "og_eagle_zh_unleashing_democracy",
+                      "source":  "expanded/featured/cn/eagle-pilot/411234694.ogg",
+                      "bytes":  18967
+                  },
+                  {
+                      "kind":  "eagle_pilot",
+                      "resource":  "og_eagle_zh_administering_freedom",
+                      "source":  "expanded/featured/cn/eagle-pilot/965097520.ogg",
+                      "bytes":  15855
+                  },
+                  {
+                      "kind":  "eagle_pilot",
+                      "resource":  "og_eagle_zh_coming_in_hot",
+                      "source":  "expanded/featured/cn/eagle-pilot/1045814843.ogg",
+                      "bytes":  10383
+                  },
+                  {
+                      "kind":  "eagle_pilot",
+                      "resource":  "og_eagle_zh_rearming",
+                      "source":  "expanded/featured/cn/eagle-pilot/259697623.ogg",
+                      "bytes":  22087
+                  },
+                  {
+                      "kind":  "eagle_pilot",
+                      "resource":  "og_eagle_en_attack_underway",
+                      "source":  "expanded/featured/en/eagle-pilot/322119018.ogg",
+                      "bytes":  15557
+                  },
+                  {
+                      "kind":  "eagle_pilot",
+                      "resource":  "og_eagle_en_delivering_payload",
+                      "source":  "expanded/featured/en/eagle-pilot/4706947.ogg",
+                      "bytes":  14955
+                  },
+                  {
+                      "kind":  "eagle_pilot",
+                      "resource":  "og_eagle_en_democracy_on_its_way",
+                      "source":  "expanded/featured/en/eagle-pilot/608823169.ogg",
+                      "bytes":  17820
+                  },
+                  {
+                      "kind":  "eagle_pilot",
+                      "resource":  "og_eagle_en_unleashing_democracy",
+                      "source":  "expanded/featured/en/eagle-pilot/411234694.ogg",
+                      "bytes":  18623
+                  },
+                  {
+                      "kind":  "eagle_pilot",
+                      "resource":  "og_eagle_en_administering_freedom",
+                      "source":  "expanded/featured/en/eagle-pilot/965097520.ogg",
+                      "bytes":  16603
+                  },
+                  {
+                      "kind":  "eagle_pilot",
+                      "resource":  "og_eagle_en_coming_in_hot",
+                      "source":  "expanded/featured/en/eagle-pilot/1045814843.ogg",
+                      "bytes":  9675
+                  },
+                  {
+                      "kind":  "eagle_pilot",
+                      "resource":  "og_eagle_en_rearming",
+                      "source":  "expanded/featured/en/eagle-pilot/259697623.ogg",
+                      "bytes":  22098
+                  },
+                  {
+                      "kind":  "effect",
+                      "resource":  "og_effect_bomb_backpack",
+                      "source":  "expanded/stratagem-banks/content/audio/stratagem_bomb_backpack.bnk.dir/1045203190.ogg",
+                      "bytes":  154302
+                  },
+                  {
+                      "kind":  "effect",
+                      "resource":  "og_effect_c4_backpack",
+                      "source":  "expanded/stratagem-banks/content/audio/stratagem_c4_backpack.bnk.dir/149420800.ogg",
+                      "bytes":  86210
+                  },
+                  {
+                      "kind":  "effect",
+                      "resource":  "og_effect_hoverpack",
+                      "source":  "expanded/stratagem-banks/content/audio/stratagem_hoverpack.bnk.dir/952581814.ogg",
+                      "bytes":  85688
+                  },
+                  {
+                      "kind":  "effect",
+                      "resource":  "og_effect_anti_personnel_mine",
+                      "source":  "expanded/stratagem-banks/content/audio/stratagems_anti_personnel_mine.bnk.dir/403457980.ogg",
+                      "bytes":  144258
+                  },
+                  {
+                      "kind":  "effect",
+                      "resource":  "og_effect_anti_tank_emplacement",
+                      "source":  "expanded/stratagem-banks/content/audio/stratagems_anti_tank_emplacement.bnk.dir/493098171.ogg",
+                      "bytes":  110712
+                  },
+                  {
+                      "kind":  "effect",
+                      "resource":  "og_effect_anti_tank_mine",
+                      "source":  "expanded/stratagem-banks/content/audio/stratagems_anti_tank_mine.bnk.dir/164469730.ogg",
+                      "bytes":  40002
+                  },
+                  {
+                      "kind":  "effect",
+                      "resource":  "og_effect_ballistic_shield_pack",
+                      "source":  "expanded/stratagem-banks/content/audio/stratagems_ballistic_shield_pack.bnk.dir/876162803.ogg",
+                      "bytes":  641217
+                  },
+                  {
+                      "kind":  "effect",
+                      "resource":  "og_effect_defense_wall",
+                      "source":  "expanded/stratagem-banks/content/audio/stratagems_defense_wall.bnk.dir/418796171.ogg",
+                      "bytes":  50445
+                  },
+                  {
+                      "kind":  "effect",
+                      "resource":  "og_effect_directional_energy_shield",
+                      "source":  "expanded/stratagem-banks/content/audio/stratagems_directional_energy_shield.bnk.dir/849219371.ogg",
+                      "bytes":  31898
+                  },
+                  {
+                      "kind":  "effect",
+                      "resource":  "og_effect_displacement_pack",
+                      "source":  "expanded/stratagem-banks/content/audio/stratagems_displacement_pack.bnk.dir/351772501.ogg",
+                      "bytes":  251461
+                  },
+                  {
+                      "kind":  "effect",
+                      "resource":  "og_effect_eagle_110mm_rockets",
+                      "source":  "expanded/stratagem-banks/content/audio/stratagems_eagle_110m_rockets.bnk.dir/319498238.ogg",
+                      "bytes":  33802
+                  },
+                  {
+                      "kind":  "effect",
+                      "resource":  "og_effect_eagle_500kg_bomb",
+                      "source":  "expanded/stratagem-banks/content/audio/stratagems_eagle_500kg_bomb.bnk.dir/679511476.ogg",
+                      "bytes":  46432
+                  },
+                  {
+                      "kind":  "effect",
+                      "resource":  "og_effect_eagle_airstrike_smoke",
+                      "source":  "expanded/stratagem-banks/content/audio/stratagems_eagle_airstrike_smoke.bnk.dir/527897402.ogg",
+                      "bytes":  38248
+                  },
+                  {
+                      "kind":  "effect",
+                      "resource":  "og_effect_eagle_airstrike",
+                      "source":  "expanded/stratagem-banks/content/audio/stratagems_eagle_airstrike.bnk.dir/11159881.ogg",
+                      "bytes":  41802
+                  },
+                  {
+                      "kind":  "effect",
+                      "resource":  "og_effect_eagle_cluster_bombs",
+                      "source":  "expanded/stratagem-banks/content/audio/stratagems_eagle_clusterbombs.bnk.dir/342731840.ogg",
+                      "bytes":  71964
+                  },
+                  {
+                      "kind":  "effect",
+                      "resource":  "og_effect_eagle_napalm_strike",
+                      "source":  "expanded/stratagem-banks/content/audio/stratagems_eagle_napalm_strike.bnk.dir/10276578.ogg",
+                      "bytes":  77322
+                  },
+                  {
+                      "kind":  "effect",
+                      "resource":  "og_effect_eagle_strafing_run",
+                      "source":  "expanded/stratagem-banks/content/audio/stratagems_eagle_strafing_run.bnk.dir/819003864.ogg",
+                      "bytes":  88454
+                  },
+                  {
+                      "kind":  "effect",
+                      "resource":  "og_effect_gas_mine",
+                      "source":  "expanded/stratagem-banks/content/audio/stratagems_gas_mine.bnk.dir/436577287.ogg",
+                      "bytes":  53250
+                  },
+                  {
+                      "kind":  "effect",
+                      "resource":  "og_effect_guard_dog_flamethrower",
+                      "source":  "expanded/stratagem-banks/content/audio/stratagems_guard_dog_flamethrower.bnk.dir/855665544.ogg",
+                      "bytes":  231057
+                  },
+                  {
+                      "kind":  "effect",
+                      "resource":  "og_effect_guard_dog_gas_projector",
+                      "source":  "expanded/stratagem-banks/content/audio/stratagems_guard_dog_gas_projector.bnk.dir/855665544.ogg",
+                      "bytes":  231057
+                  },
+                  {
+                      "kind":  "effect",
+                      "resource":  "og_effect_guard_dog_stun",
+                      "source":  "expanded/stratagem-banks/content/audio/stratagems_guard_dog_stun.bnk.dir/954017558.ogg",
+                      "bytes":  82674
+                  },
+                  {
+                      "kind":  "effect",
+                      "resource":  "og_effect_guard_dog",
+                      "source":  "expanded/stratagem-banks/content/audio/stratagems_guard_dog.bnk.dir/867417042.ogg",
+                      "bytes":  194211
+                  },
+                  {
+                      "kind":  "effect",
+                      "resource":  "og_effect_incendiary_mine",
+                      "source":  "expanded/stratagem-banks/content/audio/stratagems_incendiary_mine.bnk.dir/16644433.ogg",
+                      "bytes":  56604
+                  },
+                  {
+                      "kind":  "effect",
+                      "resource":  "og_effect_jump_pack",
+                      "source":  "expanded/stratagem-banks/content/audio/stratagems_jump_pack.bnk.dir/317698705.ogg",
+                      "bytes":  42784
+                  },
+                  {
+                      "kind":  "effect",
+                      "resource":  "og_effect_mini_silo",
+                      "source":  "expanded/stratagem-banks/content/audio/stratagems_mini_silo.bnk.dir/158356096.ogg",
+                      "bytes":  86972
+                  },
+                  {
+                      "kind":  "effect",
+                      "resource":  "og_effect_orbital_380mm_he",
+                      "source":  "expanded/stratagem-banks/content/audio/stratagems_orbital_380mm_he.bnk.dir/387644998.ogg",
+                      "bytes":  80431
+                  },
+                  {
+                      "kind":  "effect",
+                      "resource":  "og_effect_orbital_airburst_strike",
+                      "source":  "expanded/stratagem-banks/content/audio/stratagems_orbital_airburst_strike.bnk.dir/930013766.ogg",
+                      "bytes":  92288
+                  },
+                  {
+                      "kind":  "effect",
+                      "resource":  "og_effect_orbital_ems_strike",
+                      "source":  "expanded/stratagem-banks/content/audio/stratagems_orbital_ems_strike.bnk.dir/27614841.ogg",
+                      "bytes":  96199
+                  },
+                  {
+                      "kind":  "effect",
+                      "resource":  "og_effect_orbital_gas_strike",
+                      "source":  "expanded/stratagem-banks/content/audio/stratagems_orbital_gas_strike.bnk.dir/802376076.ogg",
+                      "bytes":  97861
+                  },
+                  {
+                      "kind":  "effect",
+                      "resource":  "og_effect_orbital_gatling_barrage",
+                      "source":  "expanded/stratagem-banks/content/audio/stratagems_orbital_gatling_barrage.bnk.dir/975890604.ogg",
+                      "bytes":  216487
+                  },
+                  {
+                      "kind":  "effect",
+                      "resource":  "og_effect_orbital_laser",
+                      "source":  "expanded/stratagem-banks/content/audio/stratagems_orbital_laser.bnk.dir/289082718.ogg",
+                      "bytes":  552376
+                  },
+                  {
+                      "kind":  "effect",
+                      "resource":  "og_effect_orbital_napalm_barrage",
+                      "source":  "expanded/stratagem-banks/content/audio/stratagems_orbital_napalm_barrage.bnk.dir/880412781.ogg",
+                      "bytes":  76430
+                  },
+                  {
+                      "kind":  "effect",
+                      "resource":  "og_effect_orbital_rail_cannon",
+                      "source":  "expanded/stratagem-banks/content/audio/stratagems_orbital_rail_cannon.bnk.dir/408452408.ogg",
+                      "bytes":  84474
+                  },
+                  {
+                      "kind":  "effect",
+                      "resource":  "og_effect_orbital_smoke_barrier",
+                      "source":  "expanded/stratagem-banks/content/audio/stratagems_orbital_smoke_barrier.bnk.dir/341174335.ogg",
+                      "bytes":  59751
+                  },
+                  {
+                      "kind":  "effect",
+                      "resource":  "og_effect_sentry_auto_cannon",
+                      "source":  "expanded/stratagem-banks/content/audio/stratagems_sentry_auto_cannon.bnk.dir/165315576.ogg",
+                      "bytes":  116342
+                  },
+                  {
+                      "kind":  "effect",
+                      "resource":  "og_effect_sentry_flamethrower",
+                      "source":  "expanded/stratagem-banks/content/audio/stratagems_sentry_flamethrower.bnk.dir/1047660188.ogg",
+                      "bytes":  43617
+                  },
+                  {
+                      "kind":  "effect",
+                      "resource":  "og_effect_sentry_gatling",
+                      "source":  "expanded/stratagem-banks/content/audio/stratagems_sentry_gatling.bnk.dir/298733928.ogg",
+                      "bytes":  88602
+                  },
+                  {
+                      "kind":  "effect",
+                      "resource":  "og_effect_sentry_laser_cannon",
+                      "source":  "expanded/stratagem-banks/content/audio/stratagems_sentry_laser_cannon.bnk.dir/510322318.ogg",
+                      "bytes":  196895
+                  },
+                  {
+                      "kind":  "effect",
+                      "resource":  "og_effect_sentry_machine_gun",
+                      "source":  "expanded/stratagem-banks/content/audio/stratagems_sentry_machine_gun.bnk.dir/208391319.ogg",
+                      "bytes":  59143
+                  },
+                  {
+                      "kind":  "effect",
+                      "resource":  "og_effect_sentry_mortar_gas",
+                      "source":  "expanded/stratagem-banks/content/audio/stratagems_sentry_mortar_gas.bnk.dir/77224260.ogg",
+                      "bytes":  66711
+                  },
+                  {
+                      "kind":  "effect",
+                      "resource":  "og_effect_sentry_mortar",
+                      "source":  "expanded/stratagem-banks/content/audio/stratagems_sentry_mortar.bnk.dir/622922710.ogg",
+                      "bytes":  74363
+                  },
+                  {
+                      "kind":  "effect",
+                      "resource":  "og_effect_sentry_rocket",
+                      "source":  "expanded/stratagem-banks/content/audio/stratagems_sentry_rocket.bnk.dir/913177925.ogg",
+                      "bytes":  43200
+                  },
+                  {
+                      "kind":  "effect",
+                      "resource":  "og_effect_sentry_static_field",
+                      "source":  "expanded/stratagem-banks/content/audio/stratagems_sentry_static_field.bnk.dir/1032957472.ogg",
+                      "bytes":  161097
+                  },
+                  {
+                      "kind":  "effect",
+                      "resource":  "og_effect_shield_generator_pack",
+                      "source":  "expanded/stratagem-banks/content/audio/stratagems_shield_generator_pack.bnk.dir/375158900.ogg",
+                      "bytes":  426610
+                  },
+                  {
+                      "kind":  "effect",
+                      "resource":  "og_effect_shield_generator_relay",
+                      "source":  "expanded/stratagem-banks/content/audio/stratagems_shield_generator_relay.bnk.dir/813526152.ogg",
+                      "bytes":  78282
+                  },
+                  {
+                      "kind":  "effect",
+                      "resource":  "og_effect_supply_pack",
+                      "source":  "expanded/stratagem-banks/content/audio/stratagems_supply_pack.bnk.dir/1047216777.ogg",
+                      "bytes":  20375
+                  },
+                  {
+                      "kind":  "effect",
+                      "resource":  "og_effect_tesla_tower",
+                      "source":  "expanded/stratagem-banks/content/audio/stratagems_tesla_tower.bnk.dir/629370229.ogg",
+                      "bytes":  130442
+                  }
+              ]
+}

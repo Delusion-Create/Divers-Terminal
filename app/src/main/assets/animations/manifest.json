@@ -1,0 +1,92 @@
+﻿[
+    {
+        "id":  "ac_8_autocannon",
+        "sourceDirectory":  "autocannon_impact_motion",
+        "sourceFile":  "logo_motion.html",
+        "sourceKind":  "html",
+        "durationMs":  1800,
+        "sourceSha256":  "D6CC3B1730EF74C1AC32CE39406297D0E1D1CAF0819320B271F7A18B76C168DF",
+        "packagedFile":  "ac_8_autocannon.html"
+    },
+    {
+        "id":  "nux_223_hellbomb",
+        "sourceDirectory":  "hellbomb_compression_motion",
+        "sourceFile":  "logo_motion.html",
+        "sourceKind":  "html",
+        "durationMs":  1800,
+        "sourceSha256":  "FA553377E84E725B72B09990BA44994AA5DF4A4BDCDCAE3A24B4A01EFCC16484",
+        "packagedFile":  "nux_223_hellbomb.html"
+    },
+    {
+        "id":  "las_98_laser_cannon",
+        "sourceDirectory":  "las98_laser_cannon_motion",
+        "sourceFile":  "logo_motion.html",
+        "sourceKind":  "html",
+        "durationMs":  2400,
+        "sourceSha256":  "C2B8CA2B8C08A72E8464CC0F2B14570E507B7C6D6B450F897977446E6CDDE858",
+        "packagedFile":  "las_98_laser_cannon.html"
+    },
+    {
+        "id":  "lift_182_warp_pack",
+        "sourceDirectory":  "lift_182_exaggerated_motion",
+        "sourceFile":  "logo_motion.html",
+        "sourceKind":  "html",
+        "durationMs":  1200,
+        "sourceSha256":  "5B0C34AAA1D4A7A48E5C9C33EE97F7178E6F75433BD3D6BD8B1978992493D387",
+        "packagedFile":  "lift_182_warp_pack.html"
+    },
+    {
+        "id":  "eagle_strafing_run",
+        "sourceDirectory":  "mecha_eagle_motion",
+        "sourceFile":  "logo_motion.html",
+        "sourceKind":  "html",
+        "durationMs":  1850,
+        "sourceSha256":  "6BBF9EB9B8DDB7D59A7EBB8EB5B11A2E8A59356845172733D0D5FFF4E2D4160A",
+        "packagedFile":  "eagle_strafing_run.html"
+    },
+    {
+        "id":  "eagle_500kg_bomb",
+        "sourceDirectory":  "eagle_500kg_bomb_gif",
+        "sourceFile":  "logo_motion.gif",
+        "sourceKind":  "gif",
+        "durationMs":  7160,
+        "sourceSha256":  "38A4E363C2F218348AD690D2B266CDC3D2E13E0AC09C7E8ED100E98626C8768D",
+        "packagedFile":  "eagle_500kg_bomb.html"
+    },
+    {
+        "id":  "a_mg_43_machine_gun_sentry",
+        "sourceDirectory":  "mg43_mecha_logo_motion",
+        "sourceFile":  "logo_motion.html",
+        "sourceKind":  "html",
+        "durationMs":  1600,
+        "sourceSha256":  "150E134868ABD80106B670215FE8F57FBD0CE37DD3F0644461C43ACEA321D7F7",
+        "packagedFile":  "a_mg_43_machine_gun_sentry.html"
+    },
+    {
+        "id":  "orbital_laser",
+        "sourceDirectory":  "orbital_laser_motion",
+        "sourceFile":  "logo_motion.html",
+        "sourceKind":  "html",
+        "durationMs":  3000,
+        "sourceSha256":  "2CB47A61C9F809BD372936D1355CA2E4C169F3E6652BF65DFDA5EB688D4E658E",
+        "packagedFile":  "orbital_laser.html"
+    },
+    {
+        "id":  "orbital_precision_strike",
+        "sourceDirectory":  "orbital_precision_strike_motion",
+        "sourceFile":  "logo_motion.html",
+        "sourceKind":  "html",
+        "durationMs":  3600,
+        "sourceSha256":  "FCE7394447D006C3460321AE657F06CEBD49D548D8AC5C195BE4DD82963B7DC1",
+        "packagedFile":  "orbital_precision_strike.html"
+    },
+    {
+        "id":  "reinforce",
+        "sourceDirectory":  "reinforce_drop_pod_motion",
+        "sourceFile":  "logo_motion.html",
+        "sourceKind":  "html",
+        "durationMs":  2000,
+        "sourceSha256":  "D28B1D2C1BABB357BCF2B1DDCB5067C45FBE6388D9A96FA5B2CBAFB0DA21B52F",
+        "packagedFile":  "reinforce.html"
+    }
+]

@@ -1,0 +1,767 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LAS-98 Laser Cannon Motion</title>
+  <style>
+:root {
+  --p2m-duration: 2400ms;
+  --p2m-ease-charge: cubic-bezier(0.34, 0, 0.14, 1);
+  --p2m-ease-release: cubic-bezier(0.16, 1, 0.3, 1);
+  --p2m-ease-settle: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --field: #55b9d2;
+  --panel: #011419;
+  --cream: #ffffee;
+  --surface: #111518;
+  --surface-raised: #181e22;
+  --ink: #f3f5ef;
+  --muted: #929ca1;
+  --danger: #ff6b4a;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: #0b0e10;
+  color: var(--ink);
+  font-family: Inter, "Segoe UI", system-ui, sans-serif;
+  letter-spacing: 0;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+.shell {
+  width: min(1080px, calc(100vw - 32px));
+  margin: 0 auto;
+  padding: 24px 0 30px;
+}
+
+.stage-wrap {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: min(64vh, 620px);
+  overflow: hidden;
+  border: 1px solid #293238;
+  background:
+    linear-gradient(rgba(255,255,255,.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,.025) 1px, transparent 1px),
+    #0f1316;
+  background-size: 24px 24px;
+}
+
+.stage-wrap::before {
+  content: "";
+  position: absolute;
+  inset: 18px;
+  border: 1px solid rgba(85, 185, 210, .15);
+  pointer-events: none;
+}
+
+.stage-index,
+.stage-state {
+  position: absolute;
+  top: 28px;
+  z-index: 2;
+  color: var(--muted);
+  font: 600 11px/1.2 ui-monospace, SFMono-Regular, Consolas, monospace;
+  text-transform: uppercase;
+}
+
+.stage-index { left: 30px; }
+.stage-state { right: 30px; }
+.stage-state::before {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 8px;
+  border-radius: 50%;
+  background: var(--field);
+  box-shadow: 0 0 12px rgba(85, 185, 210, .8);
+}
+.stage-state.critical { color: #ff9a82; }
+.stage-state.critical::before { background: var(--danger); box-shadow: 0 0 12px rgba(255, 107, 74, .85); }
+
+#logo-root {
+  width: min(78vw, 520px);
+  height: min(58vw, 420px);
+  min-height: 320px;
+  display: grid;
+  place-items: center;
+}
+
+#logo-root svg {
+  width: 179.2px;
+  height: 179.2px;
+  overflow: visible;
+  filter: drop-shadow(0 22px 34px rgba(0, 0, 0, .38));
+}
+
+.timeline {
+  position: absolute;
+  right: 30px;
+  bottom: 28px;
+  left: 30px;
+  height: 2px;
+  overflow: hidden;
+  background: #2b3439;
+}
+
+.timeline > span {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, var(--field), var(--cream) 74%, var(--danger));
+  transform: scaleX(0);
+  transform-origin: left center;
+}
+
+.control-bar {
+  display: grid;
+  grid-template-columns: auto auto minmax(240px, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 0 10px;
+}
+
+.icon-button,
+.toggle-control,
+.speed-control {
+  min-height: 40px;
+  border: 1px solid #303a40;
+  border-radius: 6px;
+  background: var(--surface-raised);
+  color: var(--ink);
+}
+
+.icon-button {
+  display: inline-grid;
+  grid-auto-flow: column;
+  place-items: center;
+  gap: 8px;
+  padding: 0 14px;
+  cursor: pointer;
+}
+.icon-button:hover { border-color: var(--field); }
+.icon-button:focus-visible,
+.toggle-control:focus-within,
+.speed-control:focus-within {
+  outline: 2px solid var(--cream);
+  outline-offset: 2px;
+}
+.icon-button .symbol { font-size: 20px; line-height: 1; }
+
+.toggle-control {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 0 12px;
+  cursor: pointer;
+}
+.toggle-control input { accent-color: var(--field); }
+
+.speed-control {
+  display: grid;
+  grid-template-columns: auto minmax(120px, 1fr) 54px;
+  align-items: center;
+  gap: 12px;
+  padding: 0 12px;
+}
+.speed-control input { width: 100%; accent-color: var(--field); }
+.speed-value {
+  color: var(--cream);
+  font: 600 12px/1 ui-monospace, SFMono-Regular, Consolas, monospace;
+  text-align: right;
+}
+
+.timecode {
+  color: var(--muted);
+  font: 600 12px/1 ui-monospace, SFMono-Regular, Consolas, monospace;
+  white-space: nowrap;
+}
+
+.principles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  padding: 0 0 16px;
+}
+.principles span {
+  border: 1px solid #2e383e;
+  border-radius: 999px;
+  padding: 5px 9px;
+  color: #7f8a90;
+  font-size: 11px;
+  transition: color 120ms ease-out, border-color 120ms ease-out, background 120ms ease-out;
+}
+.principles span.active {
+  border-color: rgba(255, 255, 238, .72);
+  background: var(--cream);
+  color: var(--panel);
+}
+
+.atoms {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.atom {
+  position: relative;
+  min-height: 154px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border: 1px solid #273137;
+  border-radius: 6px;
+  background: var(--surface);
+}
+.atom-label {
+  position: absolute;
+  left: 12px;
+  bottom: 10px;
+  color: var(--muted);
+  font: 600 11px/1 ui-monospace, SFMono-Regular, Consolas, monospace;
+}
+.atom svg { width: 100px; height: 100px; overflow: visible; }
+.atom-charge .atom-core,
+.atom-charge .atom-rays {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: atom-charge 1700ms cubic-bezier(0.34, 0, 0.14, 1) infinite both;
+}
+.atom-charge .atom-rays { animation-delay: 70ms; }
+.atom-recoil .atom-body {
+  transform-box: fill-box;
+  transform-origin: 90% center;
+  animation: atom-recoil 1450ms cubic-bezier(0.16, 1, 0.3, 1) infinite both;
+}
+.atom-release .atom-flash {
+  transform-box: fill-box;
+  transform-origin: left center;
+  animation: atom-flash 1250ms cubic-bezier(0.16, 1, 0.3, 1) infinite both;
+}
+.atom-release .atom-ring {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: atom-ring 1250ms cubic-bezier(0.16, 1, 0.3, 1) infinite both;
+}
+
+@keyframes atom-charge {
+  0%, 100% { transform: scale(1); opacity: .66; }
+  55% { transform: scale(1.24); opacity: 1; }
+  68% { transform: scale(.92); opacity: .88; }
+  82% { transform: scale(1.04); opacity: 1; }
+}
+@keyframes atom-recoil {
+  0%, 35%, 100% { transform: translateX(0) scale(1); }
+  43% { transform: translateX(-12px) scale(1.06, .94); }
+  61% { transform: translateX(3px) scale(.985, 1.015); }
+  76% { transform: translateX(-1px) scale(1); }
+}
+@keyframes atom-flash {
+  0%, 34%, 100% { transform: scaleX(0); opacity: 0; }
+  42% { transform: scaleX(1.25); opacity: 1; }
+  56% { transform: scaleX(.8); opacity: .55; }
+  70% { transform: scaleX(1.45); opacity: 0; }
+}
+@keyframes atom-ring {
+  0%, 36%, 100% { transform: scale(.2); opacity: 0; }
+  43% { transform: scale(.45); opacity: 1; }
+  72% { transform: scale(1.4); opacity: 0; }
+}
+
+body.qa .control-bar,
+body.qa .principles,
+body.qa .atoms,
+body.qa .stage-index,
+body.qa .stage-state,
+body.qa .timeline {
+  display: none;
+}
+body.qa .shell { width: 520px; padding: 0; }
+body.qa .stage-wrap { min-height: 420px; border: 0; background: #fff; }
+body.qa .stage-wrap::before { display: none; }
+body.qa #logo-root { width: 520px; height: 420px; }
+body.qa #logo-root svg { filter: none; }
+
+@media (max-width: 720px) {
+  .shell { width: min(100vw - 20px, 560px); padding-top: 10px; }
+  .stage-wrap { min-height: 410px; }
+  #logo-root { width: 100%; height: 340px; }
+  .control-bar { grid-template-columns: 1fr 1fr; }
+  .speed-control { grid-column: 1 / -1; }
+  .timecode { justify-self: end; }
+  .atoms { grid-template-columns: 1fr; }
+  .atom { min-height: 132px; }
+}
+
+@media not all {
+  .atom-charge .atom-core,
+  .atom-charge .atom-rays,
+  .atom-recoil .atom-body,
+  .atom-release .atom-flash,
+  .atom-release .atom-ring {
+    animation: none;
+  }
+}
+
+  </style>
+<!-- Android terminal embedding: retain only the authored animated emblem. -->
+<style id="android-terminal-embed">
+html, body { width: 100% !important; height: 100% !important; min-height: 0 !important; margin: 0 !important; padding: 0 !important; overflow: hidden !important; background: transparent !important; }
+body * { visibility: hidden !important; }
+#logo-root, #logo-root * { visibility: visible !important; }
+#logo-root { position: fixed !important; inset: 0 !important; z-index: 2147483647 !important; width: 100% !important; height: 100% !important; min-height: 0 !important; margin: 0 !important; padding: 0 !important; display: grid !important; place-items: center !important; overflow: visible !important; background: transparent !important; }
+#logo-root > svg { width: min(100vw, 100vh) !important; height: min(100vw, 100vh) !important; max-width: 100% !important; max-height: 100% !important; display: block !important; }
+</style><!-- A user explicitly invoked this one-shot effect, so do not let the device's
+     reduced-motion preference silently replace it with a static emblem. -->
+<script>
+(() => {
+  const nativeMatchMedia = window.matchMedia.bind(window);
+  window.matchMedia = query => {
+    if (/prefers-reduced-motion/i.test(query)) {
+      return {
+        matches: false,
+        media: query,
+        onchange: null,
+        addListener: () => {}, removeListener: () => {},
+        addEventListener: () => {}, removeEventListener: () => {},
+        dispatchEvent: () => false
+      };
+    }
+    return nativeMatchMedia(query);
+  };
+
+})();
+</script></head>
+<body>
+  <main class="shell">
+    <section class="stage-wrap" aria-label="LAS-98 激光炮蓄力释放动画">
+      <span class="stage-index">LAS-98 / CHARGE TEST</span>
+      <span class="stage-state" id="stage-state">READY</span>
+      <div id="logo-root">
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256" role="img" aria-labelledby="title desc">
+  <title id="title">LAS-98 laser cannon emblem</title>
+  <desc id="desc">A pixel-styled laser cannon with a radiant charge indicator, structured for motion.</desc>
+  <rect id="outer-field" x="0" y="0" width="256" height="256" fill="#55b9d2"/>
+  <rect id="core-panel" x="14" y="14" width="228" height="228" fill="#011419"/>
+  <g id="energy-mark" fill="#ffffee">
+    <rect id="charge-beam" x="56" y="76" width="90" height="8"/>
+    <circle id="energy-core" cx="160" cy="80" r="16"/>
+    <g id="energy-rays">
+      <rect id="ray-n" x="156" y="40" width="8" height="16"/>
+      <rect id="ray-ne" x="179" y="49" width="8" height="16" transform="rotate(45 183 57)"/>
+      <rect id="ray-e" x="184" y="76" width="16" height="8"/>
+      <rect id="ray-se" x="179" y="95" width="8" height="16" transform="rotate(-45 183 103)"/>
+      <rect id="ray-s" x="156" y="104" width="8" height="16"/>
+      <rect id="ray-sw" x="133" y="95" width="8" height="16" transform="rotate(45 137 103)"/>
+      <rect id="ray-nw" x="133" y="49" width="8" height="16" transform="rotate(-45 137 57)"/>
+    </g>
+  </g>
+  <g id="cannon-mark" fill="#55b9d2">
+    <path id="cannon-body" fill-rule="evenodd" d="M24.125 158.125L24.125 181.875L24.875 181.875L25.125 182.875L26.125 183.125L26.125 183.875L28.875 183.875L29.125 186.875L38.875 186.875L39.125 183.875L64.875 183.875L65.125 186.875L74.875 186.875L74.875 184.125L76.875 183.875L77.125 184.875L77.875 184.875L78.125 185.875L78.875 185.875L79.125 186.875L79.875 186.875L80.125 187.875L81.125 188.125L81.125 191.875L88.875 191.875L89.125 192.875L90.875 192.875L91.125 193.875L92.125 194.125L92.125 194.875L93.875 194.875L94.125 195.875L94.875 195.875L95.125 196.875L96.125 197.125L96.125 198.875L96.875 198.875L97.125 199.875L98.125 200.125L98.125 201.875L99.125 202.125L99.125 203.875L100.125 204.125L100.125 206.875L101.125 207.125L101.125 210.875L102.125 211.125L102.125 216.875L114.875 216.875L114.875 205.125L116.875 204.875L116.875 193.125L117.875 192.875L117.875 192.125L118.875 191.875L118.875 191.125L119.875 190.875L119.875 190.125L120.875 189.875L120.875 189.125L121.875 188.875L122.125 187.875L122.875 187.875L123.125 188.875L123.875 188.875L124.125 189.875L124.875 189.875L125.125 190.875L126.125 191.125L126.125 192.875L126.875 192.875L127.125 193.875L128.125 194.125L128.125 194.875L129.875 194.875L130.125 195.875L147.875 195.875L148.125 196.875L149.125 197.125L149.125 198.875L150.125 199.125L150.125 202.875L149.125 203.125L148.875 204.125L148.125 204.125L148.125 205.875L147.125 206.125L146.875 207.125L146.125 207.125L146.125 208.875L145.125 209.125L144.875 210.125L144.125 210.125L144.125 211.875L143.125 212.125L143.125 214.875L143.875 214.875L144.125 215.875L147.875 215.875L148.125 216.875L151.875 216.875L152.125 217.875L156.875 217.875L157.125 218.875L160.875 218.875L161.125 219.875L166.875 219.875L166.875 219.125L167.875 218.875L168.125 217.875L168.875 217.875L169.125 207.875L179.875 207.875L180.125 203.875L184.875 203.875L185.125 190.875L187.125 191.125L187.125 191.875L186.125 192.125L186.125 203.875L187.125 204.125L187.125 208.875L188.125 209.125L188.125 210.875L187.125 211.125L186.875 212.125L186.125 212.125L186.125 213.875L186.875 213.875L187.125 214.875L188.125 215.125L188.125 215.875L192.875 215.875L192.875 215.125L193.875 214.875L194.125 213.875L194.875 213.875L194.875 212.125L194.125 212.125L193.875 211.125L192.875 210.875L192.875 209.125L193.875 208.875L193.875 204.125L194.875 203.875L194.875 192.125L193.875 191.875L194.125 190.875L199.875 190.875L200.125 188.875L203.875 188.875L204.125 184.875L223.875 184.875L223.875 184.125L224.875 183.875L225.125 182.875L231.875 182.875L231.875 157.125L224.125 157.125L223.875 155.125L223.125 155.125L222.875 154.125L221.875 153.875L221.875 153.125L220.125 153.125L220.125 153.875L219.125 154.125L218.875 155.125L218.125 155.125L217.875 157.125L216.125 157.125L215.875 155.125L215.125 155.125L214.875 154.125L213.875 153.875L213.875 153.125L212.125 153.125L212.125 153.875L211.125 154.125L210.875 155.125L210.125 155.125L209.875 157.125L208.125 157.125L207.875 155.125L207.125 155.125L206.875 154.125L205.875 153.875L205.875 153.125L204.125 153.125L204.125 153.875L203.125 154.125L202.875 155.125L202.125 155.125L201.875 157.125L199.125 157.125L198.875 159.125L157.125 159.125L156.875 157.125L149.125 157.125L148.875 155.125L137.125 155.125L136.875 138.125L136.125 138.125L135.875 137.125L134.875 136.875L134.875 136.125L134.125 136.125L133.875 137.125L132.125 137.125L131.875 138.125L130.125 138.125L129.875 137.125L129.125 137.125L128.875 136.125L127.875 135.875L127.875 135.125L126.125 135.125L125.875 136.125L122.125 136.125L121.875 135.125L120.125 135.125L120.125 135.875L119.125 136.125L119.125 136.875L118.125 137.125L117.875 138.125L115.125 138.125L114.875 137.125L111.125 137.125L110.875 136.125L107.125 136.125L106.875 135.125L103.125 135.125L102.875 136.125L99.125 136.125L98.875 137.125L95.125 137.125L94.875 138.125L90.125 138.125L89.875 137.125L88.125 137.125L87.875 138.125L86.125 138.125L85.875 156.125L75.125 156.125L74.875 153.125L65.125 153.125L64.875 156.125L39.125 156.125L38.875 153.125L29.125 153.125L29.125 155.875L26.125 156.125L26.125 156.875L25.125 157.125L24.875 158.125ZM111.125 204.875L113.125 205.125L112.875 214.125L110.875 213.875ZM160.125 203.875L165.125 204.125L164.875 216.125L159.125 216.125L158.875 215.125L156.125 215.125L155.875 214.125L154.875 213.875L154.875 211.125L155.875 210.875L155.875 209.125L156.875 208.875L157.125 207.875L157.875 207.875L157.875 206.125L158.875 205.875L158.875 205.125L159.875 204.875ZM164.875 197.125L165.875 196.875L166.125 195.875L171.875 195.875L172.125 200.875L166.125 201.125L165.875 200.125L164.875 199.875ZM111.125 193.875L113.125 194.125L112.875 203.125L110.875 202.875Z"/>
+  </g>
+
+  <defs>
+    <filter id="soft-glow" x="-100%" y="-100%" width="300%" height="300%">
+      <feGaussianBlur stdDeviation="5"/>
+    </filter>
+    <filter id="hot-glow" x="-100%" y="-200%" width="400%" height="500%">
+      <feGaussianBlur stdDeviation="2.4"/>
+    </filter>
+  </defs>
+  <g id="runtime-effects" pointer-events="none">
+    <circle id="core-bloom" cx="160" cy="80" r="22" fill="#ffffee" opacity="0" filter="url(#soft-glow)"/>
+    <g id="charge-motes" fill="#ffffee">
+      <rect class="charge-mote" x="140" y="77" width="5" height="5" opacity="0"/>
+      <rect class="charge-mote" x="140" y="77" width="4" height="4" opacity="0"/>
+      <rect class="charge-mote" x="140" y="78" width="3" height="3" opacity="0"/>
+      <rect class="charge-mote" x="140" y="77" width="5" height="5" opacity="0"/>
+      <rect class="charge-mote" x="140" y="78" width="3" height="3" opacity="0"/>
+    </g>
+    <circle id="muzzle-bloom" cx="228" cy="170" r="18" fill="#ffffee" opacity="0" filter="url(#soft-glow)"/>
+    <path id="laser-bolt" d="M228 164H378L398 170 378 176H228Z" fill="#55b9d2" opacity="0" filter="url(#hot-glow)"/>
+    <path id="laser-bolt-hot" d="M228 167H388L401 170 388 173H228Z" fill="#ffffee" opacity="0"/>
+    <path id="muzzle-flash" d="M218 170L235 157 241 165 260 170 241 175 235 183Z" fill="#ffffee" opacity="0"/>
+    <circle id="shock-ring-a" cx="228" cy="170" r="12" fill="none" stroke="#ffffee" stroke-width="3" opacity="0"/>
+    <circle id="shock-ring-b" cx="228" cy="170" r="16" fill="none" stroke="#55b9d2" stroke-width="2" opacity="0"/>
+  </g>
+</svg>
+
+      </div>
+      <div class="timeline" aria-hidden="true"><span id="timeline-fill"></span></div>
+    </section>
+
+    <section class="control-bar" aria-label="动画控制">
+      <button class="icon-button" id="replay" type="button" title="重播">
+        <span class="symbol" aria-hidden="true">&#x21bb;</span><span>重播</span>
+      </button>
+      <label class="toggle-control" title="四分之一速度">
+        <input id="slow" type="checkbox"><span>慢放</span>
+      </label>
+      <label class="speed-control">
+        <span>速度</span>
+        <input id="speed" type="range" min="0.25" max="1.5" value="0.55" step="0.05">
+        <span class="speed-value" id="speed-value">0.55x</span>
+      </label>
+      <span class="timecode" id="timecode">0000 / 2400</span>
+    </section>
+
+    <section class="principles" aria-label="动画原则">
+      <span data-principle="staging">Staging</span>
+      <span data-principle="anticipation">Anticipation</span>
+      <span data-principle="slow">Slow In/Out</span>
+      <span data-principle="timing">Timing</span>
+      <span data-principle="squash">Squash &amp; Stretch</span>
+      <span data-principle="overlap">Overlap</span>
+      <span data-principle="follow">Follow Through</span>
+      <span data-principle="appeal">Appeal</span>
+    </section>
+
+    <section class="atoms" aria-label="原子动效">
+      <div class="atom atom-charge">
+        <svg viewBox="0 0 256 256" role="img" aria-label="蓄能脉冲">
+          <use href="#outer-field"/>
+          <use href="#core-panel"/>
+          <use class="atom-body" href="#cannon-body" fill="#55b9d2"/>
+          <use href="#charge-beam" fill="#ffffee"/>
+          <use class="atom-core" href="#energy-core" fill="#ffffee"/>
+          <use class="atom-rays" href="#energy-rays" fill="#ffffee"/>
+        </svg>
+        <span class="atom-label">CHARGE PULSE</span>
+      </div>
+      <div class="atom atom-recoil">
+        <svg viewBox="0 0 256 256" role="img" aria-label="机械后坐">
+          <use href="#outer-field"/>
+          <use href="#core-panel"/>
+          <use href="#energy-mark" fill="#ffffee"/>
+          <use class="atom-body" href="#cannon-body" fill="#55b9d2"/>
+        </svg>
+        <span class="atom-label">MECHANICAL RECOIL</span>
+      </div>
+      <div class="atom atom-release">
+        <svg viewBox="0 0 256 256" role="img" aria-label="炮口释放">
+          <use href="#outer-field"/>
+          <use href="#core-panel"/>
+          <use href="#energy-mark" fill="#ffffee"/>
+          <use href="#cannon-body" fill="#55b9d2"/>
+          <g transform="translate(226 170)">
+            <path class="atom-flash" d="M0-5H48L66 0 48 5H0Z" fill="#ffffee"/>
+            <circle class="atom-ring" cx="2" cy="0" r="18" fill="none" stroke="#55b9d2" stroke-width="4"/>
+          </g>
+        </svg>
+        <span class="atom-label">MUZZLE RELEASE</span>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const DURATION = 2400;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const params = new URLSearchParams(location.search);
+    const seekTime = params.has("t") ? Number(params.get("t")) : null;
+    const staticMode = params.has("static");
+    if (seekTime !== null || staticMode) document.body.classList.add("qa");
+
+    const svg = document.querySelector("#logo-root > svg");
+    svg.id = "logo";
+    svg.style.overflow = "visible";
+
+    const parts = {
+      cannon: svg.querySelector("#cannon-body"),
+      beam: svg.querySelector("#charge-beam"),
+      core: svg.querySelector("#energy-core"),
+      rays: svg.querySelector("#energy-rays"),
+      energy: svg.querySelector("#energy-mark"),
+      bloom: svg.querySelector("#core-bloom"),
+      muzzleBloom: svg.querySelector("#muzzle-bloom"),
+      bolt: svg.querySelector("#laser-bolt"),
+      boltHot: svg.querySelector("#laser-bolt-hot"),
+      flash: svg.querySelector("#muzzle-flash"),
+      ringA: svg.querySelector("#shock-ring-a"),
+      ringB: svg.querySelector("#shock-ring-b"),
+      motes: Array.from(svg.querySelectorAll(".charge-mote"))
+    };
+
+    const stateLabel = document.getElementById("stage-state");
+    const timecode = document.getElementById("timecode");
+    const timelineFill = document.getElementById("timeline-fill");
+    const principleNodes = Array.from(document.querySelectorAll("[data-principle]"));
+    const clamp01 = value => Math.max(0, Math.min(1, value));
+    const lerp = (a, b, p) => a + (b - a) * p;
+
+    function cubicBezier(x1, y1, x2, y2) {
+      const sx = t => 3 * (1 - t) * (1 - t) * t * x1 + 3 * (1 - t) * t * t * x2 + t * t * t;
+      const sy = t => 3 * (1 - t) * (1 - t) * t * y1 + 3 * (1 - t) * t * t * y2 + t * t * t;
+      const dx = t => 3 * (1 - t) * (1 - t) * x1 + 6 * (1 - t) * t * (x2 - x1) + 3 * t * t * (1 - x2);
+      return x => {
+        let t = clamp01(x);
+        for (let i = 0; i < 7; i++) {
+          const slope = dx(t);
+          if (Math.abs(slope) < 1e-5) break;
+          t = clamp01(t - (sx(t) - x) / slope);
+        }
+        return sy(t);
+      };
+    }
+
+    const easeCharge = cubicBezier(0.34, 0, 0.14, 1);
+    const easeRelease = cubicBezier(0.16, 1, 0.3, 1);
+    const easeSettle = cubicBezier(0.34, 1.56, 0.64, 1);
+    const easeNatural = cubicBezier(0.4, 0, 0.2, 1);
+
+    function range(time, start, end, easing = easeNatural) {
+      return easing(clamp01((time - start) / (end - start)));
+    }
+
+    function transform(node, values = {}) {
+      const x = values.x || 0;
+      const y = values.y || 0;
+      const sx = values.sx === undefined ? 1 : values.sx;
+      const sy = values.sy === undefined ? 1 : values.sy;
+      const rot = values.rot || 0;
+      const cx = values.cx === undefined ? 128 : values.cx;
+      const cy = values.cy === undefined ? 128 : values.cy;
+      const identity = Math.abs(x) < .0001 && Math.abs(y) < .0001 &&
+        Math.abs(sx - 1) < .0001 && Math.abs(sy - 1) < .0001 && Math.abs(rot) < .0001;
+      if (identity) {
+        node.removeAttribute("transform");
+      } else {
+        node.setAttribute("transform",
+          `translate(${x.toFixed(3)} ${y.toFixed(3)}) translate(${cx} ${cy}) ` +
+          `rotate(${rot.toFixed(3)}) scale(${sx.toFixed(4)} ${sy.toFixed(4)}) translate(${-cx} ${-cy})`);
+      }
+    }
+
+    function opacity(node, value) {
+      node.style.opacity = clamp01(value).toFixed(4);
+    }
+
+    function setFinalLogo() {
+      [parts.cannon, parts.beam, parts.core, parts.rays].forEach(node => {
+        node.removeAttribute("transform");
+        node.style.removeProperty("opacity");
+      });
+      [parts.bloom, parts.muzzleBloom, parts.bolt, parts.boltHot, parts.flash, parts.ringA, parts.ringB]
+        .forEach(node => {
+          node.removeAttribute("transform");
+          node.style.opacity = "0";
+        });
+      parts.motes.forEach(node => {
+        node.removeAttribute("transform");
+        node.style.opacity = "0";
+      });
+      timelineFill.style.transform = "scaleX(1)";
+      stateLabel.textContent = "READY";
+      stateLabel.classList.remove("critical");
+      timecode.textContent = "2400 / 2400";
+      principleNodes.forEach(node => node.classList.remove("active"));
+    }
+
+    function setPrinciples(time) {
+      const active = new Set(["appeal"]);
+      if (time < 480) active.add("staging");
+      if (time >= 260 && time < 1280) active.add("anticipation");
+      if (time >= 300 && time < 2100) active.add("slow");
+      if (time >= 980 && time < 1510) active.add("timing");
+      if (time >= 1240 && time < 1600) active.add("squash");
+      if (time >= 1260 && time < 1960) active.add("overlap");
+      if (time >= 1460 && time < 2150) active.add("follow");
+      principleNodes.forEach(node => node.classList.toggle("active", active.has(node.dataset.principle)));
+    }
+
+    function setAnimationTime(rawTime) {
+      const time = Math.max(0, Math.min(DURATION, rawTime));
+      if (time >= 2399.999) {
+        setFinalLogo();
+        return;
+      }
+
+      const charge = range(time, 260, 1120, easeCharge);
+      const compression = range(time, 760, 1180, easeCharge);
+      const release = range(time, 1260, 1450, easeRelease);
+      const settle = range(time, 1450, 2100, easeSettle);
+      const afterglow = 1 - range(time, 1450, 2050, easeNatural);
+
+      const coreScale = time < 1260
+        ? lerp(.72, 1.38, charge)
+        : time < 1450
+          ? lerp(1.38, .72, release)
+          : lerp(.72, 1, settle);
+      transform(parts.core, { sx: coreScale, sy: coreScale, cx: 160, cy: 80 });
+      opacity(parts.core, lerp(.36, 1, charge));
+
+      const rayScale = time < 1260
+        ? lerp(.66, .9, charge)
+        : time < 1450
+          ? lerp(.9, 1.28, release)
+          : lerp(1.28, 1, settle);
+      const rayRotation = time < 1260
+        ? lerp(-22, 10, charge)
+        : time < 1450
+          ? lerp(10, 24, release)
+          : lerp(24, 0, settle);
+      transform(parts.rays, { sx: rayScale, sy: rayScale, rot: rayRotation, cx: 160, cy: 80 });
+      opacity(parts.rays, lerp(.3, 1, charge));
+
+      const beamScale = time < 1260
+        ? lerp(.18, 1, charge)
+        : time < 1450
+          ? lerp(1, .08, release)
+          : lerp(.08, 1, settle);
+      transform(parts.beam, { sx: beamScale, sy: lerp(.7, 1.12, compression), cx: 146, cy: 80 });
+      opacity(parts.beam, time < 1450 ? lerp(.32, 1, charge) : lerp(.35, 1, settle));
+
+      const vibration = time > 820 && time < 1260 ? Math.sin(time * .13) * lerp(0, 1.2, compression) : 0;
+      let cannonPose = { x: lerp(0, 2.2, compression), y: vibration * .22, cx: 220, cy: 170 };
+      if (time >= 1260 && time < 1450) {
+        cannonPose = {
+          x: lerp(2.2, -10.5, release),
+          y: Math.sin(time * .17) * (1 - release) * .9,
+          sx: lerp(1, 1.07, Math.sin(release * Math.PI)),
+          sy: lerp(1, .95, Math.sin(release * Math.PI)),
+          cx: 220,
+          cy: 170
+        };
+      } else if (time >= 1450) {
+        const returnX = settle < .68
+          ? lerp(-10.5, 2.5, easeRelease(settle / .68))
+          : lerp(2.5, 0, easeNatural((settle - .68) / .32));
+        cannonPose = {
+          x: returnX,
+          sx: lerp(1.035, 1, settle),
+          sy: lerp(.97, 1, settle),
+          cx: 220,
+          cy: 170
+        };
+      }
+      transform(parts.cannon, cannonPose);
+
+      opacity(parts.bloom, lerp(0, .8, charge) * (time < 1500 ? 1 : afterglow));
+      transform(parts.bloom, { sx: lerp(.35, 1.45, charge), sy: lerp(.35, 1.45, charge), cx: 160, cy: 80 });
+
+      parts.motes.forEach((mote, index) => {
+        const delay = 300 + index * 90;
+        const moteProgress = range(time, delay, 1110, easeCharge);
+        const startX = 66 + index * 15;
+        const arc = Math.sin(moteProgress * Math.PI) * (index % 2 ? -7 : 7);
+        transform(mote, { x: lerp(startX - 144, 0, moteProgress), y: arc, sx: lerp(.7, 1.2, moteProgress), sy: lerp(.7, 1.2, moteProgress), cx: 144, cy: 80 });
+        const visible = time >= delay && time < 1280 ? Math.sin(moteProgress * Math.PI) : 0;
+        opacity(mote, visible);
+      });
+
+      const flashPulse = Math.sin(clamp01((time - 1260) / 170) * Math.PI);
+      opacity(parts.flash, flashPulse);
+      transform(parts.flash, { sx: lerp(.15, 1.35, release), sy: lerp(.5, 1.15, flashPulse), cx: 226, cy: 170 });
+      opacity(parts.muzzleBloom, flashPulse * .92);
+      transform(parts.muzzleBloom, { sx: lerp(.2, 1.6, flashPulse), sy: lerp(.2, 1.6, flashPulse), cx: 228, cy: 170 });
+
+      opacity(parts.bolt, time >= 1260 && time < 1580 ? 1 - range(time, 1430, 1580, easeNatural) : 0);
+      opacity(parts.boltHot, time >= 1260 && time < 1530 ? 1 - range(time, 1380, 1530, easeNatural) : 0);
+      transform(parts.bolt, { sx: release, sy: lerp(.35, 1, release), cx: 228, cy: 170 });
+      transform(parts.boltHot, { sx: release, sy: lerp(.25, 1, release), cx: 228, cy: 170 });
+
+      const ringA = range(time, 1290, 1740, easeRelease);
+      const ringB = range(time, 1370, 1900, easeRelease);
+      opacity(parts.ringA, time >= 1290 ? (1 - ringA) * .9 : 0);
+      opacity(parts.ringB, time >= 1370 ? (1 - ringB) * .58 : 0);
+      transform(parts.ringA, { sx: lerp(.25, 2.2, ringA), sy: lerp(.25, 2.2, ringA), cx: 228, cy: 170 });
+      transform(parts.ringB, { sx: lerp(.25, 2.8, ringB), sy: lerp(.25, 2.8, ringB), cx: 228, cy: 170 });
+
+      if (time < 760) {
+        stateLabel.textContent = "CHARGING";
+        stateLabel.classList.remove("critical");
+      } else if (time < 1260) {
+        stateLabel.textContent = "CRITICAL";
+        stateLabel.classList.add("critical");
+      } else if (time < 1580) {
+        stateLabel.textContent = "RELEASE";
+        stateLabel.classList.add("critical");
+      } else {
+        stateLabel.textContent = "COOLDOWN";
+        stateLabel.classList.remove("critical");
+      }
+
+      timecode.textContent = `${String(Math.round(time)).padStart(4, "0")} / 2400`;
+      timelineFill.style.transform = `scaleX(${(time / DURATION).toFixed(5)})`;
+      setPrinciples(time);
+    }
+
+    let playbackRate = .55;
+    let currentTime = 0;
+    let originTime = performance.now();
+    let originPosition = 0;
+    let playing = false;
+    let frameRequest = null;
+
+    function frame(now) {
+      if (!playing) return;
+      currentTime = originPosition + (now - originTime) * playbackRate;
+      if (currentTime >= DURATION) {
+        currentTime = DURATION;
+        playing = false;
+      }
+      setAnimationTime(currentTime);
+      if (playing) frameRequest = requestAnimationFrame(frame);
+    }
+
+    function playFrom(time = 0) {
+      if (frameRequest) cancelAnimationFrame(frameRequest);
+      currentTime = time;
+      originPosition = time;
+      originTime = performance.now();
+      playing = true;
+      setAnimationTime(time);
+      frameRequest = requestAnimationFrame(frame);
+    }
+
+    function pauseAt(time) {
+      playing = false;
+      if (frameRequest) cancelAnimationFrame(frameRequest);
+      frameRequest = null;
+      currentTime = Math.max(0, Math.min(DURATION, time));
+      setAnimationTime(currentTime);
+    }
+
+    function setRate(rate) {
+      const now = performance.now();
+      if (playing) {
+        currentTime = originPosition + (now - originTime) * playbackRate;
+        originPosition = currentTime;
+        originTime = now;
+      }
+      playbackRate = rate;
+      document.getElementById("speed-value").textContent = `${rate.toFixed(2)}x`;
+    }
+
+    document.getElementById("replay").addEventListener("click", () => playFrom(0));
+    document.getElementById("logo-root").addEventListener("click", () => playFrom(0));
+    document.getElementById("speed").addEventListener("input", event => {
+      document.getElementById("slow").checked = false;
+      setRate(Number(event.target.value));
+    });
+    document.getElementById("slow").addEventListener("change", event => {
+      setRate(event.target.checked ? .25 : Number(document.getElementById("speed").value));
+    });
+
+    if (staticMode || reduced) {
+      setFinalLogo();
+    } else if (seekTime !== null) {
+      setAnimationTime(seekTime);
+    } else {
+      setRate(.55);
+      playFrom(0);
+    }
+    window.__p2mSetTime = setAnimationTime;
+    window.__p2mPauseAt = pauseAt;
+    window.__p2mReady = true;
+  </script>
+</body>
+</html>

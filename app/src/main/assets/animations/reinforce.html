@@ -1,0 +1,929 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Reinforce — Hellpod Deployment</title>
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --bg: #C9B269;
+      --surface: rgba(54,52,38,0.08);
+      --border: rgba(54,52,38,0.24);
+      --text-primary: #0d0d0d;
+      --text-secondary: #4a4736;
+      --text-tertiary: #5d5841;
+      --accent: #363426;
+      --speed-progress: 9%;
+    }
+
+    html, body {
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--text-primary);
+      font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2rem;
+      padding: 2rem;
+    }
+
+    #logo-root {
+      width: min(92vw, 179.2px);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow: visible;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    #logo-root svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      overflow: visible;
+      text-rendering: geometricPrecision;
+    }
+
+    .atomic-motions {
+      display: flex;
+      gap: 1.5rem;
+      align-items: flex-end;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .atom {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .atom-stage {
+      width: 74px;
+      height: 74px;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .atom-stage img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      transition: transform 260ms cubic-bezier(0.34,1.56,0.64,1);
+      transform-origin: center;
+    }
+
+    .atom-label {
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-tertiary);
+      white-space: nowrap;
+    }
+
+    .principles {
+      max-width: 760px;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .pill {
+      font-size: 11px;
+      line-height: 1;
+      padding: 5px 10px;
+      border: 0.5px solid var(--border);
+      border-radius: 999px;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .pill.active {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .controls {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    button {
+      font: 12px/1.2 inherit;
+      letter-spacing: 0.04em;
+      padding: 8px 18px;
+      border: 0.5px solid var(--border);
+      border-radius: 999px;
+      background: transparent;
+      color: var(--text-primary);
+      cursor: pointer;
+    }
+
+    button.primary {
+      color: var(--bg);
+      background: var(--text-primary);
+      border-color: var(--text-primary);
+    }
+
+    .speed-control {
+      width: min(340px, 80vw);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 12px;
+      border: 0.5px solid var(--border);
+      border-radius: 999px;
+      color: var(--text-secondary);
+    }
+
+    .speed-caption,
+    .speed-value {
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .speed-value {
+      min-width: 46px;
+      text-align: right;
+      color: var(--text-primary);
+      text-transform: none;
+      font-variant-numeric: tabular-nums;
+    }
+
+    input[type="range"] {
+      flex: 1;
+      min-width: 120px;
+      height: 24px;
+      appearance: none;
+      -webkit-appearance: none;
+      background: transparent;
+      cursor: grab;
+      accent-color: var(--accent);
+    }
+
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 3px;
+      border-radius: 999px;
+      background: linear-gradient(to right, var(--accent) 0%, var(--accent) var(--speed-progress), var(--border) var(--speed-progress), var(--border) 100%);
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 16px;
+      height: 16px;
+      margin-top: -6.5px;
+      border-radius: 50%;
+      border: 2px solid var(--bg);
+      background: var(--accent);
+      box-shadow: 0 1px 6px rgba(0,0,0,0.18);
+    }
+
+    .footer {
+      font-size: 11px;
+      color: var(--text-tertiary);
+      text-align: center;
+      line-height: 1.7;
+    }
+
+    .p2m-chromeless .atomic-motions,
+    .p2m-chromeless .principles,
+    .p2m-chromeless .controls,
+    .p2m-chromeless .footer {
+      display: none;
+    }
+
+    @media not all {
+      * {
+        animation: none !important;
+        transition: none !important;
+      }
+    }
+
+    @media all {
+      :root {
+        --p2m-duration: 2000ms;
+        --p2m-ease-enter: cubic-bezier(0.16, 1, 0.3, 1);
+        --p2m-ease-settle: cubic-bezier(0.34, 1.56, 0.64, 1);
+        --p2m-ease-impact: cubic-bezier(0.72, 0, 1, 0.45);
+        --p2m-squash: 0.18;
+        --p2m-overshoot: 1.08;
+      }
+
+      #frame-panel,
+      #corner-accents path,
+      #medical-cross,
+      #descent-rig,
+      #helmet-shell,
+      #visor-hatch,
+      #hatch-cavity,
+      #trooper-climb,
+      #landing-cradle,
+      #entry-trail,
+      #impact-wave,
+      #impact-rays,
+      #impact-debris path {
+        will-change: transform, opacity;
+      }
+
+      #frame-panel {
+        transform-box: view-box;
+        transform-origin: 128px 128px;
+        animation: p2m-field-response var(--p2m-duration) linear both;
+      }
+
+      #medical-cross {
+        transform-box: fill-box;
+        transform-origin: center;
+        animation: p2m-beacon var(--p2m-duration) linear both;
+      }
+
+      #corner-accents path {
+        transform-box: fill-box;
+        transform-origin: center;
+      }
+
+      #corner-nw { animation: p2m-lock-nw var(--p2m-duration) linear both; }
+      #corner-ne { animation: p2m-lock-ne var(--p2m-duration) linear both; }
+      #corner-se { animation: p2m-lock-se var(--p2m-duration) linear both; }
+      #corner-sw { animation: p2m-lock-sw var(--p2m-duration) linear both; }
+
+      #descent-rig {
+        transform-box: view-box;
+        transform-origin: 112px 180px;
+        animation: p2m-hellpod-drop var(--p2m-duration) linear both;
+      }
+
+      #helmet-shell {
+        transform-box: view-box;
+        transform-origin: 112px 180px;
+        animation: p2m-pod-weight var(--p2m-duration) linear both;
+      }
+
+      #entry-trail {
+        transform-box: view-box;
+        transform-origin: 112px 86px;
+        animation: p2m-entry-fire var(--p2m-duration) linear both;
+      }
+
+      #trail-core,
+      #trail-left,
+      #trail-right {
+        transform-box: fill-box;
+        transform-origin: 50% 100%;
+      }
+
+      #trail-core { animation: p2m-flame-core var(--p2m-duration) linear both; }
+      #trail-left { animation: p2m-flame-left var(--p2m-duration) linear both; }
+      #trail-right { animation: p2m-flame-right var(--p2m-duration) linear both; }
+
+      #hatch-cavity,
+      #visor-hatch {
+        transform-box: view-box;
+        transform-origin: 112px 140px;
+      }
+
+      #hatch-cavity {
+        animation: p2m-cavity var(--p2m-duration) linear both;
+      }
+
+      #visor-hatch {
+        animation: p2m-hatch var(--p2m-duration) linear both;
+      }
+
+      #trooper-climb {
+        transform-box: view-box;
+        transform-origin: 112px 140px;
+        animation: p2m-trooper-exit var(--p2m-duration) linear both;
+      }
+
+      #landing-cradle {
+        transform-box: view-box;
+        transform-origin: 112px 204px;
+        animation: p2m-ground-catch var(--p2m-duration) linear both;
+      }
+
+      #impact-fx {
+        opacity: 1;
+      }
+
+      #impact-wave {
+        transform-box: view-box;
+        transform-origin: 112px 176px;
+        animation: p2m-shockwave var(--p2m-duration) linear both;
+      }
+
+      #impact-rays {
+        stroke-dasharray: 1 1;
+        stroke-dashoffset: 1;
+        animation: p2m-impact-rays var(--p2m-duration) linear both;
+      }
+
+      #impact-debris path {
+        transform-box: fill-box;
+        transform-origin: center;
+      }
+
+      #debris-nw { animation: p2m-debris-nw var(--p2m-duration) linear both; }
+      #debris-ne { animation: p2m-debris-ne var(--p2m-duration) linear both; }
+      #debris-w  { animation: p2m-debris-w  var(--p2m-duration) linear both; }
+      #debris-e  { animation: p2m-debris-e  var(--p2m-duration) linear both; }
+
+      @keyframes p2m-field-response {
+        0%, 43% {
+          filter: brightness(0.72);
+          transform: scale(1);
+          animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1); /* natural */
+        }
+        49% {
+          filter: brightness(1.55);
+          transform: scale(1.018);
+          animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1); /* explosive out */
+        }
+        56% {
+          filter: brightness(0.9);
+          transform: scale(0.995);
+          animation-timing-function: cubic-bezier(0.34, 1.56, 0.64, 1); /* settle */
+        }
+        72% {
+          filter: brightness(1);
+          transform: scale(1);
+          animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); /* soft settle */
+        }
+        100% {
+          filter: brightness(1);
+          transform: scale(1);
+        }
+      }
+
+      @keyframes p2m-beacon {
+        0% {
+          opacity: 0.08;
+          transform: scale(0.72);
+          animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1); /* enter */
+        }
+        7% { opacity: 1; transform: scale(1.06); }
+        11% { opacity: 0.18; transform: scale(0.92); }
+        15% { opacity: 1; transform: scale(1.1); }
+        20% { opacity: 0.3; transform: scale(0.96); }
+        26% {
+          opacity: 1;
+          transform: scale(1.14);
+          animation-timing-function: cubic-bezier(0.34, 1.56, 0.64, 1); /* beacon overshoot */
+        }
+        38% { opacity: 0.48; transform: scale(1); }
+        49% {
+          opacity: 1;
+          transform: scale(1.22);
+          animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1); /* impact accent */
+        }
+        58% { opacity: 0.68; transform: scale(0.97); }
+        76% { opacity: 0.9; transform: scale(1.04); }
+        90%, 100% { opacity: 1; transform: scale(1); }
+      }
+
+      @keyframes p2m-hellpod-drop {
+        0%, 17% {
+          opacity: 0;
+          transform: translate3d(10px, -250px, 0) rotate(-7deg) scale(0.74);
+          animation-timing-function: cubic-bezier(0.72, 0, 1, 0.45); /* accelerating impact */
+        }
+        20% {
+          opacity: 0;
+          transform: translate3d(9px, -236px, 0) rotate(-7deg) scale(0.76);
+          animation-timing-function: cubic-bezier(0.72, 0, 1, 0.45); /* accelerating impact */
+        }
+        36.5% {
+          opacity: 0;
+          transform: translate3d(-5px, -84px, 0) rotate(2deg) scale(0.89);
+          animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1); /* atmospheric reveal */
+        }
+        38% {
+          opacity: 1;
+          transform: translate3d(-7px, -72px, 0) rotate(2.5deg) scale(0.91);
+          animation-timing-function: cubic-bezier(0.72, 0, 1, 0.45); /* accelerating impact */
+        }
+        48.8% {
+          opacity: 1;
+          transform: translate3d(0, 5px, 0) rotate(0deg) scale(1.08, 0.82);
+          animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1); /* impact recoil */
+        }
+        54% {
+          transform: translate3d(0, -6px, 0) rotate(-1.5deg) scale(0.97, 1.05);
+          animation-timing-function: cubic-bezier(0.34, 1.56, 0.64, 1); /* follow-through */
+        }
+        62% {
+          transform: translate3d(0, 1px, 0) rotate(0.4deg) scale(1.01, 0.99);
+          animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); /* settle */
+        }
+        72%, 100% {
+          opacity: 1;
+          transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+        }
+      }
+
+      @keyframes p2m-pod-weight {
+        0%, 44% { transform: scale(1); }
+        48.8% {
+          transform: scale(1.04, 0.93);
+          animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1); /* volume-preserving impact */
+        }
+        55% {
+          transform: scale(0.985, 1.025);
+          animation-timing-function: cubic-bezier(0.34, 1.56, 0.64, 1); /* rebound */
+        }
+        66%, 100% { transform: scale(1); }
+      }
+
+      @keyframes p2m-entry-fire {
+        0%, 18% {
+          opacity: 0;
+          filter: blur(2px);
+          transform: scaleY(0.35);
+          animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1); /* ignition */
+        }
+        23% { opacity: 0.95; filter: blur(0); transform: scaleY(1); }
+        39% { opacity: 1; filter: blur(0.4px); transform: scaleY(1.18); }
+        47% {
+          opacity: 0.9;
+          filter: blur(1px);
+          transform: scaleY(0.68);
+          animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1); /* cutoff */
+        }
+        50%, 100% { opacity: 0; filter: blur(2px); transform: scaleY(0.12); }
+      }
+
+      @keyframes p2m-flame-core {
+        0%, 18% { transform: scaleX(0.7) scaleY(0.7); }
+        27% { transform: scaleX(1.15) scaleY(1.18); }
+        35% { transform: scaleX(0.82) scaleY(0.9); }
+        44% { transform: scaleX(1.08) scaleY(1.08); }
+        100% { transform: scale(1); }
+      }
+
+      @keyframes p2m-flame-left {
+        0%, 18% { transform: rotate(3deg) scaleY(0.7); }
+        30% { transform: rotate(-5deg) scaleY(1.12); }
+        42% { transform: rotate(2deg) scaleY(0.86); }
+        100% { transform: rotate(0) scale(1); }
+      }
+
+      @keyframes p2m-flame-right {
+        0%, 18% { transform: rotate(-3deg) scaleY(0.65); }
+        26% { transform: rotate(5deg) scaleY(1.08); }
+        40% { transform: rotate(-2deg) scaleY(0.9); }
+        100% { transform: rotate(0) scale(1); }
+      }
+
+      @keyframes p2m-ground-catch {
+        0%, 41% {
+          opacity: 0;
+          transform: translateY(20px) scale(0.48, 0.55);
+          animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1); /* ground reveal */
+        }
+        46% { opacity: 0.72; transform: translateY(7px) scale(0.82, 0.76); }
+        49% {
+          opacity: 1;
+          transform: translateY(5px) scale(1.18, 0.62);
+          animation-timing-function: cubic-bezier(0.34, 1.56, 0.64, 1); /* impact squash */
+        }
+        56% {
+          transform: translateY(-3px) scale(0.96, 1.09);
+          animation-timing-function: cubic-bezier(0.34, 1.56, 0.64, 1); /* rebound */
+        }
+        66% { transform: translateY(1px) scale(1.01, 0.99); }
+        74%, 100% { opacity: 1; transform: translateY(0) scale(1); }
+      }
+
+      @keyframes p2m-cavity {
+        0%, 54% { opacity: 0; }
+        60% {
+          opacity: 1;
+          animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1); /* hatch reveal */
+        }
+        78% { opacity: 1; }
+        89%, 100% { opacity: 0; }
+      }
+
+      @keyframes p2m-hatch {
+        0%, 54% {
+          opacity: 1;
+          transform: translateY(0) scaleY(1);
+          animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1); /* open */
+        }
+        61% { opacity: 0.8; transform: translateY(10px) scaleY(0.18); }
+        67%, 77% { opacity: 0.68; transform: translateY(12px) scaleY(0.12); }
+        83% {
+          opacity: 0.78;
+          transform: translateY(7px) scaleY(0.34);
+          animation-timing-function: cubic-bezier(0.34, 1.56, 0.64, 1); /* close overshoot */
+        }
+        91%, 100% { opacity: 1; transform: translateY(0) scaleY(1); }
+      }
+
+      @keyframes p2m-trooper-exit {
+        0%, 57% {
+          opacity: 0;
+          transform: translateY(28px) scale(0.34);
+          animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1); /* climb */
+        }
+        64% { opacity: 1; transform: translateY(8px) rotate(-5deg) scale(0.7); }
+        69% { opacity: 1; transform: translateY(-4px) rotate(4deg) scale(0.84); }
+        72% {
+          opacity: 1;
+          transform: translateY(-9px) rotate(-2deg) scale(0.9);
+          animation-timing-function: cubic-bezier(0.34, 1.56, 0.64, 1); /* vault */
+        }
+        77%, 100% { opacity: 0; transform: translateY(-19px) rotate(1deg) scale(0.96); }
+      }
+
+      @keyframes p2m-shockwave {
+        0%, 48% {
+          opacity: 0;
+          transform: scale(0.2);
+          animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1); /* impact expansion */
+        }
+        50% { opacity: 1; transform: scale(0.62); }
+        58% { opacity: 0.52; transform: scale(1.7); }
+        66%, 100% { opacity: 0; transform: scale(2.3); }
+      }
+
+      @keyframes p2m-impact-rays {
+        0%, 48% { opacity: 0; stroke-dashoffset: 1; }
+        50% {
+          opacity: 1;
+          stroke-dashoffset: 0;
+          animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1); /* ray burst */
+        }
+        57% { opacity: 0.7; stroke-dashoffset: 0; }
+        63%, 100% { opacity: 0; stroke-dashoffset: 0; }
+      }
+
+      @keyframes p2m-debris-nw {
+        0%, 48% { opacity: 0; transform: translate(0, 0) rotate(0); }
+        50% { opacity: 1; }
+        61% { opacity: 0; transform: translate(-18px, -24px) rotate(-50deg); }
+        100% { opacity: 0; transform: translate(-18px, -24px) rotate(-50deg); }
+      }
+
+      @keyframes p2m-debris-ne {
+        0%, 48.5% { opacity: 0; transform: translate(0, 0) rotate(0); }
+        50.5% { opacity: 1; }
+        62% { opacity: 0; transform: translate(21px, -26px) rotate(65deg); }
+        100% { opacity: 0; transform: translate(21px, -26px) rotate(65deg); }
+      }
+
+      @keyframes p2m-debris-w {
+        0%, 49% { opacity: 0; transform: translate(0, 0) rotate(0); }
+        51% { opacity: 0.9; }
+        60% { opacity: 0; transform: translate(-24px, -9px) rotate(-35deg); }
+        100% { opacity: 0; transform: translate(-24px, -9px) rotate(-35deg); }
+      }
+
+      @keyframes p2m-debris-e {
+        0%, 49.5% { opacity: 0; transform: translate(0, 0) rotate(0); }
+        51.5% { opacity: 0.9; }
+        61% { opacity: 0; transform: translate(25px, -12px) rotate(42deg); }
+        100% { opacity: 0; transform: translate(25px, -12px) rotate(42deg); }
+      }
+
+      @keyframes p2m-lock-nw {
+        0%, 76% { opacity: 0; transform: translate(-12px, -12px); }
+        88%, 100% { opacity: 1; transform: translate(0, 0); }
+      }
+
+      @keyframes p2m-lock-ne {
+        0%, 79% { opacity: 0; transform: translate(12px, -12px); }
+        91%, 100% { opacity: 1; transform: translate(0, 0); }
+      }
+
+      @keyframes p2m-lock-se {
+        0%, 82% { opacity: 0; transform: translate(12px, 12px); }
+        94%, 100% { opacity: 1; transform: translate(0, 0); }
+      }
+
+      @keyframes p2m-lock-sw {
+        0%, 85% { opacity: 0; transform: translate(-12px, 12px); }
+        97%, 100% { opacity: 1; transform: translate(0, 0); }
+      }
+    }
+  </style>
+<!-- Android terminal embedding: retain only the authored animated emblem. -->
+<style id="android-terminal-embed">
+html, body { width: 100% !important; height: 100% !important; min-height: 0 !important; margin: 0 !important; padding: 0 !important; overflow: hidden !important; background: transparent !important; }
+body * { visibility: hidden !important; }
+#logo-root, #logo-root * { visibility: visible !important; }
+#logo-root { position: fixed !important; inset: 0 !important; z-index: 2147483647 !important; width: 100% !important; height: 100% !important; min-height: 0 !important; margin: 0 !important; padding: 0 !important; display: grid !important; place-items: center !important; overflow: visible !important; background: transparent !important; }
+#logo-root > svg { width: min(100vw, 100vh) !important; height: min(100vw, 100vh) !important; max-width: 100% !important; max-height: 100% !important; display: block !important; }
+</style><!-- A user explicitly invoked this one-shot effect, so do not let the device's
+     reduced-motion preference silently replace it with a static emblem. -->
+<script>
+(() => {
+  const nativeMatchMedia = window.matchMedia.bind(window);
+  window.matchMedia = query => {
+    if (/prefers-reduced-motion/i.test(query)) {
+      return {
+        matches: false,
+        media: query,
+        onchange: null,
+        addListener: () => {}, removeListener: () => {},
+        addEventListener: () => {}, removeEventListener: () => {},
+        dispatchEvent: () => false
+      };
+    }
+    return nativeMatchMedia(query);
+  };
+
+})();
+</script></head>
+<body>
+  <main id="logo-root" aria-label="Animated logo" data-p2m-duration="2000"></main>
+
+  <section class="atomic-motions" aria-label="Atomic motion studies">
+    <div class="atom" data-atom="hover"><div class="atom-stage"></div><span class="atom-label">悬停</span></div>
+    <div class="atom" data-atom="pulse"><div class="atom-stage"></div><span class="atom-label">信标</span></div>
+    <div class="atom" data-atom="arc"><div class="atom-stage"></div><span class="atom-label">摆荡</span></div>
+    <div class="atom" data-atom="press"><div class="atom-stage"></div><span class="atom-label">冲击</span></div>
+  </section>
+
+  <div class="principles" id="principlesRow">
+    <span class="pill" data-p="squashstretch">挤压与拉伸</span>
+    <span class="pill" data-p="anticipation">预备动作</span>
+    <span class="pill" data-p="staging">演出布局</span>
+    <span class="pill" data-p="followthrough">跟随动作</span>
+    <span class="pill" data-p="overlap">动作重叠</span>
+    <span class="pill" data-p="slowinout">慢入慢出</span>
+    <span class="pill" data-p="arc">弧线运动</span>
+    <span class="pill" data-p="secondary">次要动作</span>
+    <span class="pill" data-p="timing">节奏</span>
+    <span class="pill" data-p="appeal">吸引力</span>
+  </div>
+
+  <div class="controls">
+    <button class="primary" id="btnReplay" type="button">重新呼叫</button>
+    <button id="btnSlow" type="button">慢动作</button>
+    <label class="speed-control" for="speedSlider">
+      <span class="speed-caption">速度</span>
+      <input id="speedSlider" type="range" min="0.25" max="2.5" step="0.05" value="0.45" aria-label="Animation speed">
+      <span class="speed-value" id="speedValue">0.45x</span>
+    </label>
+  </div>
+
+  <p class="footer">点击主图标重新播放 · 拖动速度滑杆 · 尝试分解动作</p>
+
+  <script>
+    const SVG_NS = "http://www.w3.org/2000/svg";
+    const LOGO = {"tag":"svg","attrs":{"width":"256","height":"256","viewBox":"0 0 256 256","role":"img","aria-labelledby":"title desc"},"children":[{"tag":"title","attrs":{"id":"title"},"children":[],"text":"Reinforce stratagem icon"},{"tag":"desc","attrs":{"id":"desc"},"children":[],"text":"Gold and charcoal reinforcement emblem with a helmet, landing cradle, and medical cross."},{"tag":"rect","attrs":{"id":"field","width":"256","height":"256","fill":"#C9B269"},"children":[]},{"tag":"rect","attrs":{"id":"frame-panel","x":"14","y":"14","width":"228","height":"228","fill":"#363426"},"children":[]},{"tag":"g","attrs":{"id":"corner-accents","fill":"#C9B269"},"children":[{"tag":"path","attrs":{"id":"corner-nw","d":"M24 24H56L24 56Z"},"children":[]},{"tag":"path","attrs":{"id":"corner-ne","d":"M200 24H232V56Z"},"children":[]},{"tag":"path","attrs":{"id":"corner-se","d":"M232 200V232H200Z"},"children":[]},{"tag":"path","attrs":{"id":"corner-sw","d":"M56 232H24V200Z"},"children":[]}]},{"tag":"path","attrs":{"id":"medical-cross","fill":"#FFFFEE","d":"M178 50H190V78H217V90H190V117H178V90H151V78H178Z"},"children":[]},{"tag":"g","attrs":{"id":"reinforcement-mark"},"children":[{"tag":"g","attrs":{"id":"descent-rig"},"children":[{"tag":"g","attrs":{"id":"entry-trail","opacity":"0"},"children":[{"tag":"path","attrs":{"id":"trail-core","fill":"#FFFFEE","d":"M108 86L112 62L116 86Z"},"children":[]},{"tag":"path","attrs":{"id":"trail-left","fill":"#C9B269","d":"M101 92L97 70L108 86Z"},"children":[]},{"tag":"path","attrs":{"id":"trail-right","fill":"#C9B269","d":"M116 86L127 70L123 92Z"},"children":[]}]},{"tag":"g","attrs":{"id":"helmet-pod"},"children":[{"tag":"path","attrs":{"id":"helmet-shell","fill":"#FFFFEE","d":"M80 116A32 32 0 0 1 144 116H152V148L112 180L72 148V116Z"},"children":[]},{"tag":"path","attrs":{"id":"hatch-cavity","opacity":"0","fill":"#363426","d":"M88 116H136V140H88Z"},"children":[]},{"tag":"path","attrs":{"id":"visor-hatch","fill":"#363426","d":"M88 116H136V140H124L120 132H104L100 140H88Z"},"children":[]}]},{"tag":"g","attrs":{"id":"trooper-climb","opacity":"0"},"children":[{"tag":"path","attrs":{"id":"trooper-cape","fill":"#C9B269","d":"M105 126L97 130L94 146L106 140L111 128Z"},"children":[]},{"tag":"path","attrs":{"id":"trooper-rifle","fill":"#C9B269","d":"M116 125H131V122H136V128H131V130H123L119 136L114 133L119 128Z"},"children":[]},{"tag":"path","attrs":{"id":"trooper-body","fill":"#FFFFEE","d":"M103 128L107 125H117L121 128L125 138L120 141L118 135V151H106V136L102 143L96 140L99 131Z"},"children":[]},{"tag":"path","attrs":{"id":"trooper-helmet","fill":"#FFFFEE","d":"M104 120A8 8 0 0 1 120 120V126L117 129H107L104 126Z"},"children":[]},{"tag":"path","attrs":{"id":"trooper-visor","fill":"#363426","d":"M107 120H117V124H115L114 122H110L109 124H107Z"},"children":[]}]}]},{"tag":"path","attrs":{"id":"landing-cradle","fill":"#FFFFEE","d":"M44 172H76L92 188H132L148 172H180V188L164 204H60L44 188Z"},"children":[]},{"tag":"g","attrs":{"id":"impact-fx","opacity":"0","pointer-events":"none"},"children":[{"tag":"ellipse","attrs":{"id":"impact-wave","cx":"112","cy":"176","rx":"30","ry":"10","fill":"none","stroke":"#FFFFEE","stroke-width":"4"},"children":[]},{"tag":"path","attrs":{"id":"impact-rays","pathLength":"1","fill":"none","stroke":"#C9B269","stroke-width":"5","stroke-linecap":"square","d":"M74 160L56 148M150 160L168 148M68 177H48M156 177H176M84 196L72 214M140 196L152 214"},"children":[]},{"tag":"g","attrs":{"id":"impact-debris","fill":"#FFFFEE"},"children":[{"tag":"path","attrs":{"id":"debris-nw","d":"M66 157H72V163H66Z"},"children":[]},{"tag":"path","attrs":{"id":"debris-ne","d":"M151 153H157V159H151Z"},"children":[]},{"tag":"path","attrs":{"id":"debris-w","d":"M55 174H60V179H55Z"},"children":[]},{"tag":"path","attrs":{"id":"debris-e","d":"M165 170H170V175H165Z"},"children":[]}]}]}]}]};
+    const SVG_TEXT = "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"256\" height=\"256\" viewBox=\"0 0 256 256\" role=\"img\" aria-labelledby=\"title desc\"><style>:root,svg{--bg:#ffffff;--surface:#f5f5f3;--text-primary:#0d0d0d;--text-secondary:#777;--text-tertiary:#aaa;--logo-wordmark:#363e47;--accent:#e64036;--red:#e64036;--red-bright:#ff493f;}<\/style>\n  <title id=\"title\">Reinforce stratagem icon<\/title>\n  <desc id=\"desc\">Gold and charcoal reinforcement emblem with a helmet, landing cradle, and medical cross.<\/desc>\n\n  <rect id=\"field\" width=\"256\" height=\"256\" fill=\"#C9B269\"/>\n  <rect id=\"frame-panel\" x=\"14\" y=\"14\" width=\"228\" height=\"228\" fill=\"#363426\"/>\n\n  <g id=\"corner-accents\" fill=\"#C9B269\">\n    <path id=\"corner-nw\" d=\"M24 24H56L24 56Z\"/>\n    <path id=\"corner-ne\" d=\"M200 24H232V56Z\"/>\n    <path id=\"corner-se\" d=\"M232 200V232H200Z\"/>\n    <path id=\"corner-sw\" d=\"M56 232H24V200Z\"/>\n  <\/g>\n\n  <path id=\"medical-cross\" fill=\"#FFFFEE\" d=\"M178 50H190V78H217V90H190V117H178V90H151V78H178Z\"/>\n\n  <g id=\"reinforcement-mark\">\n    <g id=\"descent-rig\">\n      <g id=\"entry-trail\" opacity=\"0\">\n        <path id=\"trail-core\" fill=\"#FFFFEE\" d=\"M108 86L112 62L116 86Z\"/>\n        <path id=\"trail-left\" fill=\"#C9B269\" d=\"M101 92L97 70L108 86Z\"/>\n        <path id=\"trail-right\" fill=\"#C9B269\" d=\"M116 86L127 70L123 92Z\"/>\n      <\/g>\n\n      <g id=\"helmet-pod\">\n        <path id=\"helmet-shell\" fill=\"#FFFFEE\" d=\"M80 116A32 32 0 0 1 144 116H152V148L112 180L72 148V116Z\"/>\n        <path id=\"hatch-cavity\" opacity=\"0\" fill=\"#363426\" d=\"M88 116H136V140H88Z\"/>\n        <path id=\"visor-hatch\" fill=\"#363426\" d=\"M88 116H136V140H124L120 132H104L100 140H88Z\"/>\n      <\/g>\n\n      <g id=\"trooper-climb\" opacity=\"0\">\n        <path id=\"trooper-cape\" fill=\"#C9B269\" d=\"M105 126L97 130L94 146L106 140L111 128Z\"/>\n        <path id=\"trooper-rifle\" fill=\"#C9B269\" d=\"M116 125H131V122H136V128H131V130H123L119 136L114 133L119 128Z\"/>\n        <path id=\"trooper-body\" fill=\"#FFFFEE\" d=\"M103 128L107 125H117L121 128L125 138L120 141L118 135V151H106V136L102 143L96 140L99 131Z\"/>\n        <path id=\"trooper-helmet\" fill=\"#FFFFEE\" d=\"M104 120A8 8 0 0 1 120 120V126L117 129H107L104 126Z\"/>\n        <path id=\"trooper-visor\" fill=\"#363426\" d=\"M107 120H117V124H115L114 122H110L109 124H107Z\"/>\n      <\/g>\n    <\/g>\n\n    <path id=\"landing-cradle\" fill=\"#FFFFEE\" d=\"M44 172H76L92 188H132L148 172H180V188L164 204H60L44 188Z\"/>\n\n    <g id=\"impact-fx\" opacity=\"0\" pointer-events=\"none\">\n      <ellipse id=\"impact-wave\" cx=\"112\" cy=\"176\" rx=\"30\" ry=\"10\" fill=\"none\" stroke=\"#FFFFEE\" stroke-width=\"4\"/>\n      <path id=\"impact-rays\" pathLength=\"1\" fill=\"none\" stroke=\"#C9B269\" stroke-width=\"5\" stroke-linecap=\"square\"\n        d=\"M74 160L56 148M150 160L168 148M68 177H48M156 177H176M84 196L72 214M140 196L152 214\"/>\n      <g id=\"impact-debris\" fill=\"#FFFFEE\">\n        <path id=\"debris-nw\" d=\"M66 157H72V163H66Z\"/>\n        <path id=\"debris-ne\" d=\"M151 153H157V159H151Z\"/>\n        <path id=\"debris-w\" d=\"M55 174H60V179H55Z\"/>\n        <path id=\"debris-e\" d=\"M165 170H170V175H165Z\"/>\n      <\/g>\n    <\/g>\n  <\/g>\n<\/svg>\n";
+    const SVG_URI = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(SVG_TEXT);
+    const DURATION = 2000;
+
+    let playbackRate = 0.45;
+    let pulseRaf = null;
+    let arcRaf = null;
+    window.__p2mReady = false;
+
+    function createSvgNode(node) {
+      const element = document.createElementNS(SVG_NS, node.tag);
+      for (const [name, value] of Object.entries(node.attrs || {})) {
+        element.setAttribute(name, value);
+      }
+      if (node.text) {
+        element.appendChild(document.createTextNode(node.text));
+      }
+      for (const child of node.children || []) {
+        element.appendChild(createSvgNode(child));
+      }
+      return element;
+    }
+
+    function heroAnimations() {
+      const root = document.getElementById("logo-root");
+      if (root.getAnimations) return root.getAnimations({ subtree: true });
+      return document.getAnimations().filter(animation => {
+        const target = animation.effect && animation.effect.target;
+        return target && root.contains(target);
+      });
+    }
+
+    function applyPlaybackRate() {
+      for (const animation of heroAnimations()) {
+        if (animation.updatePlaybackRate) animation.updatePlaybackRate(playbackRate);
+        else animation.playbackRate = playbackRate;
+      }
+    }
+
+    function renderHero() {
+      const root = document.getElementById("logo-root");
+      root.replaceChildren(createSvgNode(LOGO));
+      const svg = root.querySelector("svg");
+      if (svg) {
+        svg.removeAttribute("width");
+        svg.removeAttribute("height");
+        svg.style.width = "100%";
+        svg.style.height = "auto";
+        svg.style.overflow = "visible";
+      }
+      requestAnimationFrame(() => requestAnimationFrame(applyPlaybackRate));
+    }
+
+    function flashPills(...names) {
+      document.querySelectorAll(".pill").forEach(pill => pill.classList.remove("active"));
+      names.forEach(name => {
+        const pill = document.querySelector(`[data-p="${name}"]`);
+        if (pill) pill.classList.add("active");
+      });
+    }
+
+    function cyclePrinciples() {
+      const phases = [
+        ["staging", "timing"],
+        ["anticipation", "squashstretch"],
+        ["arc", "slowinout"],
+        ["overlap", "followthrough"],
+        ["appeal"]
+      ];
+      let i = 0;
+      flashPills(...phases[0]);
+      return setInterval(() => {
+        i = (i + 1) % phases.length;
+        flashPills(...phases[i]);
+      }, Math.max(240, DURATION / phases.length / Math.max(playbackRate, 0.25)));
+    }
+
+    let pillTimer = null;
+    function replayMain() {
+      clearInterval(pillTimer);
+      renderHero();
+      pillTimer = cyclePrinciples();
+      setTimeout(() => {
+        clearInterval(pillTimer);
+        document.querySelectorAll(".pill").forEach(pill => pill.classList.remove("active"));
+      }, DURATION / Math.max(playbackRate, 0.25) + 600);
+    }
+
+    function formatSpeed(rate) {
+      return `${rate.toFixed(2)}x`;
+    }
+
+    function updateSpeedUI() {
+      const slider = document.getElementById("speedSlider");
+      const value = Number(slider.value);
+      const min = Number(slider.min);
+      const max = Number(slider.max);
+      const progress = ((value - min) / (max - min)) * 100;
+      document.getElementById("speedValue").textContent = formatSpeed(value);
+      slider.style.setProperty("--speed-progress", `${progress}%`);
+      const slow = value <= 0.251;
+      const btnSlow = document.getElementById("btnSlow");
+      btnSlow.textContent = slow ? "正常速度" : "慢动作";
+      btnSlow.style.background = slow ? "var(--surface)" : "";
+      btnSlow.style.borderColor = slow ? "var(--text-secondary)" : "";
+    }
+
+    function setPlaybackRate(rate, replay = false) {
+      const slider = document.getElementById("speedSlider");
+      const min = Number(slider.min);
+      const max = Number(slider.max);
+      playbackRate = Math.min(max, Math.max(min, Number(rate)));
+      slider.value = String(playbackRate);
+      updateSpeedUI();
+      applyPlaybackRate();
+      if (replay) replayMain();
+    }
+
+    function setupAtomImages() {
+      document.querySelectorAll(".atom-stage").forEach(stage => {
+        const img = new Image();
+        img.src = SVG_URI;
+        img.alt = "";
+        stage.appendChild(img);
+      });
+    }
+
+    function setupAtoms() {
+      const hover = document.querySelector('[data-atom="hover"] img');
+      const pulse = document.querySelector('[data-atom="pulse"] img');
+      const arc = document.querySelector('[data-atom="arc"] img');
+      const press = document.querySelector('[data-atom="press"] img');
+
+      hover.parentElement.addEventListener("mouseenter", () => {
+        flashPills("squashstretch", "appeal");
+        hover.style.transform = "scale(1.08) rotate(-1.5deg)";
+      });
+      hover.parentElement.addEventListener("mouseleave", () => {
+        hover.style.transform = "scale(1)";
+      });
+
+      function pulseTick(ts) {
+        const p = (Math.sin(ts / 900) + 1) / 2;
+        pulse.style.transform = `scale(${1 + 0.1 * p})`;
+        pulseRaf = requestAnimationFrame(pulseTick);
+      }
+      if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        pulseRaf = requestAnimationFrame(pulseTick);
+      }
+
+      let arcAngle = -14;
+      let arcVel = 0;
+      function arcTick() {
+        arcVel += (0 - arcAngle) * 0.08;
+        arcVel *= 0.86;
+        arcAngle += arcVel;
+        arc.style.transform = `rotate(${arcAngle}deg)`;
+        arcRaf = requestAnimationFrame(arcTick);
+      }
+      arc.parentElement.addEventListener("mouseenter", () => {
+        flashPills("arc", "anticipation", "appeal");
+        cancelAnimationFrame(arcRaf);
+        arcAngle = 28;
+        arcVel = 0;
+        arcTick();
+      });
+      arc.parentElement.addEventListener("mouseleave", () => {
+        arcAngle = 0;
+      });
+
+      press.parentElement.addEventListener("mousedown", () => {
+        flashPills("squashstretch", "anticipation");
+        press.style.transform = "scaleX(1.10) scaleY(0.88)";
+      });
+      ["mouseup", "mouseleave"].forEach(ev => {
+        press.parentElement.addEventListener(ev, () => {
+          press.style.transform = "scale(1)";
+        });
+      });
+    }
+
+    function applyQaMode() {
+      const params = new URLSearchParams(location.search);
+      const seekMs = params.get("t");
+      const staticMode = params.get("static");
+      if (seekMs === null && staticMode === null) {
+        requestAnimationFrame(() => requestAnimationFrame(() => {
+          applyPlaybackRate();
+          window.__p2mReady = true;
+        }));
+        return;
+      }
+
+      document.documentElement.classList.add("p2m-chromeless");
+      cancelAnimationFrame(pulseRaf);
+      cancelAnimationFrame(arcRaf);
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        for (const animation of heroAnimations()) {
+          if (staticMode !== null) {
+            try {
+              animation.finish();
+            } catch (err) {
+              animation.cancel();
+            }
+          } else {
+            animation.pause();
+            animation.currentTime = Number(seekMs);
+          }
+        }
+        window.__p2mReady = true;
+      }));
+    }
+
+    document.getElementById("btnReplay").addEventListener("click", replayMain);
+    document.getElementById("logo-root").addEventListener("click", replayMain);
+    document.getElementById("speedSlider").addEventListener("input", event => {
+      setPlaybackRate(event.target.value, false);
+    });
+    document.getElementById("btnSlow").addEventListener("click", () => {
+      const slow = Number(document.getElementById("speedSlider").value) <= 0.251;
+      setPlaybackRate(slow ? 0.45 : 0.25, true);
+    });
+
+    setupAtomImages();
+    setupAtoms();
+    setPlaybackRate(0.45, false);
+    renderHero();
+    applyQaMode();
+  </script>
+</body>
+</html>

@@ -1,0 +1,575 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Autocannon Compression Impact</title>
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --bg: #081A20;
+      --surface: #f5f5f3;
+      --border: rgba(0,0,0,0.08);
+      --text-primary: #0d0d0d;
+      --text-secondary: #777;
+      --text-tertiary: #aaa;
+      --accent: #e64036;
+      --speed-progress: 9%;
+    }
+
+    html, body {
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--text-primary);
+      font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2rem;
+      padding: 2rem;
+    }
+
+    #logo-root {
+      width: min(92vw, 179.2px);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow: visible;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    #logo-root svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      overflow: visible;
+      text-rendering: geometricPrecision;
+    }
+
+    .atomic-motions {
+      display: flex;
+      gap: 1.5rem;
+      align-items: flex-end;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .atom {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .atom-stage {
+      width: 74px;
+      height: 74px;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .atom-stage img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      transition: transform 260ms cubic-bezier(0.34,1.56,0.64,1);
+      transform-origin: center;
+    }
+
+    .atom-label {
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-tertiary);
+      white-space: nowrap;
+    }
+
+    .principles {
+      max-width: 760px;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .pill {
+      font-size: 11px;
+      line-height: 1;
+      padding: 5px 10px;
+      border: 0.5px solid var(--border);
+      border-radius: 999px;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .pill.active {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .controls {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    button {
+      font: 12px/1.2 inherit;
+      letter-spacing: 0.04em;
+      padding: 8px 18px;
+      border: 0.5px solid var(--border);
+      border-radius: 999px;
+      background: transparent;
+      color: var(--text-primary);
+      cursor: pointer;
+    }
+
+    button.primary {
+      color: var(--bg);
+      background: var(--text-primary);
+      border-color: var(--text-primary);
+    }
+
+    .speed-control {
+      width: min(340px, 80vw);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 12px;
+      border: 0.5px solid var(--border);
+      border-radius: 999px;
+      color: var(--text-secondary);
+    }
+
+    .speed-caption,
+    .speed-value {
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .speed-value {
+      min-width: 46px;
+      text-align: right;
+      color: var(--text-primary);
+      text-transform: none;
+      font-variant-numeric: tabular-nums;
+    }
+
+    input[type="range"] {
+      flex: 1;
+      min-width: 120px;
+      height: 24px;
+      appearance: none;
+      -webkit-appearance: none;
+      background: transparent;
+      cursor: grab;
+      accent-color: var(--accent);
+    }
+
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 3px;
+      border-radius: 999px;
+      background: linear-gradient(to right, var(--accent) 0%, var(--accent) var(--speed-progress), var(--border) var(--speed-progress), var(--border) 100%);
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 16px;
+      height: 16px;
+      margin-top: -6.5px;
+      border-radius: 50%;
+      border: 2px solid var(--bg);
+      background: var(--accent);
+      box-shadow: 0 1px 6px rgba(0,0,0,0.18);
+    }
+
+    .footer {
+      font-size: 11px;
+      color: var(--text-tertiary);
+      text-align: center;
+      line-height: 1.7;
+    }
+
+    .p2m-chromeless .atomic-motions,
+    .p2m-chromeless .principles,
+    .p2m-chromeless .controls,
+    .p2m-chromeless .footer {
+      display: none;
+    }
+
+    @media not all {
+      * {
+        animation: none !important;
+        transition: none !important;
+      }
+    }
+
+    @media all {
+      /* Shared 1800ms clock. Literal easing is intentional: Chromium ignores var() in keyframes. */
+      #logo-art, #capsule, #cannon, #shockwave {
+        transform-box: view-box;
+        transform-origin: 128px 128px;
+        will-change: transform, filter, opacity;
+      }
+
+      #logo-art { animation: board-jolt 1800ms linear infinite both; }
+      #capsule { animation: capsule-compress 1800ms linear infinite both; }
+      #cannon { animation: cannon-compress 1800ms linear infinite both; }
+      #shockwave { animation: shockwave-release 1800ms linear infinite both; transform-origin: 128px 128px; }
+
+      @keyframes capsule-compress {
+        0%, 18% { transform: translate(128px, 92px) scaleX(1) scaleY(1); filter: blur(0); animation-timing-function: cubic-bezier(.16,.72,.18,1); }
+        28%, 31% { transform: translate(128px, 92px) scaleX(.70) scaleY(.94); filter: url(#compression-blur); animation-timing-function: cubic-bezier(.86,0,.98,.28); }
+        32.8% { transform: translate(128px, 92px) scaleX(1.035) scaleY(.99); filter: blur(0); animation-timing-function: cubic-bezier(.22,1.42,.38,1); }
+        38% { transform: translate(128px, 92px) scaleX(.985) scaleY(1.012); }
+        45% { transform: translate(128px, 92px) scaleX(1.014) scaleY(.994); }
+        52% { transform: translate(128px, 92px) scaleX(.997) scaleY(1.003); }
+        59%, 100% { transform: translate(128px, 92px) scale(1); filter: blur(0); }
+      }
+
+      @keyframes cannon-compress {
+        0%, 18% { transform: translate(128px, 174px) scale(1); filter: blur(0); animation-timing-function: cubic-bezier(.16,.72,.18,1); }
+        28%, 31% { transform: translate(128px, 174px) scaleX(.94) scaleY(.70); filter: url(#compression-blur); animation-timing-function: cubic-bezier(.86,0,.98,.28); }
+        32.8% { transform: translate(128px, 174px) scaleX(.992) scaleY(1.055); filter: blur(0); animation-timing-function: cubic-bezier(.22,1.42,.38,1); }
+        38% { transform: translate(128px, 174px) scaleX(1.012) scaleY(.975); }
+        45% { transform: translate(128px, 174px) scaleX(.994) scaleY(1.014); }
+        52% { transform: translate(128px, 174px) scaleX(1.003) scaleY(.996); }
+        59%, 100% { transform: translate(128px, 174px) scale(1); filter: blur(0); }
+      }
+
+      @keyframes shockwave-release {
+        0%, 31.6% { opacity: 0; transform: scale(.08); }
+        32.8% { opacity: .98; transform: scale(.12); animation-timing-function: cubic-bezier(.08,.9,.18,1); }
+        /* At 2.88x the outer edge of the 39.5px stroked radius meets the 14px panel frame. */
+        40% { opacity: .82; transform: scale(2.88); animation-timing-function: cubic-bezier(.22,1.18,.42,1); }
+        43% { opacity: .54; transform: scale(2.66); animation-timing-function: cubic-bezier(.24,.84,.36,1); }
+        47% { opacity: .22; transform: scale(2.76); }
+        52%, 100% { opacity: 0; transform: scale(2.79); }
+      }
+
+      @keyframes board-jolt {
+        0%, 31.5% { transform: translate(0,0); }
+        32.8% { transform: translate(-1.4px,.8px) rotate(-.25deg); }
+        34.4% { transform: translate(1.2px,-.7px) rotate(.2deg); }
+        36% { transform: translate(-.7px,.4px); }
+        39% { transform: translate(.45px,-.25px); }
+        43% { transform: translate(-.26px,.12px); }
+        48%, 100% { transform: translate(0,0); }
+      }
+    }
+  </style>
+<!-- Android terminal embedding: retain only the authored animated emblem. -->
+<style id="android-terminal-embed">
+html, body { width: 100% !important; height: 100% !important; min-height: 0 !important; margin: 0 !important; padding: 0 !important; overflow: hidden !important; background: transparent !important; }
+body * { visibility: hidden !important; }
+#logo-root, #logo-root * { visibility: visible !important; }
+#logo-root { position: fixed !important; inset: 0 !important; z-index: 2147483647 !important; width: 100% !important; height: 100% !important; min-height: 0 !important; margin: 0 !important; padding: 0 !important; display: grid !important; place-items: center !important; overflow: visible !important; background: transparent !important; }
+#logo-root > svg { width: min(100vw, 100vh) !important; height: min(100vw, 100vh) !important; max-width: 100% !important; max-height: 100% !important; display: block !important; }
+</style><!-- A user explicitly invoked this one-shot effect, so do not let the device's
+     reduced-motion preference silently replace it with a static emblem. -->
+<script>
+(() => {
+  const nativeMatchMedia = window.matchMedia.bind(window);
+  window.matchMedia = query => {
+    if (/prefers-reduced-motion/i.test(query)) {
+      return {
+        matches: false,
+        media: query,
+        onchange: null,
+        addListener: () => {}, removeListener: () => {},
+        addEventListener: () => {}, removeEventListener: () => {},
+        dispatchEvent: () => false
+      };
+    }
+    return nativeMatchMedia(query);
+  };
+
+})();
+</script></head>
+<body>
+  <main id="logo-root" aria-label="Animated logo" data-p2m-duration="1800"></main>
+
+  <section class="atomic-motions" aria-label="Atomic motion studies">
+    <div class="atom" data-atom="hover"><div class="atom-stage"></div><span class="atom-label">Hover</span></div>
+    <div class="atom" data-atom="pulse"><div class="atom-stage"></div><span class="atom-label">Pulse</span></div>
+    <div class="atom" data-atom="arc"><div class="atom-stage"></div><span class="atom-label">Arc</span></div>
+    <div class="atom" data-atom="press"><div class="atom-stage"></div><span class="atom-label">Press</span></div>
+  </section>
+
+  <div class="principles" id="principlesRow">
+    <span class="pill" data-p="squashstretch">Squash &amp; stretch</span>
+    <span class="pill" data-p="anticipation">Anticipation</span>
+    <span class="pill" data-p="staging">Staging</span>
+    <span class="pill" data-p="followthrough">Follow through</span>
+    <span class="pill" data-p="overlap">Overlapping</span>
+    <span class="pill" data-p="slowinout">Slow in / out</span>
+    <span class="pill" data-p="arc">Arc</span>
+    <span class="pill" data-p="secondary">Secondary action</span>
+    <span class="pill" data-p="timing">Timing</span>
+    <span class="pill" data-p="appeal">Appeal</span>
+  </div>
+
+  <div class="controls">
+    <button class="primary" id="btnReplay" type="button">Replay</button>
+    <button id="btnSlow" type="button">Slow motion</button>
+    <label class="speed-control" for="speedSlider">
+      <span class="speed-caption">Speed</span>
+      <input id="speedSlider" type="range" min="0.25" max="2.5" step="0.05" value="0.45" aria-label="Animation speed">
+      <span class="speed-value" id="speedValue">0.45x</span>
+    </label>
+  </div>
+
+  <p class="footer">Click the main logo to replay | Drag speed | Try atomic motions</p>
+
+  <script>
+    const SVG_NS = "http://www.w3.org/2000/svg";
+    const LOGO = {"tag":"svg","attrs":{"width":"256","height":"256","viewBox":"0 0 256 256","role":"img","aria-label":"Autocannon compression-impact mark"},"children":[{"tag":"defs","attrs":{},"children":[{"tag":"filter","attrs":{"id":"compression-blur","x":"-20%","y":"-30%","width":"140%","height":"160%"},"children":[{"tag":"feGaussianBlur","attrs":{"stdDeviation":"0.55"},"children":[]}]}]},{"tag":"g","attrs":{"id":"logo-art"},"children":[{"tag":"rect","attrs":{"id":"outer-field","width":"256","height":"256","fill":"#55B9D2"},"children":[]},{"tag":"rect","attrs":{"id":"panel","x":"14","y":"14","width":"228","height":"228","fill":"#011419"},"children":[]},{"tag":"g","attrs":{"id":"shockwave","opacity":"0"},"children":[{"tag":"circle","attrs":{"id":"shock-ring-soft","cx":"128","cy":"128","r":"36","fill":"none","stroke":"#42D8F1","stroke-width":"7","opacity":".22"},"children":[]},{"tag":"circle","attrs":{"id":"shock-ring","cx":"128","cy":"128","r":"36","fill":"none","stroke":"#88F2FF","stroke-width":"2.5"},"children":[]}]},{"tag":"g","attrs":{"id":"capsule","transform":"translate(128 92)"},"children":[{"tag":"path","attrs":{"id":"capsule-shell","d":"M-52-20h95a20 20 0 0 1 0 40h-95z","fill":"#FFFFEE"},"children":[]},{"tag":"path","attrs":{"id":"capsule-cut","d":"M12-20h13L-13 20h-13z","fill":"#011419"},"children":[]}]},{"tag":"g","attrs":{"id":"cannon","transform":"translate(128 174)"},"children":[{"tag":"path","attrs":{"id":"cannon-body","fill":"#55B9D2","d":"M-63-27h33v13h2v2h86v2h18v2h4v2h23v7H80v2h-4v2H58v2H46v2H26v2H-4v2h-17c-3 0-6 1-8 4l-7 8h-7v-4h-17l-7 8h-9v-3h-15l-1-4h-2l-1-7h2v-5h2v-5h2v-4h2v-3h2v-3h2v-2h35z"},"children":[]},{"tag":"path","attrs":{"id":"cannon-lower","fill":"#55B9D2","d":"M-81 5h29c2-5 7-9 13-9 8 0 15 6 16 14h31l4-9h12l-4 17 10 5-4 7-11-5 5-13h-18l-5 11h-31l-3 4h-9l-1-4h-16z"},"children":[]},{"tag":"path","attrs":{"id":"cannon-strut-a","fill":"#55B9D2","d":"M-17 7h12l-5 17-9-4z"},"children":[]},{"tag":"path","attrs":{"id":"cannon-strut-b","fill":"#55B9D2","d":"M20 7h8v14h-7z"},"children":[]},{"tag":"circle","attrs":{"id":"wheel-cut","cx":"-68","cy":"20","r":"16","fill":"#011419"},"children":[]},{"tag":"path","attrs":{"id":"muzzle-detail","d":"M74-9h23v6H74z","fill":"#55B9D2"},"children":[]}]}]}]};
+    const SVG_TEXT = "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"256\" height=\"256\" viewBox=\"0 0 256 256\" role=\"img\" aria-label=\"Autocannon compression-impact mark\"><style>:root,svg{--bg:#ffffff;--surface:#f5f5f3;--text-primary:#0d0d0d;--text-secondary:#777;--text-tertiary:#aaa;--logo-wordmark:#363e47;--accent:#e64036;--red:#e64036;--red-bright:#ff493f;}<\/style>\n  <defs>\n    <filter id=\"compression-blur\" x=\"-20%\" y=\"-30%\" width=\"140%\" height=\"160%\">\n      <feGaussianBlur stdDeviation=\"0.55\"/>\n    <\/filter>\n  <\/defs>\n  <g id=\"logo-art\">\n    <rect id=\"outer-field\" width=\"256\" height=\"256\" fill=\"#55B9D2\"/>\n    <rect id=\"panel\" x=\"14\" y=\"14\" width=\"228\" height=\"228\" fill=\"#011419\"/>\n    <g id=\"shockwave\" opacity=\"0\">\n      <circle id=\"shock-ring-soft\" cx=\"128\" cy=\"128\" r=\"36\" fill=\"none\" stroke=\"#42D8F1\" stroke-width=\"7\" opacity=\".22\"/>\n      <circle id=\"shock-ring\" cx=\"128\" cy=\"128\" r=\"36\" fill=\"none\" stroke=\"#88F2FF\" stroke-width=\"2.5\"/>\n    <\/g>\n    <g id=\"capsule\" transform=\"translate(128 92)\">\n      <path id=\"capsule-shell\" d=\"M-52-20h95a20 20 0 0 1 0 40h-95z\" fill=\"#FFFFEE\"/>\n      <path id=\"capsule-cut\" d=\"M12-20h13L-13 20h-13z\" fill=\"#011419\"/>\n    <\/g>\n    <g id=\"cannon\" transform=\"translate(128 174)\">\n      <path id=\"cannon-body\" fill=\"#55B9D2\" d=\"M-63-27h33v13h2v2h86v2h18v2h4v2h23v7H80v2h-4v2H58v2H46v2H26v2H-4v2h-17c-3 0-6 1-8 4l-7 8h-7v-4h-17l-7 8h-9v-3h-15l-1-4h-2l-1-7h2v-5h2v-5h2v-4h2v-3h2v-3h2v-2h35z\"/>\n      <path id=\"cannon-lower\" fill=\"#55B9D2\" d=\"M-81 5h29c2-5 7-9 13-9 8 0 15 6 16 14h31l4-9h12l-4 17 10 5-4 7-11-5 5-13h-18l-5 11h-31l-3 4h-9l-1-4h-16z\"/>\n      <path id=\"cannon-strut-a\" fill=\"#55B9D2\" d=\"M-17 7h12l-5 17-9-4z\"/>\n      <path id=\"cannon-strut-b\" fill=\"#55B9D2\" d=\"M20 7h8v14h-7z\"/>\n      <circle id=\"wheel-cut\" cx=\"-68\" cy=\"20\" r=\"16\" fill=\"#011419\"/>\n      <path id=\"muzzle-detail\" d=\"M74-9h23v6H74z\" fill=\"#55B9D2\"/>\n    <\/g>\n  <\/g>\n<\/svg>\n";
+    const SVG_URI = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(SVG_TEXT);
+    const DURATION = 1800;
+
+    let playbackRate = 0.45;
+    let pulseRaf = null;
+    let arcRaf = null;
+    window.__p2mReady = false;
+
+    function createSvgNode(node) {
+      const element = document.createElementNS(SVG_NS, node.tag);
+      for (const [name, value] of Object.entries(node.attrs || {})) {
+        element.setAttribute(name, value);
+      }
+      if (node.text) {
+        element.appendChild(document.createTextNode(node.text));
+      }
+      for (const child of node.children || []) {
+        element.appendChild(createSvgNode(child));
+      }
+      return element;
+    }
+
+    function heroAnimations() {
+      const root = document.getElementById("logo-root");
+      if (root.getAnimations) return root.getAnimations({ subtree: true });
+      return document.getAnimations().filter(animation => {
+        const target = animation.effect && animation.effect.target;
+        return target && root.contains(target);
+      });
+    }
+
+    function applyPlaybackRate() {
+      for (const animation of heroAnimations()) {
+        if (animation.updatePlaybackRate) animation.updatePlaybackRate(playbackRate);
+        else animation.playbackRate = playbackRate;
+      }
+    }
+
+    function renderHero() {
+      const root = document.getElementById("logo-root");
+      root.replaceChildren(createSvgNode(LOGO));
+      const svg = root.querySelector("svg");
+      if (svg) {
+        svg.removeAttribute("width");
+        svg.removeAttribute("height");
+        svg.style.width = "100%";
+        svg.style.height = "auto";
+        svg.style.overflow = "visible";
+      }
+      requestAnimationFrame(() => requestAnimationFrame(applyPlaybackRate));
+    }
+
+    function flashPills(...names) {
+      document.querySelectorAll(".pill").forEach(pill => pill.classList.remove("active"));
+      names.forEach(name => {
+        const pill = document.querySelector(`[data-p="${name}"]`);
+        if (pill) pill.classList.add("active");
+      });
+    }
+
+    function cyclePrinciples() {
+      const phases = [
+        ["staging", "timing"],
+        ["anticipation", "squashstretch"],
+        ["arc", "slowinout"],
+        ["overlap", "followthrough"],
+        ["appeal"]
+      ];
+      let i = 0;
+      flashPills(...phases[0]);
+      return setInterval(() => {
+        i = (i + 1) % phases.length;
+        flashPills(...phases[i]);
+      }, Math.max(240, DURATION / phases.length / Math.max(playbackRate, 0.25)));
+    }
+
+    let pillTimer = null;
+    function replayMain() {
+      clearInterval(pillTimer);
+      renderHero();
+      pillTimer = cyclePrinciples();
+      setTimeout(() => {
+        clearInterval(pillTimer);
+        document.querySelectorAll(".pill").forEach(pill => pill.classList.remove("active"));
+      }, DURATION / Math.max(playbackRate, 0.25) + 600);
+    }
+
+    function formatSpeed(rate) {
+      return `${rate.toFixed(2)}x`;
+    }
+
+    function updateSpeedUI() {
+      const slider = document.getElementById("speedSlider");
+      const value = Number(slider.value);
+      const min = Number(slider.min);
+      const max = Number(slider.max);
+      const progress = ((value - min) / (max - min)) * 100;
+      document.getElementById("speedValue").textContent = formatSpeed(value);
+      slider.style.setProperty("--speed-progress", `${progress}%`);
+      const slow = value <= 0.251;
+      const btnSlow = document.getElementById("btnSlow");
+      btnSlow.textContent = slow ? "Normal speed" : "Slow motion";
+      btnSlow.style.background = slow ? "var(--surface)" : "";
+      btnSlow.style.borderColor = slow ? "var(--text-secondary)" : "";
+    }
+
+    function setPlaybackRate(rate, replay = false) {
+      const slider = document.getElementById("speedSlider");
+      const min = Number(slider.min);
+      const max = Number(slider.max);
+      playbackRate = Math.min(max, Math.max(min, Number(rate)));
+      slider.value = String(playbackRate);
+      updateSpeedUI();
+      applyPlaybackRate();
+      if (replay) replayMain();
+    }
+
+    function setupAtomImages() {
+      document.querySelectorAll(".atom-stage").forEach(stage => {
+        const img = new Image();
+        img.src = SVG_URI;
+        img.alt = "";
+        stage.appendChild(img);
+      });
+    }
+
+    function setupAtoms() {
+      const hover = document.querySelector('[data-atom="hover"] img');
+      const pulse = document.querySelector('[data-atom="pulse"] img');
+      const arc = document.querySelector('[data-atom="arc"] img');
+      const press = document.querySelector('[data-atom="press"] img');
+
+      hover.parentElement.addEventListener("mouseenter", () => {
+        flashPills("squashstretch", "appeal");
+        hover.style.transform = "scale(1.08) rotate(-1.5deg)";
+      });
+      hover.parentElement.addEventListener("mouseleave", () => {
+        hover.style.transform = "scale(1)";
+      });
+
+      function pulseTick(ts) {
+        const p = (Math.sin(ts / 900) + 1) / 2;
+        pulse.style.transform = `scale(${1 + 0.1 * p})`;
+        pulseRaf = requestAnimationFrame(pulseTick);
+      }
+      if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        pulseRaf = requestAnimationFrame(pulseTick);
+      }
+
+      let arcAngle = -14;
+      let arcVel = 0;
+      function arcTick() {
+        arcVel += (0 - arcAngle) * 0.08;
+        arcVel *= 0.86;
+        arcAngle += arcVel;
+        arc.style.transform = `rotate(${arcAngle}deg)`;
+        arcRaf = requestAnimationFrame(arcTick);
+      }
+      arc.parentElement.addEventListener("mouseenter", () => {
+        flashPills("arc", "anticipation", "appeal");
+        cancelAnimationFrame(arcRaf);
+        arcAngle = 28;
+        arcVel = 0;
+        arcTick();
+      });
+      arc.parentElement.addEventListener("mouseleave", () => {
+        arcAngle = 0;
+      });
+
+      press.parentElement.addEventListener("mousedown", () => {
+        flashPills("squashstretch", "anticipation");
+        press.style.transform = "scaleX(1.10) scaleY(0.88)";
+      });
+      ["mouseup", "mouseleave"].forEach(ev => {
+        press.parentElement.addEventListener(ev, () => {
+          press.style.transform = "scale(1)";
+        });
+      });
+    }
+
+    function applyQaMode() {
+      const params = new URLSearchParams(location.search);
+      const seekMs = params.get("t");
+      const staticMode = params.get("static");
+      if (seekMs === null && staticMode === null) {
+        requestAnimationFrame(() => requestAnimationFrame(() => {
+          applyPlaybackRate();
+          window.__p2mReady = true;
+        }));
+        return;
+      }
+
+      document.documentElement.classList.add("p2m-chromeless");
+      cancelAnimationFrame(pulseRaf);
+      cancelAnimationFrame(arcRaf);
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        for (const animation of heroAnimations()) {
+          if (staticMode !== null) {
+            try {
+              animation.finish();
+            } catch (err) {
+              animation.cancel();
+            }
+          } else {
+            animation.pause();
+            animation.currentTime = Number(seekMs);
+          }
+        }
+        window.__p2mReady = true;
+      }));
+    }
+
+    document.getElementById("btnReplay").addEventListener("click", replayMain);
+    document.getElementById("logo-root").addEventListener("click", replayMain);
+    document.getElementById("speedSlider").addEventListener("input", event => {
+      setPlaybackRate(event.target.value, false);
+    });
+    document.getElementById("btnSlow").addEventListener("click", () => {
+      const slow = Number(document.getElementById("speedSlider").value) <= 0.251;
+      setPlaybackRate(slow ? 0.45 : 0.25, true);
+    });
+
+    setupAtomImages();
+    setupAtoms();
+    setPlaybackRate(0.45, false);
+    renderHero();
+    applyQaMode();
+  </script>
+</body>
+</html>

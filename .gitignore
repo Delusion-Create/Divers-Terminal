@@ -1,0 +1,14 @@
+/.gradle/
+/.idea/
+/local.properties
+/**/build/
+/.asset-source/
+/.investigation/
+/tools/node_modules/
+/artifacts/audio/
+/artifacts/emulator/
+/artifacts/deliverables/
+/artifacts/*.log
+/artifacts/screenshots/
+*.jks
+*.keystore

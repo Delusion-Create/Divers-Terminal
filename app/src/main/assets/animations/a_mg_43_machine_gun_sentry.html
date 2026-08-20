@@ -1,0 +1,363 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MG-43 Mecha Logo Motion</title>
+  <style>
+    :root {
+      --p2m-duration: 1600ms;
+      --p2m-ease-enter: cubic-bezier(0.16, 1, 0.3, 1);
+      --p2m-ease-settle: cubic-bezier(0.34, 1.56, 0.64, 1);
+      --p2m-ease-mech: cubic-bezier(0.34, 0, 0.14, 1);
+      --p2m-panel: #081901;
+      --p2m-field: #699655;
+      --p2m-cream: #ffffee;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: #10150d;
+      color: #eef5e7;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    body.qa .controls, body.qa .atoms, body.qa .principles { display: none; }
+    body.qa .shell { width: 340px; padding: 0; }
+    body.qa .stage-wrap { min-height: 340px; border: 0; border-radius: 0; background: #ffffff; }
+    .shell { width: min(1040px, calc(100vw - 32px)); margin: 0 auto; padding: 28px 0 32px; }
+    .stage-wrap {
+      display: grid;
+      place-items: center;
+      min-height: min(58vh, 520px);
+      border: 1px solid rgba(255, 255, 238, 0.12);
+      background: linear-gradient(180deg, rgba(255, 255, 238, 0.05), rgba(255, 255, 238, 0.015)), #0b1108;
+      border-radius: 8px;
+    }
+    #logo-root { width: min(70vw, 320px); height: min(70vw, 320px); display: grid; place-items: center; }
+    body.qa #logo-root { width: 320px; height: 320px; }
+    #logo-root svg { width: 179.2px; height: 179.2px; overflow: visible; filter: drop-shadow(0 18px 28px rgba(0, 0, 0, 0.28)); }
+    body.qa #logo-root svg { filter: none; }
+    .controls { display: grid; grid-template-columns: auto auto minmax(190px, 1fr); gap: 12px; align-items: center; margin: 16px 0; }
+    button, label.control { min-height: 36px; border: 1px solid rgba(255, 255, 238, 0.18); border-radius: 6px; background: #182112; color: #eef5e7; font: inherit; }
+    button { cursor: pointer; padding: 0 14px; }
+    label.control { display: inline-flex; align-items: center; gap: 9px; padding: 0 12px; }
+    .speed { display: grid; grid-template-columns: 42px 1fr 44px; gap: 10px; align-items: center; }
+    input[type="range"] { width: 100%; accent-color: #ffffee; }
+    .principles { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 18px; }
+    .principles span { border: 1px solid rgba(255, 255, 238, 0.16); border-radius: 999px; padding: 5px 9px; color: rgba(238, 245, 231, 0.68); font-size: 12px; }
+    .principles span.active { background: #ffffee; color: #081901; }
+    .atoms { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .atom { min-height: 134px; display: grid; place-items: center; border: 1px solid rgba(255, 255, 238, 0.12); border-radius: 8px; background: #0c1209; }
+    .atom svg { width: 92px; height: 92px; }
+    .atom-pulse #a1-shield-dome { transform-box: fill-box; transform-origin: center; animation: atom-pulse 1800ms cubic-bezier(0.4, 0, 0.2, 1) infinite; }
+    .atom-clamp #a2-turret-block { transform-box: fill-box; transform-origin: center; animation: atom-clamp 1200ms cubic-bezier(0.16, 1, 0.3, 1) infinite; }
+    .atom-recoil #a3-ammo-stack { animation: atom-recoil 1300ms cubic-bezier(0.16, 1, 0.3, 1) infinite; }
+    @keyframes atom-pulse { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.035); opacity: 0.82; } }
+    @keyframes atom-clamp { 0%, 100% { transform: translateY(0); } 35% { transform: translateY(-10px); } 55% { transform: translateY(2px); } }
+    @keyframes atom-recoil { 0%, 28%, 100% { transform: translateX(0); } 42% { transform: translateX(-9px); } 62% { transform: translateX(2px); } }
+    @media (max-width: 680px) {
+      .shell { width: min(100vw - 20px, 520px); padding-top: 14px; }
+      .controls, .atoms { grid-template-columns: 1fr; }
+      .stage-wrap { min-height: 360px; }
+    }
+    @media not all {
+      .atom-pulse #a1-shield-dome, .atom-clamp #a2-turret-block, .atom-recoil #a3-ammo-stack { animation: none; }
+    }
+  </style>
+<!-- Android terminal embedding: retain only the authored animated emblem. -->
+<style id="android-terminal-embed">
+html, body { width: 100% !important; height: 100% !important; min-height: 0 !important; margin: 0 !important; padding: 0 !important; overflow: hidden !important; background: transparent !important; }
+body * { visibility: hidden !important; }
+#logo-root, #logo-root * { visibility: visible !important; }
+#logo-root { position: fixed !important; inset: 0 !important; z-index: 2147483647 !important; width: 100% !important; height: 100% !important; min-height: 0 !important; margin: 0 !important; padding: 0 !important; display: grid !important; place-items: center !important; overflow: visible !important; background: transparent !important; }
+#logo-root > svg { width: min(100vw, 100vh) !important; height: min(100vw, 100vh) !important; max-width: 100% !important; max-height: 100% !important; display: block !important; }
+</style><!-- A user explicitly invoked this one-shot effect, so do not let the device's
+     reduced-motion preference silently replace it with a static emblem. -->
+<script>
+(() => {
+  const nativeMatchMedia = window.matchMedia.bind(window);
+  window.matchMedia = query => {
+    if (/prefers-reduced-motion/i.test(query)) {
+      return {
+        matches: false,
+        media: query,
+        onchange: null,
+        addListener: () => {}, removeListener: () => {},
+        addEventListener: () => {}, removeEventListener: () => {},
+        dispatchEvent: () => false
+      };
+    }
+    return nativeMatchMedia(query);
+  };
+
+})();
+</script></head>
+<body>
+  <main class="shell">
+    <section class="stage-wrap" aria-label="MG-43 logo animation">
+      <div id="logo-root"></div>
+    </section>
+    <section class="controls" aria-label="Animation controls">
+      <button id="replay" type="button">Replay</button>
+      <label class="control"><input id="slow" type="checkbox"> Slow</label>
+      <label class="speed">Speed <input id="speed" type="range" min="0.25" max="1.5" value="0.75" step="0.05"><span id="speed-value">0.75x</span></label>
+    </section>
+    <section class="principles" aria-label="Animation principles">
+      <span data-phase="staging">Staging</span>
+      <span data-phase="anticipation">Anticipation</span>
+      <span data-phase="slow">Slow In/Out</span>
+      <span data-phase="overlap">Overlap</span>
+      <span data-phase="follow">Follow Through</span>
+      <span data-phase="appeal">Appeal</span>
+    </section>
+    <section class="atoms" aria-label="Atomic motion studies">
+      <div class="atom atom-pulse" id="atom-pulse"></div>
+      <div class="atom atom-clamp" id="atom-clamp"></div>
+      <div class="atom atom-recoil" id="atom-recoil"></div>
+    </section>
+  </main>
+
+  <script>
+    const NS = "http://www.w3.org/2000/svg";
+    const DURATION = 1600;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const params = new URLSearchParams(location.search);
+    const seekTime = params.has("t") ? Number(params.get("t")) : null;
+    const staticMode = params.has("static");
+    if (params.has("t") || staticMode) document.body.classList.add("qa");
+
+    function el(tag, attrs = {}, children = []) {
+      const node = document.createElementNS(NS, tag);
+      for (const [key, value] of Object.entries(attrs)) {
+        if (value !== null && value !== undefined) node.setAttribute(key, value);
+      }
+      for (const child of children) node.appendChild(child);
+      return node;
+    }
+
+    function createLogo(prefix = "") {
+      const svg = el("svg", { viewBox: "0 0 256 256", role: "img", "aria-label": "MG-43 machine gun sentry logo" });
+      const outer = el("rect", { id: `${prefix}outer-field`, x: 0, y: 0, width: 256, height: 256, fill: "#699655" });
+      const panel = el("rect", { id: `${prefix}core-panel`, x: 14, y: 14, width: 228, height: 228, fill: "#081901" });
+      const ammo = el("g", { id: `${prefix}ammo-stack`, fill: "#ffffee" }, [
+        el("path", { id: `${prefix}ammo-top`, d: "M32 60H78L82 63H94L102 68L94 72H82L78 76H32Z" }),
+        el("path", { id: `${prefix}ammo-mid`, d: "M32 84H78L82 87H94L102 92L94 96H82L78 100H32Z" }),
+        el("path", { id: `${prefix}ammo-low`, d: "M32 108H78L82 111H94L102 116L94 120H82L78 124H32Z" })
+      ]);
+      const mark = el("g", { id: `${prefix}sentry-mark` }, [
+        ammo,
+        el("path", { id: `${prefix}top-cannon`, fill: "#699655", d: "M146 44H223V72H174C168 58 158 49 146 44Z" }),
+        el("path", { id: `${prefix}shield-dome`, fill: "#699655", d: "M72 44H106C150 44 184 80 184 124V139H72V132H99L122 116L101 104L122 92L101 80L122 68L102 58H72Z" }),
+        el("rect", { id: `${prefix}turret-block`, x: 88, y: 148, width: 80, height: 28, fill: "#699655" }),
+        el("path", { id: `${prefix}base-plinth`, fill: "#699655", d: "M72 184H184L208 212H48Z" })
+      ]);
+      const glint = el("rect", { id: `${prefix}assembly-glint`, x: -50, y: 14, width: 26, height: 228, fill: "#ffffee", opacity: 0 });
+      svg.append(outer, panel, mark, glint);
+      return svg;
+    }
+
+    const root = document.getElementById("logo-root");
+    const svg = createLogo("");
+    root.appendChild(svg);
+    document.getElementById("atom-pulse").appendChild(createLogo("a1-"));
+    document.getElementById("atom-clamp").appendChild(createLogo("a2-"));
+    document.getElementById("atom-recoil").appendChild(createLogo("a3-"));
+
+    const $ = (id) => svg.querySelector(`#${id}`);
+    const parts = {
+      outer: $("outer-field"),
+      panel: $("core-panel"),
+      base: $("base-plinth"),
+      block: $("turret-block"),
+      dome: $("shield-dome"),
+      cannon: $("top-cannon"),
+      ammoTop: $("ammo-top"),
+      ammoMid: $("ammo-mid"),
+      ammoLow: $("ammo-low"),
+      glint: $("assembly-glint")
+    };
+
+    function cubicBezier(x1, y1, x2, y2) {
+      function sampleX(t) {
+        const inv = 1 - t;
+        return 3 * inv * inv * t * x1 + 3 * inv * t * t * x2 + t * t * t;
+      }
+      function sampleY(t) {
+        const inv = 1 - t;
+        return 3 * inv * inv * t * y1 + 3 * inv * t * t * y2 + t * t * t;
+      }
+      function sampleDX(t) {
+        const inv = 1 - t;
+        return 3 * inv * inv * x1 + 6 * inv * t * (x2 - x1) + 3 * t * t * (1 - x2);
+      }
+      return function solve(x) {
+        let t = x;
+        for (let i = 0; i < 6; i++) {
+          const dx = sampleDX(t);
+          if (Math.abs(dx) < 1e-4) break;
+          t -= (sampleX(t) - x) / dx;
+        }
+        t = Math.max(0, Math.min(1, t));
+        return sampleY(t);
+      };
+    }
+
+    const easeEnter = cubicBezier(0.16, 1, 0.3, 1);
+    const easeSettle = cubicBezier(0.34, 1.56, 0.64, 1);
+    const easeMech = cubicBezier(0.34, 0, 0.14, 1);
+    const clamp01 = (v) => Math.max(0, Math.min(1, v));
+    const lerp = (a, b, p) => a + (b - a) * p;
+
+    function transform({ x = 0, y = 0, sx = 1, sy = 1, rot = 0, cx = 128, cy = 128 }) {
+      return `translate(${x.toFixed(3)} ${y.toFixed(3)}) translate(${cx} ${cy}) rotate(${rot.toFixed(3)}) scale(${sx.toFixed(4)} ${sy.toFixed(4)}) translate(${-cx} ${-cy})`;
+    }
+
+    function setPose(node, pose, opacity = 1) {
+      node.style.opacity = opacity.toFixed(3);
+      const finalPose = Math.abs(pose.x || 0) < 0.001 && Math.abs(pose.y || 0) < 0.001 &&
+        Math.abs((pose.sx ?? 1) - 1) < 0.001 && Math.abs((pose.sy ?? 1) - 1) < 0.001 &&
+        Math.abs(pose.rot || 0) < 0.001;
+      if (finalPose) node.removeAttribute("transform");
+      else node.setAttribute("transform", transform(pose));
+    }
+
+    function animatePart(node, time, start, end, from, over = {}) {
+      if (time < start) {
+        setPose(node, from, 0);
+        return;
+      }
+      const p = clamp01((time - start) / (end - start));
+      if (p >= 1) {
+        setPose(node, {}, 1);
+        return;
+      }
+      const split = 0.72;
+      const target = {
+        x: over.x ?? 0,
+        y: over.y ?? 0,
+        sx: over.sx ?? 1,
+        sy: over.sy ?? 1,
+        rot: over.rot ?? 0,
+        cx: from.cx ?? over.cx ?? 128,
+        cy: from.cy ?? over.cy ?? 128
+      };
+      let pose;
+      if (p < split) {
+        const q = easeEnter(p / split);
+        pose = {
+          x: lerp(from.x ?? 0, target.x, q),
+          y: lerp(from.y ?? 0, target.y, q),
+          sx: lerp(from.sx ?? 1, target.sx, q),
+          sy: lerp(from.sy ?? 1, target.sy, q),
+          rot: lerp(from.rot ?? 0, target.rot, q),
+          cx: target.cx,
+          cy: target.cy
+        };
+      } else {
+        const q = easeSettle((p - split) / (1 - split));
+        pose = {
+          x: lerp(target.x, 0, q),
+          y: lerp(target.y, 0, q),
+          sx: lerp(target.sx, 1, q),
+          sy: lerp(target.sy, 1, q),
+          rot: lerp(target.rot, 0, q),
+          cx: target.cx,
+          cy: target.cy
+        };
+      }
+      setPose(node, pose, Math.min(1, p * 1.45));
+    }
+
+    function setFinalLogo() {
+      for (const node of Object.values(parts)) {
+        if (node !== parts.glint) setPose(node, {}, 1);
+      }
+      parts.glint.style.opacity = "0";
+      parts.glint.setAttribute("transform", "translate(-80 0)");
+      highlightPrinciples(DURATION);
+    }
+
+    function highlightPrinciples(time) {
+      const active = new Set(["staging", "appeal"]);
+      if (time < 340) active.add("anticipation");
+      if (time >= 260 && time < 1220) active.add("slow");
+      if (time >= 360 && time < 1360) active.add("overlap");
+      if (time >= 1080) active.add("follow");
+      document.querySelectorAll(".principles span").forEach((pill) => {
+        pill.classList.toggle("active", active.has(pill.dataset.phase));
+      });
+    }
+
+    function renderAt(time) {
+      const t = clamp01(time / DURATION) * DURATION;
+      animatePart(parts.outer, t, 0, 330, { sx: 0.86, sy: 0.86, cx: 128, cy: 128 }, { sx: 1.018, sy: 1.018 });
+      animatePart(parts.panel, t, 80, 430, { sx: 0.76, sy: 0.76, rot: -2, cx: 128, cy: 128 }, { sx: 1.025, sy: 1.025, rot: 0.7 });
+      animatePart(parts.base, t, 320, 740, { y: 58, sx: 0.92, sy: 0.92, cx: 128, cy: 198 }, { y: -3, sx: 1.02, sy: 0.98, cx: 128, cy: 198 });
+      animatePart(parts.block, t, 430, 900, { y: -44, sx: 0.82, sy: 0.82, cx: 128, cy: 162 }, { y: 3, sx: 1.035, sy: 0.965, cx: 128, cy: 162 });
+      animatePart(parts.dome, t, 520, 1100, { x: 46, y: -38, sx: 0.78, sy: 0.78, rot: -30, cx: 128, cy: 112 }, { x: -3, y: 2, sx: 1.025, sy: 1.025, rot: 2.5, cx: 128, cy: 112 });
+      animatePart(parts.cannon, t, 660, 1160, { x: 82, y: -10, sx: 0.74, sy: 0.92, cx: 184, cy: 58 }, { x: -4, y: 0, sx: 1.035, sy: 1, cx: 184, cy: 58 });
+      animatePart(parts.ammoTop, t, 760, 1240, { x: -74, y: -8, sx: 0.9, sy: 0.9, cx: 66, cy: 68 }, { x: 5, y: 0, sx: 1.04, sy: 0.96, cx: 66, cy: 68 });
+      animatePart(parts.ammoMid, t, 835, 1300, { x: -82, y: 0, sx: 0.9, sy: 0.9, cx: 66, cy: 92 }, { x: 6, y: 0, sx: 1.045, sy: 0.955, cx: 66, cy: 92 });
+      animatePart(parts.ammoLow, t, 910, 1360, { x: -90, y: 8, sx: 0.9, sy: 0.9, cx: 66, cy: 116 }, { x: 7, y: 0, sx: 1.05, sy: 0.95, cx: 66, cy: 116 });
+
+      if (t > 1040 && t < 1510) {
+        const q = easeMech((t - 1040) / 470);
+        parts.glint.style.opacity = String(Math.sin(q * Math.PI) * 0.26);
+        parts.glint.setAttribute("transform", `translate(${lerp(-70, 290, q).toFixed(3)} 0) rotate(12 128 128)`);
+      } else {
+        parts.glint.style.opacity = "0";
+        parts.glint.setAttribute("transform", "translate(-80 0)");
+      }
+
+      if (t >= DURATION) setFinalLogo();
+      else highlightPrinciples(t);
+    }
+
+    let raf = null;
+    let current = 0;
+    let lastNow = 0;
+    let rate = 0.75;
+    const speed = document.getElementById("speed");
+    const speedValue = document.getElementById("speed-value");
+
+    function updateSpeed() {
+      rate = document.getElementById("slow").checked ? 0.25 : Number(speed.value);
+      speedValue.textContent = `${rate.toFixed(2)}x`;
+    }
+
+    function play(from = 0) {
+      cancelAnimationFrame(raf);
+      current = from;
+      lastNow = performance.now();
+      window.__p2mReady = false;
+      function tick(now) {
+        current += (now - lastNow) * rate;
+        lastNow = now;
+        renderAt(current);
+        window.__p2mReady = true;
+        if (current < DURATION) raf = requestAnimationFrame(tick);
+      }
+      raf = requestAnimationFrame(tick);
+    }
+
+    document.getElementById("replay").addEventListener("click", () => play(0));
+    root.addEventListener("click", () => play(0));
+    document.getElementById("slow").addEventListener("change", updateSpeed);
+    speed.addEventListener("input", updateSpeed);
+    updateSpeed();
+
+    if (staticMode || reduced) {
+      setFinalLogo();
+      window.__p2mReady = true;
+    } else if (Number.isFinite(seekTime)) {
+      renderAt(seekTime);
+      window.__p2mReady = true;
+    } else {
+      renderAt(0);
+      window.__p2mReady = true;
+      play(0);
+    }
+  </script>
+</body>
+</html>
