@@ -592,6 +592,26 @@ powershell -ExecutionPolicy Bypass `
 
 ## 10. 开发日志
 
+### 2026-08-20：项目上传至 GitHub 公开仓库
+
+- 目标：将项目源码与资源发布到 GitHub 公开仓库，供外部查看与协作。
+- 完成内容：
+  - 创建公开仓库 `Delusion-Create/Divers-Terminal`（默认分支 `master`）；
+  - 因旧 git 历史包含含本地个人路径的构建日志与旧包名代码，重新初始化仓库，
+    仅从当前干净状态提交一份初始提交（588 个文件）；
+  - `.gitignore` 新增排除 `/artifacts/deliverables/`（APK 与源码 zip 交付物）、
+    `/artifacts/*.log`（构建日志）及 `/artifacts/screenshots/`（仅 3 张代表性截图
+    `audio-menu-v2.1.png`、`blind-match-v2.png`、`v2.3.1-eagle500-selected.png`
+    经 `git add -f` 保留）；
+  - 按用户选择保留 197 条游戏原声 `og_*.ogg` 与 216 条离线呼叫音频；
+  - 旧 git 仓库备份于 `D:\A_CodeStorage\A_Project_Code\.Divers-Terminal-git-backup`。
+- 注意：`THIRD_PARTY_NOTICES.md` 声明原声仅限私人、非商业本地使用，不应随公开
+  APK 分发；本次按用户明确选择保留在公开仓库源码中。
+- 验证：远程仓库 `git ls-remote` 与 GitHub API 均确认推送成功，仓库为公开
+  （`private: false`），无密钥/凭据/交付物/日志文件。
+
+## 10. 开发日志
+
 ### 2026-07-24：项目改名为 Divers-Terminal
 
 - 目标：将文件名和项目名统一改为 `Divers-Terminal`。
