@@ -592,6 +592,31 @@ powershell -ExecutionPolicy Bypass `
 
 ## 10. 开发日志
 
+### 2026-08-20：发布 v2.3.1 Release 与可安装 APK
+
+- 目标：在 GitHub 提供可直接下载安装的 release 版本 APK。
+- 完成内容：
+  - 使用 JDK 21（Temurin 21.0.4）驱动 Gradle 8.2.1 Wrapper 执行 `assembleRelease`，
+    产物为 `app/build/outputs/apk/release/app-release-unsigned.apk`（15.95 MB）；
+  - 因工程未配置 release 签名，按用户选择改用 Android 调试证书签名：
+    `zipalign -p 4` 对齐后经 `apksigner` 以 v3 方案签名（`minSdk 29` 下
+    apksigner 自动仅生成 v3 签名，Android 10+ 可正常安装）；
+  - 签名后的最终产物为
+    `artifacts/deliverables/Divers-Terminal-v2.3.1-release.apk`（16.00 MB，本地保留，
+    已被 `.gitignore` 排除，不入源码仓库）；
+  - 创建 GitHub Release `v2.3.1`（tag 指向 `master`），并上传上述 APK 作为附件。
+- 下载地址：
+  `https://github.com/Delusion-Create/Divers-Terminal/releases/download/v2.3.1/Divers-Terminal-v2.3.1-release.apk`
+- 验证：`apksigner verify` 通过（v3 签名有效，签名者 `CN=Android Debug`）；
+  GitHub API 确认 release 为公开且 asset 状态为 `uploaded`（16,776,367 字节）。
+- 注意：debug 签名仅适合本地侧载测试，与其它签名版本无法互相覆盖安装；后续如需正式发布，
+  应改用独立 release keystore 并重新签名。`objects.githubusercontent.com` 在部分网络下
+  直连超时，下载 APK 可能需要代理。
+- 遗留问题/下一步：如需正式签名发布，可在 `app/build.gradle.kts` 增加条件式
+  `signingConfig`（从本地 `keystore.properties` 读取，密钥文件不入库）。
+
+## 10. 开发日志
+
 ### 2026-08-20：项目上传至 GitHub 公开仓库
 
 - 目标：将项目源码与资源发布到 GitHub 公开仓库，供外部查看与协作。
