@@ -1,0 +1,734 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TD-220 Bastion Mk XVI Motion</title>
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --bg: #011419;
+      --surface: #f5f5f3;
+      --border: rgba(0,0,0,0.08);
+      --text-primary: #0d0d0d;
+      --text-secondary: #777;
+      --text-tertiary: #aaa;
+      --accent: #e64036;
+      --speed-progress: 9%;
+    }
+
+    html, body {
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--text-primary);
+      font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2rem;
+      padding: 2rem;
+    }
+
+    #logo-root {
+      width: min(92vw, 179.2px);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow: visible;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    #logo-root svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      overflow: visible;
+      text-rendering: geometricPrecision;
+    }
+
+    .atomic-motions {
+      display: flex;
+      gap: 1.5rem;
+      align-items: flex-end;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .atom {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .atom-stage {
+      width: 74px;
+      height: 74px;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .atom-stage img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      transition: transform 260ms cubic-bezier(0.34,1.56,0.64,1);
+      transform-origin: center;
+    }
+
+    .atom-label {
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-tertiary);
+      white-space: nowrap;
+    }
+
+    .principles {
+      max-width: 760px;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .pill {
+      font-size: 11px;
+      line-height: 1;
+      padding: 5px 10px;
+      border: 0.5px solid var(--border);
+      border-radius: 999px;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .pill.active {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .controls {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    button {
+      font: 12px/1.2 inherit;
+      letter-spacing: 0.04em;
+      padding: 8px 18px;
+      border: 0.5px solid var(--border);
+      border-radius: 999px;
+      background: transparent;
+      color: var(--text-primary);
+      cursor: pointer;
+    }
+
+    button.primary {
+      color: var(--bg);
+      background: var(--text-primary);
+      border-color: var(--text-primary);
+    }
+
+    .speed-control {
+      width: min(340px, 80vw);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 12px;
+      border: 0.5px solid var(--border);
+      border-radius: 999px;
+      color: var(--text-secondary);
+    }
+
+    .speed-caption,
+    .speed-value {
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .speed-value {
+      min-width: 46px;
+      text-align: right;
+      color: var(--text-primary);
+      text-transform: none;
+      font-variant-numeric: tabular-nums;
+    }
+
+    input[type="range"] {
+      flex: 1;
+      min-width: 120px;
+      height: 24px;
+      appearance: none;
+      -webkit-appearance: none;
+      background: transparent;
+      cursor: grab;
+      accent-color: var(--accent);
+    }
+
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 3px;
+      border-radius: 999px;
+      background: linear-gradient(to right, var(--accent) 0%, var(--accent) var(--speed-progress), var(--border) var(--speed-progress), var(--border) 100%);
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 16px;
+      height: 16px;
+      margin-top: -6.5px;
+      border-radius: 50%;
+      border: 2px solid var(--bg);
+      background: var(--accent);
+      box-shadow: 0 1px 6px rgba(0,0,0,0.18);
+    }
+
+    .footer {
+      font-size: 11px;
+      color: var(--text-tertiary);
+      text-align: center;
+      line-height: 1.7;
+    }
+
+    .p2m-chromeless .atomic-motions,
+    .p2m-chromeless .principles,
+    .p2m-chromeless .controls,
+    .p2m-chromeless .footer {
+      display: none;
+    }
+
+    @media not all {
+      * {
+        animation: none !important;
+        transition: none !important;
+      }
+    }
+
+    @media all {
+      :root {
+        --p2m-duration: 2000ms;
+        --p2m-ease-enter: cubic-bezier(0.16, 1, 0.3, 1);
+        --p2m-ease-settle: cubic-bezier(0.34, 1.22, 0.64, 1);
+        --p2m-ease-natural: cubic-bezier(0.4, 0, 0.2, 1);
+      }
+
+      #tank-system,
+      #hull-body,
+      #upper-armor,
+      #barrel,
+      #ammo-left-top,
+      #ammo-left-bottom,
+      #ammo-right,
+      #scanline,
+      #dust-burst,
+      #muzzle-flash {
+        transform-box: fill-box;
+        transform-origin: center;
+        will-change: transform, opacity;
+      }
+
+      /* One shared 2,000 ms clock. Every segment uses a literal easing curve so Chromium cannot fall back to linear. */
+      #tank-system { animation: p2m-tank var(--p2m-duration) both; }
+      #upper-armor { animation: p2m-armor var(--p2m-duration) both; }
+      #barrel { animation: p2m-barrel var(--p2m-duration) both; }
+      #ammo-left-top { animation: p2m-ammo-top var(--p2m-duration) both; }
+      #ammo-left-bottom { animation: p2m-ammo-bottom var(--p2m-duration) both; }
+      #ammo-right { animation: p2m-ammo-right var(--p2m-duration) both; }
+      #scanline { animation: p2m-scan var(--p2m-duration) both; }
+      #dust-burst { animation: p2m-dust var(--p2m-duration) both; }
+      #muzzle-flash { animation: p2m-flash var(--p2m-duration) both; }
+
+      @keyframes p2m-tank {
+        0% {
+          opacity: 0;
+          transform: translate(-170px, 12px) rotate(-2deg) scale(.96);
+          animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1); /* anticipation */
+        }
+        19.9% { opacity: 0; transform: translate(-170px, 12px) rotate(-2deg) scale(.96); }
+        20% {
+          opacity: 1;
+          transform: translate(-170px, 12px) rotate(-2deg) scale(.96);
+          animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1); /* explosive entry */
+        }
+        61% {
+          opacity: 1;
+          transform: translate(8px, 0) rotate(1.1deg) scale(1.045, .958);
+          animation-timing-function: cubic-bezier(0.34, 1.22, 0.64, 1); /* impact overshoot */
+        }
+        74% {
+          opacity: 1;
+          transform: translate(-3px, 1px) rotate(-.35deg) scale(.992, 1.008);
+          animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1); /* counter settle */
+        }
+        87% {
+          opacity: 1;
+          transform: translate(1px, 0) rotate(.12deg) scale(1.002, .998);
+          animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        100% { opacity: 1; transform: translate(0, 0) rotate(0) scale(1); }
+      }
+
+      @keyframes p2m-armor {
+        0%, 24% {
+          transform: translateX(-18px);
+          animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        63% {
+          transform: translateX(6px);
+          animation-timing-function: cubic-bezier(0.34, 1.22, 0.64, 1);
+        }
+        76% {
+          transform: translateX(-2px);
+          animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        100% { transform: translateX(0); }
+      }
+
+      @keyframes p2m-barrel {
+        0%, 28% {
+          transform: translateX(-28px);
+          animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        61% {
+          transform: translateX(11px);
+          animation-timing-function: cubic-bezier(0.34, 1.22, 0.64, 1);
+        }
+        69% {
+          transform: translateX(-7px);
+          animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        84% {
+          transform: translateX(2px);
+          animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        100% { transform: translateX(0); }
+      }
+
+      @keyframes p2m-ammo-top {
+        0%, 43% {
+          opacity: 0;
+          transform: translateX(-52px);
+          animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        67% {
+          opacity: 1;
+          transform: translateX(5px);
+          animation-timing-function: cubic-bezier(0.34, 1.22, 0.64, 1);
+        }
+        80% {
+          opacity: 1;
+          transform: translateX(-1px);
+          animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        100% { opacity: 1; transform: translateX(0); }
+      }
+
+      @keyframes p2m-ammo-bottom {
+        0%, 49% {
+          opacity: 0;
+          transform: translateX(-56px);
+          animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        73% {
+          opacity: 1;
+          transform: translateX(5px);
+          animation-timing-function: cubic-bezier(0.34, 1.22, 0.64, 1);
+        }
+        86% {
+          opacity: 1;
+          transform: translateX(-1px);
+          animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        100% { opacity: 1; transform: translateX(0); }
+      }
+
+      @keyframes p2m-ammo-right {
+        0%, 54% {
+          opacity: 0;
+          transform: translateX(46px);
+          animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        76% {
+          opacity: 1;
+          transform: translateX(-4px);
+          animation-timing-function: cubic-bezier(0.34, 1.22, 0.64, 1);
+        }
+        89% {
+          opacity: 1;
+          transform: translateX(1px);
+          animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        100% { opacity: 1; transform: translateX(0); }
+      }
+
+      @keyframes p2m-scan {
+        0%, 9% {
+          opacity: 0;
+          transform: translateX(-150px) scaleX(.4);
+          animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        18% { opacity: .8; transform: translateX(-70px) scaleX(1); }
+        40% {
+          opacity: .55;
+          transform: translateX(182px) scaleX(.7);
+          animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        47%, 100% { opacity: 0; transform: translateX(205px) scaleX(.3); }
+      }
+
+      @keyframes p2m-dust {
+        0%, 47% {
+          opacity: 0;
+          transform: translate(28px, 0) scaleX(.35);
+          animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        60% {
+          opacity: .9;
+          transform: translate(-2px, 0) scaleX(1);
+          animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        75%, 100% { opacity: 0; transform: translate(-38px, 2px) scaleX(1.35); }
+      }
+
+      @keyframes p2m-flash {
+        0%, 64% {
+          opacity: 0;
+          transform: scale(.15) rotate(-8deg);
+          animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        68% {
+          opacity: 1;
+          transform: scale(1.05) rotate(0);
+          animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        75%, 100% { opacity: 0; transform: scale(.25) rotate(6deg); }
+      }
+
+      #logo-root:hover #barrel,
+      #logo-root:focus-visible #barrel {
+        animation: p2m-hover-recoil 260ms cubic-bezier(0.16, 1, 0.3, 1) both;
+      }
+
+      @keyframes p2m-hover-recoil {
+        0% { transform: translateX(0); }
+        45% { transform: translateX(-5px); }
+        72% { transform: translateX(2px); }
+        100% { transform: translateX(0); }
+      }
+    }
+  </style>
+<!-- Android terminal embedding: retain only the authored animated emblem. -->
+<style id="android-terminal-embed">
+html, body { width: 100% !important; height: 100% !important; min-height: 0 !important; margin: 0 !important; padding: 0 !important; overflow: hidden !important; background: transparent !important; }
+body * { visibility: hidden !important; }
+#logo-root, #logo-root * { visibility: visible !important; }
+#logo-root { position: fixed !important; inset: 0 !important; z-index: 2147483647 !important; width: 100% !important; height: 100% !important; min-height: 0 !important; margin: 0 !important; padding: 0 !important; display: grid !important; place-items: center !important; overflow: visible !important; background: transparent !important; }
+#logo-root > svg { width: min(100vw, 100vh) !important; height: min(100vw, 100vh) !important; max-width: 100% !important; max-height: 100% !important; display: block !important; }
+</style><!-- A user explicitly invoked this one-shot effect, so do not let the device's
+     reduced-motion preference silently replace it with a static emblem. -->
+<script>
+(() => {
+  const nativeMatchMedia = window.matchMedia.bind(window);
+  window.matchMedia = query => {
+    if (/prefers-reduced-motion/i.test(query)) {
+      return {
+        matches: false,
+        media: query,
+        onchange: null,
+        addListener: () => {}, removeListener: () => {},
+        addEventListener: () => {}, removeEventListener: () => {},
+        dispatchEvent: () => false
+      };
+    }
+    return nativeMatchMedia(query);
+  };
+
+})();
+</script></head>
+<body>
+  <main id="logo-root" aria-label="Animated logo" data-p2m-duration="2000"></main>
+
+  <section class="atomic-motions" aria-label="Atomic motion studies">
+    <div class="atom" data-atom="hover"><div class="atom-stage"></div><span class="atom-label">Hover</span></div>
+    <div class="atom" data-atom="pulse"><div class="atom-stage"></div><span class="atom-label">Pulse</span></div>
+    <div class="atom" data-atom="arc"><div class="atom-stage"></div><span class="atom-label">Arc</span></div>
+    <div class="atom" data-atom="press"><div class="atom-stage"></div><span class="atom-label">Press</span></div>
+  </section>
+
+  <div class="principles" id="principlesRow">
+    <span class="pill" data-p="squashstretch">Squash &amp; stretch</span>
+    <span class="pill" data-p="anticipation">Anticipation</span>
+    <span class="pill" data-p="staging">Staging</span>
+    <span class="pill" data-p="followthrough">Follow through</span>
+    <span class="pill" data-p="overlap">Overlapping</span>
+    <span class="pill" data-p="slowinout">Slow in / out</span>
+    <span class="pill" data-p="arc">Arc</span>
+    <span class="pill" data-p="secondary">Secondary action</span>
+    <span class="pill" data-p="timing">Timing</span>
+    <span class="pill" data-p="appeal">Appeal</span>
+  </div>
+
+  <div class="controls">
+    <button class="primary" id="btnReplay" type="button">Replay</button>
+    <button id="btnSlow" type="button">Slow motion</button>
+    <label class="speed-control" for="speedSlider">
+      <span class="speed-caption">Speed</span>
+      <input id="speedSlider" type="range" min="0.25" max="2.5" step="0.05" value="0.45" aria-label="Animation speed">
+      <span class="speed-value" id="speedValue">0.45x</span>
+    </label>
+  </div>
+
+  <p class="footer">Click the main logo to replay | Drag speed | Try atomic motions</p>
+
+  <script>
+    const SVG_NS = "http://www.w3.org/2000/svg";
+    const LOGO = {"tag":"svg","attrs":{"width":"256","height":"256","viewBox":"0 0 256 256","role":"img","aria-labelledby":"title desc"},"children":[{"tag":"title","attrs":{"id":"title"},"children":[],"text":"TD-220 Bastion Mk XVI"},{"tag":"desc","attrs":{"id":"desc"},"children":[],"text":"A pixel-art tactical icon showing a heavy tank and three ammunition indicators."},{"tag":"defs","attrs":{},"children":[{"tag":"clipPath","attrs":{"id":"field-clip"},"children":[{"tag":"rect","attrs":{"x":"14","y":"14","width":"228","height":"228"},"children":[]}]}]},{"tag":"rect","attrs":{"id":"canvas","width":"256","height":"256","fill":"#55b9d2"},"children":[]},{"tag":"rect","attrs":{"id":"field","x":"14","y":"14","width":"228","height":"228","fill":"#011419"},"children":[]},{"tag":"g","attrs":{"id":"motion-fx","clip-path":"url(#field-clip)","shape-rendering":"crispEdges","pointer-events":"none"},"children":[{"tag":"g","attrs":{"id":"scanline","opacity":"0","fill":"#ffffee"},"children":[{"tag":"rect","attrs":{"x":"24","y":"132","width":"86","height":"2"},"children":[]},{"tag":"rect","attrs":{"x":"118","y":"132","width":"34","height":"2","opacity":".65"},"children":[]}]},{"tag":"g","attrs":{"id":"dust-burst","opacity":"0","fill":"#55b9d2"},"children":[{"tag":"path","attrs":{"d":"M24 196h18v4H24z"},"children":[]},{"tag":"path","attrs":{"d":"M17 205h13v3H17z"},"children":[]},{"tag":"path","attrs":{"d":"M31 214h10v3H31z"},"children":[]}]},{"tag":"g","attrs":{"id":"muzzle-flash","opacity":"0","fill":"#ffffee"},"children":[{"tag":"path","attrs":{"d":"M222 158h7l6-5-3 9 7 2-7 2 3 9-6-5h-7z"},"children":[]}]}]},{"tag":"g","attrs":{"id":"tank-system","clip-path":"url(#field-clip)","shape-rendering":"crispEdges"},"children":[{"tag":"g","attrs":{"id":"hull-body","fill":"#55b9d2"},"children":[{"tag":"path","attrs":{"d":"M34 176H137V169H153V176H205L223 182V195H218L196 220H65L43 193H39L34 190Z"},"children":[]}]},{"tag":"g","attrs":{"id":"upper-armor","fill":"#55b9d2"},"children":[{"tag":"path","attrs":{"d":"M38 155L41 152H106L118 158H153V167H137V176H38Z"},"children":[]}]},{"tag":"g","attrs":{"id":"barrel","fill":"#55b9d2"},"children":[{"tag":"path","attrs":{"d":"M153 160L221 159V168L153 167Z"},"children":[]}]},{"tag":"path","attrs":{"id":"track-cutout","d":"M53 198H61L71 211H190L201 198L209 199L193 216H68Z","fill":"#011419"},"children":[]}]},{"tag":"g","attrs":{"id":"ammo-ui","fill":"#ffffee","shape-rendering":"crispEdges"},"children":[{"tag":"path","attrs":{"id":"ammo-left-top","d":"M27 56H74L76 59H90L97 63V65L90 69H76L74 72H27Z"},"children":[]},{"tag":"path","attrs":{"id":"ammo-left-bottom","d":"M27 80H74L76 83H90L97 87V89L90 93H76L74 96H27Z"},"children":[]},{"tag":"g","attrs":{"id":"ammo-right"},"children":[{"tag":"path","attrs":{"d":"M163 68H218L225 75V77L218 84H163Z"},"children":[]},{"tag":"path","attrs":{"d":"M155 68H160V84H155Z"},"children":[]}]}]}]};
+    const SVG_TEXT = "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"256\" height=\"256\" viewBox=\"0 0 256 256\" role=\"img\" aria-labelledby=\"title desc\"><style>:root,svg{--bg:#ffffff;--surface:#f5f5f3;--text-primary:#0d0d0d;--text-secondary:#777;--text-tertiary:#aaa;--logo-wordmark:#363e47;--accent:#e64036;--red:#e64036;--red-bright:#ff493f;}<\/style>\n  <title id=\"title\">TD-220 Bastion Mk XVI<\/title>\n  <desc id=\"desc\">A pixel-art tactical icon showing a heavy tank and three ammunition indicators.<\/desc>\n  <defs>\n    <clipPath id=\"field-clip\">\n      <rect x=\"14\" y=\"14\" width=\"228\" height=\"228\"/>\n    <\/clipPath>\n  <\/defs>\n  <rect id=\"canvas\" width=\"256\" height=\"256\" fill=\"#55b9d2\"/>\n  <rect id=\"field\" x=\"14\" y=\"14\" width=\"228\" height=\"228\" fill=\"#011419\"/>\n\n  <g id=\"motion-fx\" clip-path=\"url(#field-clip)\" shape-rendering=\"crispEdges\" pointer-events=\"none\">\n    <g id=\"scanline\" opacity=\"0\" fill=\"#ffffee\">\n      <rect x=\"24\" y=\"132\" width=\"86\" height=\"2\"/>\n      <rect x=\"118\" y=\"132\" width=\"34\" height=\"2\" opacity=\".65\"/>\n    <\/g>\n    <g id=\"dust-burst\" opacity=\"0\" fill=\"#55b9d2\">\n      <path d=\"M24 196h18v4H24z\"/>\n      <path d=\"M17 205h13v3H17z\"/>\n      <path d=\"M31 214h10v3H31z\"/>\n    <\/g>\n    <g id=\"muzzle-flash\" opacity=\"0\" fill=\"#ffffee\">\n      <path d=\"M222 158h7l6-5-3 9 7 2-7 2 3 9-6-5h-7z\"/>\n    <\/g>\n  <\/g>\n\n  <g id=\"tank-system\" clip-path=\"url(#field-clip)\" shape-rendering=\"crispEdges\">\n    <g id=\"hull-body\" fill=\"#55b9d2\">\n      <path d=\"M34 176H137V169H153V176H205L223 182V195H218L196 220H65L43 193H39L34 190Z\"/>\n    <\/g>\n    <g id=\"upper-armor\" fill=\"#55b9d2\">\n      <path d=\"M38 155L41 152H106L118 158H153V167H137V176H38Z\"/>\n    <\/g>\n    <g id=\"barrel\" fill=\"#55b9d2\">\n      <path d=\"M153 160L221 159V168L153 167Z\"/>\n    <\/g>\n    <path id=\"track-cutout\" d=\"M53 198H61L71 211H190L201 198L209 199L193 216H68Z\" fill=\"#011419\"/>\n  <\/g>\n\n  <g id=\"ammo-ui\" fill=\"#ffffee\" shape-rendering=\"crispEdges\">\n    <path id=\"ammo-left-top\" d=\"M27 56H74L76 59H90L97 63V65L90 69H76L74 72H27Z\"/>\n    <path id=\"ammo-left-bottom\" d=\"M27 80H74L76 83H90L97 87V89L90 93H76L74 96H27Z\"/>\n    <g id=\"ammo-right\">\n      <path d=\"M163 68H218L225 75V77L218 84H163Z\"/>\n      <path d=\"M155 68H160V84H155Z\"/>\n    <\/g>\n  <\/g>\n<\/svg>\n";
+    const SVG_URI = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(SVG_TEXT);
+    const DURATION = 2000;
+
+    let playbackRate = 0.45;
+    let pulseRaf = null;
+    let arcRaf = null;
+    window.__p2mReady = false;
+
+    function createSvgNode(node) {
+      const element = document.createElementNS(SVG_NS, node.tag);
+      for (const [name, value] of Object.entries(node.attrs || {})) {
+        element.setAttribute(name, value);
+      }
+      if (node.text) {
+        element.appendChild(document.createTextNode(node.text));
+      }
+      for (const child of node.children || []) {
+        element.appendChild(createSvgNode(child));
+      }
+      return element;
+    }
+
+    function heroAnimations() {
+      const root = document.getElementById("logo-root");
+      if (root.getAnimations) return root.getAnimations({ subtree: true });
+      return document.getAnimations().filter(animation => {
+        const target = animation.effect && animation.effect.target;
+        return target && root.contains(target);
+      });
+    }
+
+    function applyPlaybackRate() {
+      for (const animation of heroAnimations()) {
+        if (animation.updatePlaybackRate) animation.updatePlaybackRate(playbackRate);
+        else animation.playbackRate = playbackRate;
+      }
+    }
+
+    function renderHero() {
+      const root = document.getElementById("logo-root");
+      root.replaceChildren(createSvgNode(LOGO));
+      const svg = root.querySelector("svg");
+      if (svg) {
+        svg.removeAttribute("width");
+        svg.removeAttribute("height");
+        svg.style.width = "100%";
+        svg.style.height = "auto";
+        svg.style.overflow = "visible";
+      }
+      requestAnimationFrame(() => requestAnimationFrame(applyPlaybackRate));
+    }
+
+    function flashPills(...names) {
+      document.querySelectorAll(".pill").forEach(pill => pill.classList.remove("active"));
+      names.forEach(name => {
+        const pill = document.querySelector(`[data-p="${name}"]`);
+        if (pill) pill.classList.add("active");
+      });
+    }
+
+    function cyclePrinciples() {
+      const phases = [
+        ["staging", "timing"],
+        ["anticipation", "squashstretch"],
+        ["arc", "slowinout"],
+        ["overlap", "followthrough"],
+        ["appeal"]
+      ];
+      let i = 0;
+      flashPills(...phases[0]);
+      return setInterval(() => {
+        i = (i + 1) % phases.length;
+        flashPills(...phases[i]);
+      }, Math.max(240, DURATION / phases.length / Math.max(playbackRate, 0.25)));
+    }
+
+    let pillTimer = null;
+    function replayMain() {
+      clearInterval(pillTimer);
+      renderHero();
+      pillTimer = cyclePrinciples();
+      setTimeout(() => {
+        clearInterval(pillTimer);
+        document.querySelectorAll(".pill").forEach(pill => pill.classList.remove("active"));
+      }, DURATION / Math.max(playbackRate, 0.25) + 600);
+    }
+
+    function formatSpeed(rate) {
+      return `${rate.toFixed(2)}x`;
+    }
+
+    function updateSpeedUI() {
+      const slider = document.getElementById("speedSlider");
+      const value = Number(slider.value);
+      const min = Number(slider.min);
+      const max = Number(slider.max);
+      const progress = ((value - min) / (max - min)) * 100;
+      document.getElementById("speedValue").textContent = formatSpeed(value);
+      slider.style.setProperty("--speed-progress", `${progress}%`);
+      const slow = value <= 0.251;
+      const btnSlow = document.getElementById("btnSlow");
+      btnSlow.textContent = slow ? "Normal speed" : "Slow motion";
+      btnSlow.style.background = slow ? "var(--surface)" : "";
+      btnSlow.style.borderColor = slow ? "var(--text-secondary)" : "";
+    }
+
+    function setPlaybackRate(rate, replay = false) {
+      const slider = document.getElementById("speedSlider");
+      const min = Number(slider.min);
+      const max = Number(slider.max);
+      playbackRate = Math.min(max, Math.max(min, Number(rate)));
+      slider.value = String(playbackRate);
+      updateSpeedUI();
+      applyPlaybackRate();
+      if (replay) replayMain();
+    }
+
+    function setupAtomImages() {
+      document.querySelectorAll(".atom-stage").forEach(stage => {
+        const img = new Image();
+        img.src = SVG_URI;
+        img.alt = "";
+        stage.appendChild(img);
+      });
+    }
+
+    function setupAtoms() {
+      const hover = document.querySelector('[data-atom="hover"] img');
+      const pulse = document.querySelector('[data-atom="pulse"] img');
+      const arc = document.querySelector('[data-atom="arc"] img');
+      const press = document.querySelector('[data-atom="press"] img');
+
+      hover.parentElement.addEventListener("mouseenter", () => {
+        flashPills("squashstretch", "appeal");
+        hover.style.transform = "scale(1.08) rotate(-1.5deg)";
+      });
+      hover.parentElement.addEventListener("mouseleave", () => {
+        hover.style.transform = "scale(1)";
+      });
+
+      function pulseTick(ts) {
+        const p = (Math.sin(ts / 900) + 1) / 2;
+        pulse.style.transform = `scale(${1 + 0.1 * p})`;
+        pulseRaf = requestAnimationFrame(pulseTick);
+      }
+      if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        pulseRaf = requestAnimationFrame(pulseTick);
+      }
+
+      let arcAngle = -14;
+      let arcVel = 0;
+      function arcTick() {
+        arcVel += (0 - arcAngle) * 0.08;
+        arcVel *= 0.86;
+        arcAngle += arcVel;
+        arc.style.transform = `rotate(${arcAngle}deg)`;
+        arcRaf = requestAnimationFrame(arcTick);
+      }
+      arc.parentElement.addEventListener("mouseenter", () => {
+        flashPills("arc", "anticipation", "appeal");
+        cancelAnimationFrame(arcRaf);
+        arcAngle = 28;
+        arcVel = 0;
+        arcTick();
+      });
+      arc.parentElement.addEventListener("mouseleave", () => {
+        arcAngle = 0;
+      });
+
+      press.parentElement.addEventListener("mousedown", () => {
+        flashPills("squashstretch", "anticipation");
+        press.style.transform = "scaleX(1.10) scaleY(0.88)";
+      });
+      ["mouseup", "mouseleave"].forEach(ev => {
+        press.parentElement.addEventListener(ev, () => {
+          press.style.transform = "scale(1)";
+        });
+      });
+    }
+
+    function applyQaMode() {
+      const params = new URLSearchParams(location.search);
+      const seekMs = params.get("t");
+      const staticMode = params.get("static");
+      if (seekMs === null && staticMode === null) {
+        requestAnimationFrame(() => requestAnimationFrame(() => {
+          applyPlaybackRate();
+          window.__p2mReady = true;
+        }));
+        return;
+      }
+
+      document.documentElement.classList.add("p2m-chromeless");
+      cancelAnimationFrame(pulseRaf);
+      cancelAnimationFrame(arcRaf);
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        for (const animation of heroAnimations()) {
+          if (staticMode !== null) {
+            try {
+              animation.finish();
+            } catch (err) {
+              animation.cancel();
+            }
+          } else {
+            animation.pause();
+            animation.currentTime = Number(seekMs);
+          }
+        }
+        window.__p2mReady = true;
+      }));
+    }
+
+    document.getElementById("btnReplay").addEventListener("click", replayMain);
+    document.getElementById("logo-root").addEventListener("click", replayMain);
+    document.getElementById("speedSlider").addEventListener("input", event => {
+      setPlaybackRate(event.target.value, false);
+    });
+    document.getElementById("btnSlow").addEventListener("click", () => {
+      const slow = Number(document.getElementById("speedSlider").value) <= 0.251;
+      setPlaybackRate(slow ? 0.45 : 0.25, true);
+    });
+
+    setupAtomImages();
+    setupAtoms();
+    setPlaybackRate(0.45, false);
+    renderHero();
+    applyQaMode();
+  </script>
+</body>
+</html>

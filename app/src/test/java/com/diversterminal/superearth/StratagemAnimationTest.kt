@@ -9,7 +9,7 @@ class StratagemAnimationTest {
     @Test
     fun everyAnimationMappingTargetsAnExistingStratagem() {
         val catalogIds = StratagemRepository.items.map { it.id }.toSet()
-        assertEquals(10, StratagemAnimation.supportedIds().size)
+        assertEquals(50, StratagemAnimation.supportedIds().size)
         assertTrue(catalogIds.containsAll(StratagemAnimation.supportedIds()))
     }
 

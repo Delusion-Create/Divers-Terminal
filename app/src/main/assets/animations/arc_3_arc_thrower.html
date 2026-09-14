@@ -1,0 +1,718 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ARC-3 Arc Thrower Motion</title>
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --bg: #eaf5f8;
+      --surface: #f5f5f3;
+      --border: rgba(0,0,0,0.08);
+      --text-primary: #0d0d0d;
+      --text-secondary: #777;
+      --text-tertiary: #aaa;
+      --accent: #e64036;
+      --speed-progress: 9%;
+    }
+
+    html, body {
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--text-primary);
+      font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2rem;
+      padding: 2rem;
+    }
+
+    #logo-root {
+      width: min(92vw, 179.2px);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow: visible;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    #logo-root svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      overflow: visible;
+      text-rendering: geometricPrecision;
+    }
+
+    .atomic-motions {
+      display: flex;
+      gap: 1.5rem;
+      align-items: flex-end;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .atom {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .atom-stage {
+      width: 74px;
+      height: 74px;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .atom-stage img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      transition: transform 260ms cubic-bezier(0.34,1.56,0.64,1);
+      transform-origin: center;
+    }
+
+    .atom-label {
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-tertiary);
+      white-space: nowrap;
+    }
+
+    .principles {
+      max-width: 760px;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .pill {
+      font-size: 11px;
+      line-height: 1;
+      padding: 5px 10px;
+      border: 0.5px solid var(--border);
+      border-radius: 999px;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .pill.active {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .controls {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    button {
+      font: 12px/1.2 inherit;
+      letter-spacing: 0.04em;
+      padding: 8px 18px;
+      border: 0.5px solid var(--border);
+      border-radius: 999px;
+      background: transparent;
+      color: var(--text-primary);
+      cursor: pointer;
+    }
+
+    button.primary {
+      color: var(--bg);
+      background: var(--text-primary);
+      border-color: var(--text-primary);
+    }
+
+    .speed-control {
+      width: min(340px, 80vw);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 12px;
+      border: 0.5px solid var(--border);
+      border-radius: 999px;
+      color: var(--text-secondary);
+    }
+
+    .speed-caption,
+    .speed-value {
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .speed-value {
+      min-width: 46px;
+      text-align: right;
+      color: var(--text-primary);
+      text-transform: none;
+      font-variant-numeric: tabular-nums;
+    }
+
+    input[type="range"] {
+      flex: 1;
+      min-width: 120px;
+      height: 24px;
+      appearance: none;
+      -webkit-appearance: none;
+      background: transparent;
+      cursor: grab;
+      accent-color: var(--accent);
+    }
+
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 3px;
+      border-radius: 999px;
+      background: linear-gradient(to right, var(--accent) 0%, var(--accent) var(--speed-progress), var(--border) var(--speed-progress), var(--border) 100%);
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 16px;
+      height: 16px;
+      margin-top: -6.5px;
+      border-radius: 50%;
+      border: 2px solid var(--bg);
+      background: var(--accent);
+      box-shadow: 0 1px 6px rgba(0,0,0,0.18);
+    }
+
+    .footer {
+      font-size: 11px;
+      color: var(--text-tertiary);
+      text-align: center;
+      line-height: 1.7;
+    }
+
+    .p2m-chromeless .atomic-motions,
+    .p2m-chromeless .principles,
+    .p2m-chromeless .controls,
+    .p2m-chromeless .footer {
+      display: none;
+    }
+
+    @media not all {
+      * {
+        animation: none !important;
+        transition: none !important;
+      }
+    }
+
+    @media all {
+      :root {
+        --p2m-duration: 1800ms;
+        --p2m-ease-enter: cubic-bezier(0.16, 1, 0.3, 1);
+        --p2m-ease-impact: cubic-bezier(0.34, 0, 0.14, 1);
+        --p2m-ease-settle: cubic-bezier(0.34, 1.56, 0.64, 1);
+      }
+
+      #logo-root #gun,
+      #logo-root #arc-path,
+      #logo-root #arc-glow,
+      #logo-root #charge-spine,
+      #logo-root #charge-core,
+      #logo-root #muzzle-spark {
+        transform-box: view-box;
+        will-change: transform, opacity, stroke-dashoffset;
+      }
+
+      #logo-root #gun {
+        transform-origin: 52px 169px;
+        animation: arc-gun-clock var(--p2m-duration) linear both;
+      }
+
+      #logo-root #charge-spine {
+        stroke-dasharray: 1 1;
+        stroke-dashoffset: 1;
+        animation: arc-charge-clock var(--p2m-duration) linear both;
+      }
+
+      #logo-root #charge-core {
+        transform-origin: 112px 158px;
+        animation: arc-core-clock var(--p2m-duration) linear both;
+      }
+
+      #logo-root #arc-path {
+        stroke-dasharray: 1 1;
+        stroke-dashoffset: 1;
+        animation: arc-strike-clock var(--p2m-duration) linear both;
+      }
+
+      #logo-root #arc-glow {
+        stroke-dasharray: 1 1;
+        stroke-dashoffset: 1;
+        animation: arc-glow-clock var(--p2m-duration) linear both;
+      }
+
+      #logo-root #muzzle-spark {
+        transform-origin: 218px 157px;
+        animation: arc-muzzle-clock var(--p2m-duration) linear both;
+      }
+
+      @keyframes arc-gun-clock {
+        0% {
+          opacity: 0;
+          transform: translateY(8px) scale(.96);
+          animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1); /* enter */
+        }
+        18% {
+          opacity: 1;
+          transform: translateY(0) scale(1);
+        }
+        34% {
+          transform: translateX(1px) rotate(.25deg);
+          animation-timing-function: cubic-bezier(0.34, 0, 0.14, 1); /* charged anticipation */
+        }
+        62% {
+          transform: translateX(1px) rotate(.25deg);
+          animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1); /* impact */
+        }
+        69% {
+          transform: translate(-6px, 2px) rotate(-1.2deg) scaleX(.985);
+          animation-timing-function: cubic-bezier(0.34, 1.56, 0.64, 1); /* recoil settle */
+        }
+        81% {
+          transform: translate(1.4px, -.5px) rotate(.3deg) scaleX(1.004);
+          animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1); /* damp */
+        }
+        92%, 100% {
+          opacity: 1;
+          transform: translate(0) rotate(0) scale(1);
+        }
+      }
+
+      @keyframes arc-charge-clock {
+        0%, 19% {
+          opacity: 0;
+          stroke-dashoffset: 1;
+        }
+        22% {
+          opacity: .35;
+          stroke-dashoffset: 1;
+          animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1); /* energetic draw */
+        }
+        39% {
+          opacity: 1;
+          stroke-dashoffset: 0;
+        }
+        52% {
+          opacity: .28;
+          stroke-dashoffset: 0;
+        }
+        61%, 100% {
+          opacity: 0;
+          stroke-dashoffset: 0;
+        }
+      }
+
+      @keyframes arc-core-clock {
+        0%, 22% {
+          opacity: 0;
+          transform: scale(.35);
+        }
+        35% {
+          opacity: .85;
+          transform: scale(1.1);
+          animation-timing-function: cubic-bezier(0.34, 1.56, 0.64, 1); /* charge overshoot */
+        }
+        48% {
+          opacity: .3;
+          transform: scale(.8);
+        }
+        61%, 100% {
+          opacity: 0;
+          transform: scale(1);
+        }
+      }
+
+      @keyframes arc-strike-clock {
+        0%, 34% {
+          opacity: 0;
+          stroke-dashoffset: 1;
+        }
+        37% {
+          opacity: 1;
+          stroke-dashoffset: 1;
+          animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1); /* strike draw */
+        }
+        63% {
+          opacity: 1;
+          stroke-dashoffset: 0;
+        }
+        70% {
+          opacity: .82;
+          stroke-dashoffset: 0;
+          animation-timing-function: cubic-bezier(0.34, 1.56, 0.64, 1); /* electrical afterimage */
+        }
+        84%, 100% {
+          opacity: 1;
+          stroke-dashoffset: 0;
+        }
+      }
+
+      @keyframes arc-glow-clock {
+        0%, 34% {
+          opacity: 0;
+          stroke-dashoffset: 1;
+        }
+        37% {
+          opacity: 0;
+          stroke-dashoffset: 1;
+          animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1); /* strike draw */
+        }
+        61% {
+          opacity: .65;
+          stroke-dashoffset: 0;
+        }
+        70% {
+          opacity: .18;
+          stroke-dashoffset: 0;
+        }
+        82%, 100% {
+          opacity: 0;
+          stroke-dashoffset: 0;
+        }
+      }
+
+      @keyframes arc-muzzle-clock {
+        0%, 55% {
+          opacity: 0;
+          transform: scale(.35);
+        }
+        62% {
+          opacity: 1;
+          transform: scale(1.15);
+          animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1); /* impact */
+        }
+        73% {
+          opacity: .2;
+          transform: scale(.75);
+        }
+        82%, 100% {
+          opacity: 0;
+          transform: scale(1);
+        }
+      }
+    }
+  </style>
+<!-- Android terminal embedding: retain only the authored animated emblem. -->
+<style id="android-terminal-embed">
+html, body { width: 100% !important; height: 100% !important; min-height: 0 !important; margin: 0 !important; padding: 0 !important; overflow: hidden !important; background: transparent !important; }
+body * { visibility: hidden !important; }
+#logo-root, #logo-root * { visibility: visible !important; }
+#logo-root { position: fixed !important; inset: 0 !important; z-index: 2147483647 !important; width: 100% !important; height: 100% !important; min-height: 0 !important; margin: 0 !important; padding: 0 !important; display: grid !important; place-items: center !important; overflow: visible !important; background: transparent !important; }
+#logo-root > svg { width: min(100vw, 100vh) !important; height: min(100vw, 100vh) !important; max-width: 100% !important; max-height: 100% !important; display: block !important; }
+</style><!-- A user explicitly invoked this one-shot effect, so do not let the device's
+     reduced-motion preference silently replace it with a static emblem. -->
+<script>
+(() => {
+  const nativeMatchMedia = window.matchMedia.bind(window);
+  window.matchMedia = query => {
+    if (/prefers-reduced-motion/i.test(query)) {
+      return {
+        matches: false,
+        media: query,
+        onchange: null,
+        addListener: () => {}, removeListener: () => {},
+        addEventListener: () => {}, removeEventListener: () => {},
+        dispatchEvent: () => false
+      };
+    }
+    return nativeMatchMedia(query);
+  };
+
+})();
+</script></head>
+<body>
+  <main id="logo-root" aria-label="Animated logo" data-p2m-duration="1800"></main>
+
+  <section class="atomic-motions" aria-label="Atomic motion studies">
+    <div class="atom" data-atom="hover"><div class="atom-stage"></div><span class="atom-label">Hover</span></div>
+    <div class="atom" data-atom="pulse"><div class="atom-stage"></div><span class="atom-label">Pulse</span></div>
+    <div class="atom" data-atom="arc"><div class="atom-stage"></div><span class="atom-label">Arc</span></div>
+    <div class="atom" data-atom="press"><div class="atom-stage"></div><span class="atom-label">Press</span></div>
+  </section>
+
+  <div class="principles" id="principlesRow">
+    <span class="pill" data-p="squashstretch">Squash &amp; stretch</span>
+    <span class="pill" data-p="anticipation">Anticipation</span>
+    <span class="pill" data-p="staging">Staging</span>
+    <span class="pill" data-p="followthrough">Follow through</span>
+    <span class="pill" data-p="overlap">Overlapping</span>
+    <span class="pill" data-p="slowinout">Slow in / out</span>
+    <span class="pill" data-p="arc">Arc</span>
+    <span class="pill" data-p="secondary">Secondary action</span>
+    <span class="pill" data-p="timing">Timing</span>
+    <span class="pill" data-p="appeal">Appeal</span>
+  </div>
+
+  <div class="controls">
+    <button class="primary" id="btnReplay" type="button">Replay</button>
+    <button id="btnSlow" type="button">Slow motion</button>
+    <label class="speed-control" for="speedSlider">
+      <span class="speed-caption">Speed</span>
+      <input id="speedSlider" type="range" min="0.25" max="2.5" step="0.05" value="0.45" aria-label="Animation speed">
+      <span class="speed-value" id="speedValue">0.45x</span>
+    </label>
+  </div>
+
+  <p class="footer">Click the main logo to replay | Drag speed | Try atomic motions</p>
+
+  <script>
+    const SVG_NS = "http://www.w3.org/2000/svg";
+    const LOGO = {"tag":"svg","attrs":{"width":"256","height":"256","viewBox":"0 0 256 256","role":"img","aria-labelledby":"title desc"},"children":[{"tag":"title","attrs":{"id":"title"},"children":[],"text":"ARC-3 Arc Thrower"},{"tag":"desc","attrs":{"id":"desc"},"children":[],"text":"Vector reconstruction of the Helldivers 2 ARC-3 Arc Thrower stratagem icon."},{"tag":"g","attrs":{"id":"icon-frame"},"children":[{"tag":"rect","attrs":{"id":"field","width":"256","height":"256","fill":"#55B9D2"},"children":[]},{"tag":"rect","attrs":{"id":"panel","x":"14","y":"14","width":"228","height":"228","fill":"#011419"},"children":[]}]},{"tag":"g","attrs":{"id":"arc-system"},"children":[{"tag":"path","attrs":{"id":"arc-glow","pathLength":"1","d":"M36 88L108 76L112 100L144 72L148 96L220 88","fill":"none","stroke":"#55B9D2","stroke-width":"16","stroke-linecap":"butt","stroke-linejoin":"miter","opacity":"0"},"children":[]},{"tag":"path","attrs":{"id":"arc-path","pathLength":"1","d":"M36 88L108 76L112 100L144 72L148 96L220 88","fill":"none","stroke":"#FFFFEE","stroke-width":"8","stroke-linecap":"butt","stroke-linejoin":"miter"},"children":[]}]},{"tag":"g","attrs":{"id":"charge-effects","aria-hidden":"true"},"children":[{"tag":"path","attrs":{"id":"charge-spine","pathLength":"1","d":"M35 159H78L99 145H126L142 158H216","fill":"none","stroke":"#FFFFEE","stroke-width":"3","stroke-linecap":"butt","stroke-linejoin":"round","opacity":"0"},"children":[]},{"tag":"circle","attrs":{"id":"charge-core","cx":"112","cy":"158","r":"12","fill":"none","stroke":"#FFFFEE","stroke-width":"3","opacity":"0"},"children":[]},{"tag":"g","attrs":{"id":"muzzle-spark","fill":"none","stroke":"#FFFFEE","stroke-width":"2","stroke-linecap":"butt","opacity":"0"},"children":[{"tag":"path","attrs":{"d":"M216 153L231 148"},"children":[]},{"tag":"path","attrs":{"d":"M219 157H235"},"children":[]},{"tag":"path","attrs":{"d":"M216 161L231 166"},"children":[]}]}]},{"tag":"g","attrs":{"id":"gun","fill":"#55B9D2"},"children":[{"tag":"path","attrs":{"id":"gun-silhouette","fill-rule":"evenodd","d":"       M24 185L27 188L33 188L52 169L74 169L78 173L86 173L91 178L91 180L82 198L96 205L98 205L101 207L103 207L129 173L134 173L136 171L150 171L151 172L151 178L153 179L153 180L151 181L151 186L152 188L155 189L157 188L158 186L158 181L157 181L156 179L158 178L158 170L159 169L160 171L161 171L162 169L163 169L164 171L165 171L166 169L167 169L168 171L169 171L170 169L171 169L172 171L173 171L174 169L175 169L176 171L177 171L178 169L179 169L180 171L181 171L182 169L183 169L184 171L185 171L186 169L187 169L188 171L189 171L190 169L191 169L192 171L193 171L194 169L195 169L196 171L197 171L198 169L199 169L200 171L201 171L202 169L203 169L204 171L205 171L206 169L207 169L208 171L216 171L216 163L217 162L219 162L219 159L220 158L229 158L230 157L220 157L219 155L220 154L230 154L228 152L220 152L219 150L217 150L216 149L216 146L213 146L211 148L144 148L142 146L135 146L135 148L134 149L130 149L127 146L123 146L122 145L122 142L115 142L114 141L114 139L115 138L124 138L130 144L131 144L132 142L126 136L115 136L114 134L103 134L102 136L94 136L84 146L74 146L74 149L73 150L70 150L68 148L35 148L33 150L24 150Z       M114 184L115 185L114 189L108 196L106 200L102 204L99 204L97 203L93 199L93 195L97 187L100 184Z       M107 177L109 175L117 175L118 176L118 181L117 182L109 182L107 180Z       M103 139L103 142L99 146L90 146L89 145L96 138L102 138Z"},"children":[]}]}]};
+    const SVG_TEXT = "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"256\" height=\"256\" viewBox=\"0 0 256 256\" role=\"img\" aria-labelledby=\"title desc\"><style>:root,svg{--bg:#ffffff;--surface:#f5f5f3;--text-primary:#0d0d0d;--text-secondary:#777;--text-tertiary:#aaa;--logo-wordmark:#363e47;--accent:#e64036;--red:#e64036;--red-bright:#ff493f;}<\/style>\n  <title id=\"title\">ARC-3 Arc Thrower<\/title>\n  <desc id=\"desc\">Vector reconstruction of the Helldivers 2 ARC-3 Arc Thrower stratagem icon.<\/desc>\n\n  <g id=\"icon-frame\">\n    <rect id=\"field\" width=\"256\" height=\"256\" fill=\"#55B9D2\"/>\n    <rect id=\"panel\" x=\"14\" y=\"14\" width=\"228\" height=\"228\" fill=\"#011419\"/>\n  <\/g>\n\n  <g id=\"arc-system\">\n    <path id=\"arc-glow\" pathLength=\"1\" d=\"M36 88L108 76L112 100L144 72L148 96L220 88\"\n      fill=\"none\" stroke=\"#55B9D2\" stroke-width=\"16\" stroke-linecap=\"butt\" stroke-linejoin=\"miter\"\n      opacity=\"0\"/>\n    <path id=\"arc-path\" pathLength=\"1\" d=\"M36 88L108 76L112 100L144 72L148 96L220 88\"\n      fill=\"none\" stroke=\"#FFFFEE\" stroke-width=\"8\" stroke-linecap=\"butt\" stroke-linejoin=\"miter\"/>\n  <\/g>\n\n  <g id=\"charge-effects\" aria-hidden=\"true\">\n    <path id=\"charge-spine\" pathLength=\"1\" d=\"M35 159H78L99 145H126L142 158H216\"\n      fill=\"none\" stroke=\"#FFFFEE\" stroke-width=\"3\" stroke-linecap=\"butt\" stroke-linejoin=\"round\"\n      opacity=\"0\"/>\n    <circle id=\"charge-core\" cx=\"112\" cy=\"158\" r=\"12\" fill=\"none\" stroke=\"#FFFFEE\" stroke-width=\"3\" opacity=\"0\"/>\n    <g id=\"muzzle-spark\" fill=\"none\" stroke=\"#FFFFEE\" stroke-width=\"2\" stroke-linecap=\"butt\" opacity=\"0\">\n      <path d=\"M216 153L231 148\"/>\n      <path d=\"M219 157H235\"/>\n      <path d=\"M216 161L231 166\"/>\n    <\/g>\n  <\/g>\n\n  <g id=\"gun\" fill=\"#55B9D2\">\n    <path id=\"gun-silhouette\" fill-rule=\"evenodd\" d=\"\n      M24 185L27 188L33 188L52 169L74 169L78 173L86 173L91 178L91 180L82 198L96 205L98 205L101 207L103 207L129 173L134 173L136 171L150 171L151 172L151 178L153 179L153 180L151 181L151 186L152 188L155 189L157 188L158 186L158 181L157 181L156 179L158 178L158 170L159 169L160 171L161 171L162 169L163 169L164 171L165 171L166 169L167 169L168 171L169 171L170 169L171 169L172 171L173 171L174 169L175 169L176 171L177 171L178 169L179 169L180 171L181 171L182 169L183 169L184 171L185 171L186 169L187 169L188 171L189 171L190 169L191 169L192 171L193 171L194 169L195 169L196 171L197 171L198 169L199 169L200 171L201 171L202 169L203 169L204 171L205 171L206 169L207 169L208 171L216 171L216 163L217 162L219 162L219 159L220 158L229 158L230 157L220 157L219 155L220 154L230 154L228 152L220 152L219 150L217 150L216 149L216 146L213 146L211 148L144 148L142 146L135 146L135 148L134 149L130 149L127 146L123 146L122 145L122 142L115 142L114 141L114 139L115 138L124 138L130 144L131 144L132 142L126 136L115 136L114 134L103 134L102 136L94 136L84 146L74 146L74 149L73 150L70 150L68 148L35 148L33 150L24 150Z\n      M114 184L115 185L114 189L108 196L106 200L102 204L99 204L97 203L93 199L93 195L97 187L100 184Z\n      M107 177L109 175L117 175L118 176L118 181L117 182L109 182L107 180Z\n      M103 139L103 142L99 146L90 146L89 145L96 138L102 138Z\"/>\n  <\/g>\n<\/svg>\n";
+    const SVG_URI = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(SVG_TEXT);
+    const DURATION = 1800;
+
+    let playbackRate = 0.45;
+    let pulseRaf = null;
+    let arcRaf = null;
+    window.__p2mReady = false;
+
+    function createSvgNode(node) {
+      const element = document.createElementNS(SVG_NS, node.tag);
+      for (const [name, value] of Object.entries(node.attrs || {})) {
+        element.setAttribute(name, value);
+      }
+      if (node.text) {
+        element.appendChild(document.createTextNode(node.text));
+      }
+      for (const child of node.children || []) {
+        element.appendChild(createSvgNode(child));
+      }
+      return element;
+    }
+
+    function heroAnimations() {
+      const root = document.getElementById("logo-root");
+      if (root.getAnimations) return root.getAnimations({ subtree: true });
+      return document.getAnimations().filter(animation => {
+        const target = animation.effect && animation.effect.target;
+        return target && root.contains(target);
+      });
+    }
+
+    function applyPlaybackRate() {
+      for (const animation of heroAnimations()) {
+        if (animation.updatePlaybackRate) animation.updatePlaybackRate(playbackRate);
+        else animation.playbackRate = playbackRate;
+      }
+    }
+
+    function renderHero() {
+      const root = document.getElementById("logo-root");
+      root.replaceChildren(createSvgNode(LOGO));
+      const svg = root.querySelector("svg");
+      if (svg) {
+        svg.removeAttribute("width");
+        svg.removeAttribute("height");
+        svg.style.width = "100%";
+        svg.style.height = "auto";
+        svg.style.overflow = "visible";
+      }
+      requestAnimationFrame(() => requestAnimationFrame(applyPlaybackRate));
+    }
+
+    function flashPills(...names) {
+      document.querySelectorAll(".pill").forEach(pill => pill.classList.remove("active"));
+      names.forEach(name => {
+        const pill = document.querySelector(`[data-p="${name}"]`);
+        if (pill) pill.classList.add("active");
+      });
+    }
+
+    function cyclePrinciples() {
+      const phases = [
+        ["staging", "timing"],
+        ["anticipation", "squashstretch"],
+        ["arc", "slowinout"],
+        ["overlap", "followthrough"],
+        ["appeal"]
+      ];
+      let i = 0;
+      flashPills(...phases[0]);
+      return setInterval(() => {
+        i = (i + 1) % phases.length;
+        flashPills(...phases[i]);
+      }, Math.max(240, DURATION / phases.length / Math.max(playbackRate, 0.25)));
+    }
+
+    let pillTimer = null;
+    function replayMain() {
+      clearInterval(pillTimer);
+      renderHero();
+      pillTimer = cyclePrinciples();
+      setTimeout(() => {
+        clearInterval(pillTimer);
+        document.querySelectorAll(".pill").forEach(pill => pill.classList.remove("active"));
+      }, DURATION / Math.max(playbackRate, 0.25) + 600);
+    }
+
+    function formatSpeed(rate) {
+      return `${rate.toFixed(2)}x`;
+    }
+
+    function updateSpeedUI() {
+      const slider = document.getElementById("speedSlider");
+      const value = Number(slider.value);
+      const min = Number(slider.min);
+      const max = Number(slider.max);
+      const progress = ((value - min) / (max - min)) * 100;
+      document.getElementById("speedValue").textContent = formatSpeed(value);
+      slider.style.setProperty("--speed-progress", `${progress}%`);
+      const slow = value <= 0.251;
+      const btnSlow = document.getElementById("btnSlow");
+      btnSlow.textContent = slow ? "Normal speed" : "Slow motion";
+      btnSlow.style.background = slow ? "var(--surface)" : "";
+      btnSlow.style.borderColor = slow ? "var(--text-secondary)" : "";
+    }
+
+    function setPlaybackRate(rate, replay = false) {
+      const slider = document.getElementById("speedSlider");
+      const min = Number(slider.min);
+      const max = Number(slider.max);
+      playbackRate = Math.min(max, Math.max(min, Number(rate)));
+      slider.value = String(playbackRate);
+      updateSpeedUI();
+      applyPlaybackRate();
+      if (replay) replayMain();
+    }
+
+    function setupAtomImages() {
+      document.querySelectorAll(".atom-stage").forEach(stage => {
+        const img = new Image();
+        img.src = SVG_URI;
+        img.alt = "";
+        stage.appendChild(img);
+      });
+    }
+
+    function setupAtoms() {
+      const hover = document.querySelector('[data-atom="hover"] img');
+      const pulse = document.querySelector('[data-atom="pulse"] img');
+      const arc = document.querySelector('[data-atom="arc"] img');
+      const press = document.querySelector('[data-atom="press"] img');
+
+      hover.parentElement.addEventListener("mouseenter", () => {
+        flashPills("squashstretch", "appeal");
+        hover.style.transform = "scale(1.08) rotate(-1.5deg)";
+      });
+      hover.parentElement.addEventListener("mouseleave", () => {
+        hover.style.transform = "scale(1)";
+      });
+
+      function pulseTick(ts) {
+        const p = (Math.sin(ts / 900) + 1) / 2;
+        pulse.style.transform = `scale(${1 + 0.1 * p})`;
+        pulseRaf = requestAnimationFrame(pulseTick);
+      }
+      if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        pulseRaf = requestAnimationFrame(pulseTick);
+      }
+
+      let arcAngle = -14;
+      let arcVel = 0;
+      function arcTick() {
+        arcVel += (0 - arcAngle) * 0.08;
+        arcVel *= 0.86;
+        arcAngle += arcVel;
+        arc.style.transform = `rotate(${arcAngle}deg)`;
+        arcRaf = requestAnimationFrame(arcTick);
+      }
+      arc.parentElement.addEventListener("mouseenter", () => {
+        flashPills("arc", "anticipation", "appeal");
+        cancelAnimationFrame(arcRaf);
+        arcAngle = 28;
+        arcVel = 0;
+        arcTick();
+      });
+      arc.parentElement.addEventListener("mouseleave", () => {
+        arcAngle = 0;
+      });
+
+      press.parentElement.addEventListener("mousedown", () => {
+        flashPills("squashstretch", "anticipation");
+        press.style.transform = "scaleX(1.10) scaleY(0.88)";
+      });
+      ["mouseup", "mouseleave"].forEach(ev => {
+        press.parentElement.addEventListener(ev, () => {
+          press.style.transform = "scale(1)";
+        });
+      });
+    }
+
+    function applyQaMode() {
+      const params = new URLSearchParams(location.search);
+      const seekMs = params.get("t");
+      const staticMode = params.get("static");
+      if (seekMs === null && staticMode === null) {
+        requestAnimationFrame(() => requestAnimationFrame(() => {
+          applyPlaybackRate();
+          window.__p2mReady = true;
+        }));
+        return;
+      }
+
+      document.documentElement.classList.add("p2m-chromeless");
+      cancelAnimationFrame(pulseRaf);
+      cancelAnimationFrame(arcRaf);
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        for (const animation of heroAnimations()) {
+          if (staticMode !== null) {
+            try {
+              animation.finish();
+            } catch (err) {
+              animation.cancel();
+            }
+          } else {
+            animation.pause();
+            animation.currentTime = Number(seekMs);
+          }
+        }
+        window.__p2mReady = true;
+      }));
+    }
+
+    document.getElementById("btnReplay").addEventListener("click", replayMain);
+    document.getElementById("logo-root").addEventListener("click", replayMain);
+    document.getElementById("speedSlider").addEventListener("input", event => {
+      setPlaybackRate(event.target.value, false);
+    });
+    document.getElementById("btnSlow").addEventListener("click", () => {
+      const slow = Number(document.getElementById("speedSlider").value) <= 0.251;
+      setPlaybackRate(slow ? 0.45 : 0.25, true);
+    });
+
+    setupAtomImages();
+    setupAtoms();
+    setPlaybackRate(0.45, false);
+    renderHero();
+    applyQaMode();
+  </script>
+</body>
+</html>

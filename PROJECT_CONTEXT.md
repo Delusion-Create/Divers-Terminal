@@ -1,7 +1,7 @@
 # Divers-Terminal：项目上下文与开发记录
 
-> 最后更新：2026-07-24  
-> 当前版本：Android `2.3.1`（`versionCode = 10`）  
+> 最后更新：2026-09-14
+> 当前版本：Android `2.4.0`（`versionCode = 11`）
 > 当前状态：项目名、应用显示名、交付文件名和 Android 包名已统一为 `Divers-Terminal` / `com.diversterminal.superearth`；默认区域滑动手势；支持方向键、区域滑动与全屏滑动三种输入方式；左侧目录具备惯性滚动和可按住拖拽的快速滚动条
 
 ## 新对话接手说明
@@ -100,7 +100,7 @@ DIY 终端，用机械按键模拟手搓指令的体验。本项目将这种体�
 - [x] 中英文各四种潜兵声线选择及菜单试听。
 - [x] 按战略配备类型与具体项目映射的原声音频配置。
 - [x] 原作音频确定性导入脚本和可审计资源清单。
-- [x] 10 项战略配备的离线成功授权动画及可审计导入清单（9 项 SVG/CSS/JS 页面、1 项 GIF 封装 HTML 页面）。
+- [x] 50 项战略配备的离线成功授权动画及可审计导入清单（49 项 SVG/CSS/JS 页面、1 项 GIF 封装 HTML 页面）。
 - [x] 成功授权时在原图标区域播放一次动画，并按页面声明时长与实时播放倍率完整播放一轮。
 - [x] 成功页等待“WebView 实际动画完成回调”和“调度台/飞鹰回应播放完毕”两个条件；
   动画先结束时显示静态图标，任何固定倒计时都不能提前截断动画。
@@ -472,13 +472,10 @@ powershell -ExecutionPolicy Bypass `
   -File tools\import-stratagem-animations.ps1
 ```
 
-脚本将 10 个自包含 HTML 动画页嵌入为 Android asset，并写入
-`app/src/main/assets/animations/manifest.json`。当前对应关系为：
-
-- AC-8 机炮、NUX-223 地狱火炸弹、LAS-98 激光大炮、LIFT-182 跃迁背包；
-- 飞鹰机枪扫射、A/MG-43 机枪哨戒炮、轨道激光、轨道精确打击、增援。
-- 飞鹰 500kg 炸弹：源 GIF 会被 Base64 封装为自包含 HTML，由同一 WebView 播放链路加载；
-  该资源原始 60 帧、300×301、时长 7.16 秒。
+脚本将 50 个自包含 HTML 动画页嵌入为 Android asset，并写入
+`app/src/main/assets/animations/manifest.json`。清单覆盖实验目录中当前可用的
+49 个 `logo_motion.html` 页面，以及飞鹰 500kg 炸弹的 GIF 封装页面；每项均按战备
+ID、源文件 SHA-256、目标 asset 文件名和基础时长记录。
 
 应用只从 `file:///android_asset/animations/` 加载这些资源；不需要网络权限。修改源动画后，
 必须重新执行导入脚本、检查 manifest SHA-256、运行测试、Lint 和构建。
@@ -536,8 +533,8 @@ powershell -ExecutionPolicy Bypass `
     引擎在战场中实时混音的全部层次。连续时间很长的媒体（包括 33.609 秒的轨道激光
     光束循环）为避免终端反馈无限拖长，仍在 8.5 秒安全时限结束，但现在会预先淡出。
 
-12. **动画仅覆盖已有成品的 10 项战略配备**  
-    其余 98 项仍显示带闪烁效果的静态成功图标；10 项动画在播放时不叠加该闪烁。若新增动画，
+12. **动画覆盖已有成品的 50 项战略配备**
+    其余 58 项仍显示带闪烁效果的静态成功图标；50 项动画在播放时不叠加该闪烁。若新增动画，
     必须同时更新导入脚本、`StratagemAnimation.kt` 的 ID/时长映射、单元测试和本文件。
 
 13. **动画播放不遵循系统“减少动态效果”偏好**  
@@ -591,6 +588,20 @@ powershell -ExecutionPolicy Bypass `
 ```
 
 ## 10. 开发日志
+
+### 2026-09-14：v2.4.0 接入完整战略配备动画集
+
+- 目标：将 `D:\A_CodeStorage\A_Lab\程序动画` 中新增的战略配备动画接入 Android App。
+- 完成内容：扩展导入脚本和 `StratagemAnimation` 映射，导入 49 个 HTML 动画源并保留
+  飞鹰 500kg GIF 封装页，共 50 项；版本升级为 `2.4.0`（`versionCode = 11`）。
+- 主要文件：`tools/import-stratagem-animations.ps1`、
+  `app/src/main/assets/animations/`、`StratagemAnimation.kt`、
+  `StratagemAnimationTest.kt`、`app/build.gradle.kts`。
+- 验证：导入脚本报告 50 项；`test lint assembleDebug` 成功；APK
+  `artifacts/deliverables/Divers-Terminal-v2.4.0.apk`（17,475,962 字节，Debug 签名），
+  SHA-256 为 `7E92EFE4D2B3A25B6193C2A0167704CD30A724A6A1C1D95D94E9C3AC7182AEA8`。
+- 遗留问题/下一步：APK 仍使用 Android Debug 证书，仅适合本地侧载测试；正式发布需独立
+  release keystore。
 
 ### 2026-08-20：发布 v2.3.1 Release 与可安装 APK
 

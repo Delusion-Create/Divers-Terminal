@@ -9,6 +9,60 @@
         "packagedFile":  "ac_8_autocannon.html"
     },
     {
+        "id":  "eagle_110mm_rocket_pods",
+        "sourceDirectory":  "eagle_stratagem_motion\\eagle_110mm_rocket_pods",
+        "sourceFile":  "logo_motion.html",
+        "sourceKind":  "html",
+        "durationMs":  1600,
+        "sourceSha256":  "2F245211FBD5F7C70A7A6A6813B675E195400180C4F0DD118AB1751A62141FAF",
+        "packagedFile":  "eagle_110mm_rocket_pods.html"
+    },
+    {
+        "id":  "eagle_airstrike",
+        "sourceDirectory":  "eagle_stratagem_motion\\eagle_airstrike",
+        "sourceFile":  "logo_motion.html",
+        "sourceKind":  "html",
+        "durationMs":  1800,
+        "sourceSha256":  "BDE600360592445ED22423227A55358D942F77A84FDEA2E9207FBB3DDD7A5187",
+        "packagedFile":  "eagle_airstrike.html"
+    },
+    {
+        "id":  "eagle_cluster_bomb",
+        "sourceDirectory":  "eagle_stratagem_motion\\eagle_cluster_bomb",
+        "sourceFile":  "logo_motion.html",
+        "sourceKind":  "html",
+        "durationMs":  1800,
+        "sourceSha256":  "BADB89945DA402CD3EC592E57C77202F87887D312541472D00292C6677774A62",
+        "packagedFile":  "eagle_cluster_bomb.html"
+    },
+    {
+        "id":  "eagle_napalm_airstrike",
+        "sourceDirectory":  "eagle_stratagem_motion\\eagle_napalm_airstrike",
+        "sourceFile":  "logo_motion.html",
+        "sourceKind":  "html",
+        "durationMs":  1600,
+        "sourceSha256":  "5D3B402D9DEC09C13D84D1D1CB03BD76B42BC4E7242FEFC857953AA5A91D566C",
+        "packagedFile":  "eagle_napalm_airstrike.html"
+    },
+    {
+        "id":  "eagle_smoke_strike",
+        "sourceDirectory":  "eagle_stratagem_motion\\eagle_smoke_strike",
+        "sourceFile":  "logo_motion.html",
+        "sourceKind":  "html",
+        "durationMs":  1600,
+        "sourceSha256":  "4BEAEAC655E113B3576E223E7F1471302AB65DED1893F373915FFE789974A9BB",
+        "packagedFile":  "eagle_smoke_strike.html"
+    },
+    {
+        "id":  "md_8_gas_mines",
+        "sourceDirectory":  "gas_mines_motion",
+        "sourceFile":  "logo_motion.html",
+        "sourceKind":  "html",
+        "durationMs":  2400,
+        "sourceSha256":  "15ADA96D50C3809A3AF9475A71BABFCF3657F7E8D58E077F8EA47E13A1B90AEF",
+        "packagedFile":  "md_8_gas_mines.html"
+    },
+    {
         "id":  "nux_223_hellbomb",
         "sourceDirectory":  "hellbomb_compression_motion",
         "sourceFile":  "logo_motion.html",
@@ -16,6 +70,51 @@
         "durationMs":  1800,
         "sourceSha256":  "FA553377E84E725B72B09990BA44994AA5DF4A4BDCDCAE3A24B4A01EFCC16484",
         "packagedFile":  "nux_223_hellbomb.html"
+    },
+    {
+        "id":  "e_at_12_anti_tank_emplacement",
+        "sourceDirectory":  "helldivers2_stratagem_motion_pack\\01_e_at_12_anti_tank_emplacement",
+        "sourceFile":  "logo_motion.html",
+        "sourceKind":  "html",
+        "durationMs":  2100,
+        "sourceSha256":  "B413CB89F3B5D9BE3677FC0D6FA531BC393609CF21B0DEA36FE2BAA47F072D81",
+        "packagedFile":  "e_at_12_anti_tank_emplacement.html"
+    },
+    {
+        "id":  "e_mg_101_hmg_emplacement",
+        "sourceDirectory":  "helldivers2_stratagem_motion_pack\\02_e_mg_101_hmg_emplacement",
+        "sourceFile":  "logo_motion.html",
+        "sourceKind":  "html",
+        "durationMs":  2200,
+        "sourceSha256":  "E496B5D376158A5AA422D5163648FB6443954EC6B49E0178AE2E57526EDCAE14",
+        "packagedFile":  "e_mg_101_hmg_emplacement.html"
+    },
+    {
+        "id":  "b_md_c4_pack",
+        "sourceDirectory":  "helldivers2_stratagem_motion_pack\\03_b_md_c4_pack",
+        "sourceFile":  "logo_motion.html",
+        "sourceKind":  "html",
+        "durationMs":  1800,
+        "sourceSha256":  "B7C87CED77657E82518300CB7A31EEEECB8BBFFDA03C03BEA6ABB9FF1159BBEA",
+        "packagedFile":  "b_md_c4_pack.html"
+    },
+    {
+        "id":  "cqc_1_one_true_flag",
+        "sourceDirectory":  "helldivers2_stratagem_motion_pack\\04_cqc_1_one_true_flag",
+        "sourceFile":  "logo_motion.html",
+        "sourceKind":  "html",
+        "durationMs":  1800,
+        "sourceSha256":  "FA911818F2702592FF92CA338B5C9E9A77851B2743A1C5E54E24941341420EA8",
+        "packagedFile":  "cqc_1_one_true_flag.html"
+    },
+    {
+        "id":  "cqc_9_defoliation_tool",
+        "sourceDirectory":  "helldivers2_stratagem_motion_pack\\05_cqc_9_defoliation_tool",
+        "sourceFile":  "logo_motion.html",
+        "sourceKind":  "html",
+        "durationMs":  1900,
+        "sourceSha256":  "7F5509FC9CAE41A85920A93BCA72D2113E0244C22402AB1B6835E2B4272461EC",
+        "packagedFile":  "cqc_9_defoliation_tool.html"
     },
     {
         "id":  "las_98_laser_cannon",
@@ -34,6 +133,15 @@
         "durationMs":  1200,
         "sourceSha256":  "5B0C34AAA1D4A7A48E5C9C33EE97F7178E6F75433BD3D6BD8B1978992493D387",
         "packagedFile":  "lift_182_warp_pack.html"
+    },
+    {
+        "id":  "lift_860_hover_pack",
+        "sourceDirectory":  "lift_860_hover_pack_motion",
+        "sourceFile":  "logo_motion.html",
+        "sourceKind":  "html",
+        "durationMs":  1800,
+        "sourceSha256":  "8B533585E685CB16C86ED0F496EFFF004CB7909811F44A8E0B0CDCCD88535B5B",
+        "packagedFile":  "lift_860_hover_pack.html"
     },
     {
         "id":  "eagle_strafing_run",
@@ -81,6 +189,249 @@
         "packagedFile":  "orbital_precision_strike.html"
     },
     {
+        "id":  "eat_17_expendable_anti_tank",
+        "sourceDirectory":  "pixel2motion_deliverables\\eat_17_expendable_anti_tank",
+        "sourceFile":  "logo_motion.html",
+        "sourceKind":  "html",
+        "durationMs":  1800,
+        "sourceSha256":  "4569C09CDC00EE2AF3C0C34BA072CD659EFE5DB08E3E03E0CCCD03D8F97F3FC8",
+        "packagedFile":  "eat_17_expendable_anti_tank.html"
+    },
+    {
+        "id":  "exo_45_patriot_exosuit",
+        "sourceDirectory":  "pixel2motion_deliverables\\exo_45_patriot_exosuit",
+        "sourceFile":  "logo_motion.html",
+        "sourceKind":  "html",
+        "durationMs":  1800,
+        "sourceSha256":  "C27DCB03B02D1D04E211F7A2B95B359E83CC4B52DA13DE7818B6DDAF0C66A9A4",
+        "packagedFile":  "exo_45_patriot_exosuit.html"
+    },
+    {
+        "id":  "exo_49_emancipator_exosuit",
+        "sourceDirectory":  "pixel2motion_deliverables\\exo_49_emancipator_exosuit",
+        "sourceFile":  "logo_motion.html",
+        "sourceKind":  "html",
+        "durationMs":  1800,
+        "sourceSha256":  "9531174EEFABBFDACA8E2D640F69F151FF61E0D8B5248E54F178208AFAA0CB25",
+        "packagedFile":  "exo_49_emancipator_exosuit.html"
+    },
+    {
+        "id":  "gl_21_grenade_launcher",
+        "sourceDirectory":  "pixel2motion_deliverables\\gl_21_grenade_launcher",
+        "sourceFile":  "logo_motion.html",
+        "sourceKind":  "html",
+        "durationMs":  2400,
+        "sourceSha256":  "8B4E8430D9E4E90BE3874613D06B13B6DC1B5F6182BF027561174195A79A9D35",
+        "packagedFile":  "gl_21_grenade_launcher.html"
+    },
+    {
+        "id":  "m_103_supply_frv",
+        "sourceDirectory":  "pixel2motion_deliverables\\m_103_supply_frv",
+        "sourceFile":  "logo_motion.html",
+        "sourceKind":  "html",
+        "durationMs":  1800,
+        "sourceSha256":  "546EEB377E06B5D319730AD14041C59490DBEB0E68F2224BF993E64C9BBC0C81",
+        "packagedFile":  "m_103_supply_frv.html"
+    },
+    {
+        "id":  "orbital_380mm_he_barrage",
+        "sourceDirectory":  "pixel2motion_output\\orbital_380mm_he_barrage",
+        "sourceFile":  "logo_motion.html",
+        "sourceKind":  "html",
+        "durationMs":  1600,
+        "sourceSha256":  "182371C6528223972313BFF59A54B48CCD9A539363B03CE8E6CD3ADDFC57B4E3",
+        "packagedFile":  "orbital_380mm_he_barrage.html"
+    },
+    {
+        "id":  "orbital_ems_strike",
+        "sourceDirectory":  "pixel2motion_output\\orbital_ems_strike",
+        "sourceFile":  "logo_motion.html",
+        "sourceKind":  "html",
+        "durationMs":  1500,
+        "sourceSha256":  "8CB4E0C8C327F6CE09E90FDA5D68EC90722478C2A9301080DF42EFE54E769B4D",
+        "packagedFile":  "orbital_ems_strike.html"
+    },
+    {
+        "id":  "orbital_gas_strike",
+        "sourceDirectory":  "pixel2motion_output\\orbital_gas_strike",
+        "sourceFile":  "logo_motion.html",
+        "sourceKind":  "html",
+        "durationMs":  1500,
+        "sourceSha256":  "30EE65FC02437F14682E88BFD89D6B0CB252A5D1D28F14DA47C48F54CC040957",
+        "packagedFile":  "orbital_gas_strike.html"
+    },
+    {
+        "id":  "orbital_gatling_barrage",
+        "sourceDirectory":  "pixel2motion_output\\orbital_gatling_barrage",
+        "sourceFile":  "logo_motion.html",
+        "sourceKind":  "html",
+        "durationMs":  1400,
+        "sourceSha256":  "C714F03815BFE23814A92DB671BD6844A01BF261B93FE575A93DC63378A08DC1",
+        "packagedFile":  "orbital_gatling_barrage.html"
+    },
+    {
+        "id":  "orbital_napalm_barrage",
+        "sourceDirectory":  "pixel2motion_output\\orbital_napalm_barrage",
+        "sourceFile":  "logo_motion.html",
+        "sourceKind":  "html",
+        "durationMs":  1500,
+        "sourceSha256":  "E13721B652704753B1530F8EA121BD6183CC10D3D971F9C39B014EFC84F65454",
+        "packagedFile":  "orbital_napalm_barrage.html"
+    },
+    {
+        "id":  "a_m_23_ems_mortar_sentry",
+        "sourceDirectory":  "pixel2motion_outputs\\01_ems_mortar",
+        "sourceFile":  "logo_motion.html",
+        "sourceKind":  "html",
+        "durationMs":  1800,
+        "sourceSha256":  "7136C81AD2228D91365362749927FAD9E3855B6E7901079FF0D00BDE672A7176",
+        "packagedFile":  "a_m_23_ems_mortar_sentry.html"
+    },
+    {
+        "id":  "a_mls_4x_rocket_sentry",
+        "sourceDirectory":  "pixel2motion_outputs\\02_rocket_sentry",
+        "sourceFile":  "logo_motion.html",
+        "sourceKind":  "html",
+        "durationMs":  2400,
+        "sourceSha256":  "1F140995C1C8BDBFB0B7FC0A2BDC84EA358DD1594A5F5FA2DCED1F284D6EFF35",
+        "packagedFile":  "a_mls_4x_rocket_sentry.html"
+    },
+    {
+        "id":  "arc_3_arc_thrower",
+        "sourceDirectory":  "pixel2motion_outputs\\03_arc_thrower",
+        "sourceFile":  "logo_motion.html",
+        "sourceKind":  "html",
+        "durationMs":  1800,
+        "sourceSha256":  "CD8E88EEDDAB9A91F562FFBB7C98A80CDCF382D529B7A1BF968137CAFFC2B520",
+        "packagedFile":  "arc_3_arc_thrower.html"
+    },
+    {
+        "id":  "a_las_98_laser_sentry",
+        "sourceDirectory":  "pixel2motion_outputs\\04_laser_sentry",
+        "sourceFile":  "logo_motion.html",
+        "sourceKind":  "html",
+        "durationMs":  1600,
+        "sourceSha256":  "1E584D541250F41069885751ECC666BFA9842470A5E503EE62679614D3BC90CB",
+        "packagedFile":  "a_las_98_laser_sentry.html"
+    },
+    {
+        "id":  "a_m_12_mortar_sentry",
+        "sourceDirectory":  "pixel2motion_outputs\\05_mortar_sentry",
+        "sourceFile":  "logo_motion.html",
+        "sourceKind":  "html",
+        "durationMs":  1700,
+        "sourceSha256":  "E524B4FA1894D86C926E8045031625E4E7DCBE1CAF321D77B7B27CC407F89DE7",
+        "packagedFile":  "a_m_12_mortar_sentry.html"
+    },
+    {
+        "id":  "a_ac_8_autocannon_sentry",
+        "sourceDirectory":  "pixel2motion_outputs\\a_ac_8_autocannon_sentry",
+        "sourceFile":  "logo_motion.html",
+        "sourceKind":  "html",
+        "durationMs":  2100,
+        "sourceSha256":  "A328A035C50A97963A029E24DC1CD23D085E40CD96406D7B42BB6FE89C36F486",
+        "packagedFile":  "a_ac_8_autocannon_sentry.html"
+    },
+    {
+        "id":  "a_arc_3_tesla_tower",
+        "sourceDirectory":  "pixel2motion_outputs\\a_arc_3_tesla_tower",
+        "sourceFile":  "logo_motion.html",
+        "sourceKind":  "html",
+        "durationMs":  1800,
+        "sourceSha256":  "88132165874B5F814E09B13012022EC3AC2089C3772DB17E5BDB90F840CDE329",
+        "packagedFile":  "a_arc_3_tesla_tower.html"
+    },
+    {
+        "id":  "a_flam_40_flame_sentry",
+        "sourceDirectory":  "pixel2motion_outputs\\a_flam_40_flame_sentry",
+        "sourceFile":  "logo_motion.html",
+        "sourceKind":  "html",
+        "durationMs":  1800,
+        "sourceSha256":  "39D0738EA61F48193716057E11BCC2C1263C2D7BD9C1DC6788306241D5B2D293",
+        "packagedFile":  "a_flam_40_flame_sentry.html"
+    },
+    {
+        "id":  "a_gm_17_gas_mortar_sentry",
+        "sourceDirectory":  "pixel2motion_outputs\\a_gm_17_gas_mortar_sentry",
+        "sourceFile":  "logo_motion.html",
+        "sourceKind":  "html",
+        "durationMs":  1900,
+        "sourceSha256":  "6883AE85D9C008569556095C24A3E0BBF6E12EE2E5D1F90950AD6D347C5957E2",
+        "packagedFile":  "a_gm_17_gas_mortar_sentry.html"
+    },
+    {
+        "id":  "a_g_16_gatling_sentry",
+        "sourceDirectory":  "pixel2motion_outputs\\a_g_16_gatling_sentry",
+        "sourceFile":  "logo_motion.html",
+        "sourceKind":  "html",
+        "durationMs":  1800,
+        "sourceSha256":  "B24EA373A544D88C0080252B63A3AC1E4949F7E25B9B1FE43DF54D2633975435",
+        "packagedFile":  "a_g_16_gatling_sentry.html"
+    },
+    {
+        "id":  "eagle_rearm",
+        "sourceDirectory":  "pixel2motion_stratagems\\eagle_rearm",
+        "sourceFile":  "logo_motion.html",
+        "sourceKind":  "html",
+        "durationMs":  1600,
+        "sourceSha256":  "BA2F7DB15DE65246B072A81EAFE521BD5E846AE0CAF4A94A4FD6398107900EB9",
+        "packagedFile":  "eagle_rearm.html"
+    },
+    {
+        "id":  "resupply",
+        "sourceDirectory":  "pixel2motion_stratagems\\resupply",
+        "sourceFile":  "logo_motion.html",
+        "sourceKind":  "html",
+        "durationMs":  1500,
+        "sourceSha256":  "7DFE83ECF591A007F78807CD1A9FE6A398CF1498C5EED40819FD59BAECEF3005",
+        "packagedFile":  "resupply.html"
+    },
+    {
+        "id":  "sos_beacon",
+        "sourceDirectory":  "pixel2motion_stratagems\\sos_beacon",
+        "sourceFile":  "logo_motion.html",
+        "sourceKind":  "html",
+        "durationMs":  1600,
+        "sourceSha256":  "9150FAC68CA784B5822C79ADCDF42A1E444D12BACBCDB979AB67AA24C0399AFC",
+        "packagedFile":  "sos_beacon.html"
+    },
+    {
+        "id":  "super_earth_flag",
+        "sourceDirectory":  "pixel2motion_stratagems\\super_earth_flag",
+        "sourceFile":  "logo_motion.html",
+        "sourceKind":  "html",
+        "durationMs":  1700,
+        "sourceSha256":  "CFD61C5CAEA9E9347FCF6ABD6F75166599A04ECA3ACEC314E9A873CC62F32700",
+        "packagedFile":  "super_earth_flag.html"
+    },
+    {
+        "id":  "upload_data",
+        "sourceDirectory":  "pixel2motion_stratagems\\upload_data",
+        "sourceFile":  "logo_motion.html",
+        "sourceKind":  "html",
+        "durationMs":  1600,
+        "sourceSha256":  "7E7FBD06DD36E656B8E579BFB46BDDE48C84082C02D5245FE5D7E1C2B4BB4E62",
+        "packagedFile":  "upload_data.html"
+    },
+    {
+        "id":  "plas_45_epoch",
+        "sourceDirectory":  "plas_45_epoch_motion",
+        "sourceFile":  "logo_motion.html",
+        "sourceKind":  "html",
+        "durationMs":  1600,
+        "sourceSha256":  "2BB6BFEDA8C102007BA832481A94C2AE484E0D4B3F90A65B7FAF9F5809D1C168",
+        "packagedFile":  "plas_45_epoch.html"
+    },
+    {
+        "id":  "las_99_quasar_cannon",
+        "sourceDirectory":  "quasar_cannon_motion",
+        "sourceFile":  "logo_motion.html",
+        "sourceKind":  "html",
+        "durationMs":  2400,
+        "sourceSha256":  "E3DC75F6B9F60586F0BCE59341EA2536059503804BEB2971F5D5EB8072129AC0",
+        "packagedFile":  "las_99_quasar_cannon.html"
+    },
+    {
         "id":  "reinforce",
         "sourceDirectory":  "reinforce_drop_pod_motion",
         "sourceFile":  "logo_motion.html",
@@ -88,5 +439,14 @@
         "durationMs":  2000,
         "sourceSha256":  "D28B1D2C1BABB357BCF2B1DDCB5067C45FBE6388D9A96FA5B2CBAFB0DA21B52F",
         "packagedFile":  "reinforce.html"
+    },
+    {
+        "id":  "td_220_bastion_mk_xvi",
+        "sourceDirectory":  "td_220_bastion_mk_xvi_motion",
+        "sourceFile":  "logo_motion.html",
+        "sourceKind":  "html",
+        "durationMs":  2000,
+        "sourceSha256":  "8EC049AC61C797644743FE01C27C926571544B160B692CAA9A9F4A2D02CBC278",
+        "packagedFile":  "td_220_bastion_mk_xvi.html"
     }
 ]

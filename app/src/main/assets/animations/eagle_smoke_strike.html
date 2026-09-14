@@ -1,0 +1,654 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Eagle Smoke Strike Motion</title>
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --bg: #120605;
+      --surface: #f5f5f3;
+      --border: rgba(0,0,0,0.08);
+      --text-primary: #0d0d0d;
+      --text-secondary: #777;
+      --text-tertiary: #aaa;
+      --accent: #e64036;
+      --speed-progress: 9%;
+    }
+
+    html, body {
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--text-primary);
+      font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2rem;
+      padding: 2rem;
+    }
+
+    #logo-root {
+      width: min(92vw, 179.2px);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow: visible;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    #logo-root svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      overflow: visible;
+      text-rendering: geometricPrecision;
+    }
+
+    .atomic-motions {
+      display: flex;
+      gap: 1.5rem;
+      align-items: flex-end;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .atom {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .atom-stage {
+      width: 74px;
+      height: 74px;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .atom-stage img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      transition: transform 260ms cubic-bezier(0.34,1.56,0.64,1);
+      transform-origin: center;
+    }
+
+    .atom-label {
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-tertiary);
+      white-space: nowrap;
+    }
+
+    .principles {
+      max-width: 760px;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .pill {
+      font-size: 11px;
+      line-height: 1;
+      padding: 5px 10px;
+      border: 0.5px solid var(--border);
+      border-radius: 999px;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .pill.active {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .controls {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    button {
+      font: 12px/1.2 inherit;
+      letter-spacing: 0.04em;
+      padding: 8px 18px;
+      border: 0.5px solid var(--border);
+      border-radius: 999px;
+      background: transparent;
+      color: var(--text-primary);
+      cursor: pointer;
+    }
+
+    button.primary {
+      color: var(--bg);
+      background: var(--text-primary);
+      border-color: var(--text-primary);
+    }
+
+    .speed-control {
+      width: min(340px, 80vw);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 12px;
+      border: 0.5px solid var(--border);
+      border-radius: 999px;
+      color: var(--text-secondary);
+    }
+
+    .speed-caption,
+    .speed-value {
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .speed-value {
+      min-width: 46px;
+      text-align: right;
+      color: var(--text-primary);
+      text-transform: none;
+      font-variant-numeric: tabular-nums;
+    }
+
+    input[type="range"] {
+      flex: 1;
+      min-width: 120px;
+      height: 24px;
+      appearance: none;
+      -webkit-appearance: none;
+      background: transparent;
+      cursor: grab;
+      accent-color: var(--accent);
+    }
+
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 3px;
+      border-radius: 999px;
+      background: linear-gradient(to right, var(--accent) 0%, var(--accent) var(--speed-progress), var(--border) var(--speed-progress), var(--border) 100%);
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 16px;
+      height: 16px;
+      margin-top: -6.5px;
+      border-radius: 50%;
+      border: 2px solid var(--bg);
+      background: var(--accent);
+      box-shadow: 0 1px 6px rgba(0,0,0,0.18);
+    }
+
+    .footer {
+      font-size: 11px;
+      color: var(--text-tertiary);
+      text-align: center;
+      line-height: 1.7;
+    }
+
+    .p2m-chromeless .atomic-motions,
+    .p2m-chromeless .principles,
+    .p2m-chromeless .controls,
+    .p2m-chromeless .footer {
+      display: none;
+    }
+
+    @media not all {
+      * {
+        animation: none !important;
+        transition: none !important;
+      }
+    }
+
+    @media all {
+      :root {
+        --p2m-duration: 1600ms;
+        --p2m-ease-enter: cubic-bezier(0.16, 1, 0.3, 1);
+        --p2m-ease-settle: cubic-bezier(0.34, 1.56, 0.64, 1);
+        --p2m-ease-natural: cubic-bezier(0.4, 0, 0.2, 1);
+      }
+
+      #aircraft,
+      #smoke-cloud,
+      #puff-left,
+      #puff-right,
+      #puff-top {
+        transform-box: fill-box;
+        transform-origin: center;
+        will-change: transform, opacity, filter;
+      }
+
+      #aircraft {
+        animation: p2m-aircraft var(--p2m-duration) linear both;
+      }
+
+      #smoke-cloud {
+        animation: p2m-smoke-bloom var(--p2m-duration) linear both;
+      }
+
+      #puff-left {
+        animation: p2m-puff-left var(--p2m-duration) linear both;
+      }
+
+      #puff-right {
+        animation: p2m-puff-right var(--p2m-duration) linear both;
+      }
+
+      #puff-top {
+        animation: p2m-puff-top var(--p2m-duration) linear both;
+      }
+
+      @keyframes p2m-aircraft {
+        0% {
+          opacity: 0;
+          transform: translate(-28px, -18px) rotate(-5deg) scale(0.94);
+        }
+        18% {
+          opacity: 0.35;
+          transform: translate(-33px, -21px) rotate(-7deg) scale(0.92);
+          animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1); /* enter */
+        }
+        42% {
+          opacity: 1;
+          transform: translate(3px, 2px) rotate(1.2deg) scale(1.025);
+          animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1); /* natural */
+        }
+        58% {
+          opacity: 1;
+          transform: translate(0, 0) rotate(0) scale(1);
+        }
+        100% {
+          opacity: 1;
+          transform: translate(0, 0) rotate(0) scale(1);
+        }
+      }
+
+      @keyframes p2m-smoke-bloom {
+        0%, 20% {
+          opacity: 0;
+          transform: scale(0.12);
+          filter: blur(4px);
+        }
+        22% {
+          opacity: 0;
+          transform: scale(0.08, 0.13);
+          filter: blur(4px);
+          animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1); /* explosive enter */
+        }
+        50% {
+          opacity: 1;
+          transform: scale(1.13, 0.92);
+          filter: blur(0);
+          animation-timing-function: cubic-bezier(0.34, 1.56, 0.64, 1); /* overshoot settle */
+        }
+        66% {
+          opacity: 1;
+          transform: scale(0.96, 1.06);
+          filter: blur(0);
+          animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1); /* natural */
+        }
+        80% {
+          opacity: 1;
+          transform: scale(1);
+          filter: blur(0);
+        }
+        100% {
+          opacity: 1;
+          transform: scale(1);
+          filter: none;
+        }
+      }
+
+      @keyframes p2m-puff-left {
+        0%, 39% { opacity: 0; transform: translate(22px, 0) scale(0.25); }
+        53% {
+          opacity: 0.92;
+          transform: translate(-7px, 2px) scale(1.12, 0.88);
+          animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1); /* enter */
+        }
+        72% { opacity: 0.32; transform: translate(-16px, -2px) scale(1.28, 0.9); }
+        84%, 100% { opacity: 0; transform: translate(-24px, -5px) scale(1.42, 0.82); }
+      }
+
+      @keyframes p2m-puff-right {
+        0%, 43% { opacity: 0; transform: translate(-20px, 1px) scale(0.25); }
+        58% {
+          opacity: 0.9;
+          transform: translate(7px, -1px) scale(1.1, 0.9);
+          animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1); /* enter */
+        }
+        75% { opacity: 0.28; transform: translate(16px, -4px) scale(1.25, 0.88); }
+        86%, 100% { opacity: 0; transform: translate(24px, -7px) scale(1.38, 0.8); }
+      }
+
+      @keyframes p2m-puff-top {
+        0%, 47% { opacity: 0; transform: translate(0, 17px) scale(0.3); }
+        61% {
+          opacity: 0.8;
+          transform: translate(1px, -6px) scale(0.95, 1.15);
+          animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1); /* enter */
+        }
+        77% { opacity: 0.2; transform: translate(-2px, -14px) scale(1.08, 1.3); }
+        88%, 100% { opacity: 0; transform: translate(-3px, -22px) scale(1.2, 1.45); }
+      }
+    }
+  </style>
+<!-- Android terminal embedding: retain only the authored animated emblem. -->
+<style id="android-terminal-embed">
+html, body { width: 100% !important; height: 100% !important; min-height: 0 !important; margin: 0 !important; padding: 0 !important; overflow: hidden !important; background: transparent !important; }
+body * { visibility: hidden !important; }
+#logo-root, #logo-root * { visibility: visible !important; }
+#logo-root { position: fixed !important; inset: 0 !important; z-index: 2147483647 !important; width: 100% !important; height: 100% !important; min-height: 0 !important; margin: 0 !important; padding: 0 !important; display: grid !important; place-items: center !important; overflow: visible !important; background: transparent !important; }
+#logo-root > svg { width: min(100vw, 100vh) !important; height: min(100vw, 100vh) !important; max-width: 100% !important; max-height: 100% !important; display: block !important; }
+</style><!-- A user explicitly invoked this one-shot effect, so do not let the device's
+     reduced-motion preference silently replace it with a static emblem. -->
+<script>
+(() => {
+  const nativeMatchMedia = window.matchMedia.bind(window);
+  window.matchMedia = query => {
+    if (/prefers-reduced-motion/i.test(query)) {
+      return {
+        matches: false,
+        media: query,
+        onchange: null,
+        addListener: () => {}, removeListener: () => {},
+        addEventListener: () => {}, removeEventListener: () => {},
+        dispatchEvent: () => false
+      };
+    }
+    return nativeMatchMedia(query);
+  };
+
+})();
+</script></head>
+<body>
+  <main id="logo-root" aria-label="Animated logo" data-p2m-duration="1600"></main>
+
+  <section class="atomic-motions" aria-label="Atomic motion studies">
+    <div class="atom" data-atom="hover"><div class="atom-stage"></div><span class="atom-label">Hover</span></div>
+    <div class="atom" data-atom="pulse"><div class="atom-stage"></div><span class="atom-label">Pulse</span></div>
+    <div class="atom" data-atom="arc"><div class="atom-stage"></div><span class="atom-label">Arc</span></div>
+    <div class="atom" data-atom="press"><div class="atom-stage"></div><span class="atom-label">Press</span></div>
+  </section>
+
+  <div class="principles" id="principlesRow">
+    <span class="pill" data-p="squashstretch">Squash &amp; stretch</span>
+    <span class="pill" data-p="anticipation">Anticipation</span>
+    <span class="pill" data-p="staging">Staging</span>
+    <span class="pill" data-p="followthrough">Follow through</span>
+    <span class="pill" data-p="overlap">Overlapping</span>
+    <span class="pill" data-p="slowinout">Slow in / out</span>
+    <span class="pill" data-p="arc">Arc</span>
+    <span class="pill" data-p="secondary">Secondary action</span>
+    <span class="pill" data-p="timing">Timing</span>
+    <span class="pill" data-p="appeal">Appeal</span>
+  </div>
+
+  <div class="controls">
+    <button class="primary" id="btnReplay" type="button">Replay</button>
+    <button id="btnSlow" type="button">Slow motion</button>
+    <label class="speed-control" for="speedSlider">
+      <span class="speed-caption">Speed</span>
+      <input id="speedSlider" type="range" min="0.25" max="2.5" step="0.05" value="0.45" aria-label="Animation speed">
+      <span class="speed-value" id="speedValue">0.45x</span>
+    </label>
+  </div>
+
+  <p class="footer">Click the main logo to replay | Drag speed | Try atomic motions</p>
+
+  <script>
+    const SVG_NS = "http://www.w3.org/2000/svg";
+    const LOGO = {"tag":"svg","attrs":{"width":"256","height":"256","viewBox":"0 0 256 256","role":"img","aria-labelledby":"title desc"},"children":[{"tag":"title","attrs":{"id":"title"},"children":[],"text":"Eagle Smoke Strike"},{"tag":"desc","attrs":{"id":"desc"},"children":[],"text":"A coral strike aircraft crosses a dark field behind a white smoke cloud."},{"tag":"defs","attrs":{},"children":[{"tag":"clipPath","attrs":{"id":"smoke-occlusion","clipPathUnits":"userSpaceOnUse"},"children":[{"tag":"use","attrs":{"href":"#smoke-outline"},"children":[]}]}]},{"tag":"rect","attrs":{"id":"icon-bg","width":"256","height":"256","fill":"#dc6455"},"children":[]},{"tag":"rect","attrs":{"id":"field","x":"14","y":"14","width":"228","height":"228","fill":"#190301"},"children":[]},{"tag":"g","attrs":{"id":"aircraft","fill":"#dc6455"},"children":[{"tag":"path","attrs":{"id":"aircraft-core","clip-path":"url(#smoke-occlusion)","d":"M156 36 184 50 184 118 220 220 192 214 136 158 50 184 36 158 121 121Z"},"children":[]},{"tag":"path","attrs":{"id":"aircraft-wing-nw","d":"M99 36 112 48 112 75 107 79 104 85 98 85 91 88 84 95 80 109 74 109 69 112 47 112 36 101 36 99 84 84Z"},"children":[]},{"tag":"path","attrs":{"id":"aircraft-wing-ne","d":"M156 36 184 50 184 91 175 85 168 85 165 79 157 71 150 67 144 66Z"},"children":[]},{"tag":"path","attrs":{"id":"aircraft-wing-sw","d":"M59 146 62 146 67 152 71 154 80 155 84 169 95 178 104 179 107 184 50 184 36 159 36 156Z"},"children":[]},{"tag":"path","attrs":{"id":"aircraft-wing-se","d":"M188 167 188 169 181 176 174 179 168 179 164 186 192 214 220 220 214 192Z"},"children":[]}]},{"tag":"g","attrs":{"id":"smoke-cloud"},"children":[{"tag":"path","attrs":{"id":"smoke-outline","d":"M134 72          C144 72 151 75 156 82          C158 84 159 85 159 85          C156 87 153 89 151 92          H170          C178 92 183 98 184 106          C184 110 182 113 179 116          H198          C204 116 208 123 208 132          C208 141 203 147 194 148          H173          C177 151 181 154 184 156          C184 164 178 169 170 172          H149          C152 175 156 178 159 180          C154 188 146 192 136 192          C126 192 117 188 113 180          C116 178 120 175 123 172          H102          C94 172 88 166 88 158          C89 153 93 150 99 148          H74          C68 147 64 141 64 133          C64 125 68 119 76 116          H99          C96 113 92 110 88 109          C88 101 94 95 102 92          H123          C120 89 116 86 113 84          C118 76 125 72 134 72Z","fill":"#ffffee","stroke":"#190301","stroke-width":"8","stroke-linejoin":"round","paint-order":"stroke fill"},"children":[]}]},{"tag":"g","attrs":{"id":"smoke-follow-through","fill":"#ffffee"},"children":[{"tag":"ellipse","attrs":{"id":"puff-left","cx":"70","cy":"134","rx":"12","ry":"9","opacity":"0"},"children":[]},{"tag":"ellipse","attrs":{"id":"puff-right","cx":"202","cy":"132","rx":"12","ry":"9","opacity":"0"},"children":[]},{"tag":"ellipse","attrs":{"id":"puff-top","cx":"136","cy":"77","rx":"10","ry":"8","opacity":"0"},"children":[]}]}]};
+    const SVG_TEXT = "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"256\" height=\"256\" viewBox=\"0 0 256 256\" role=\"img\" aria-labelledby=\"title desc\"><style>:root,svg{--bg:#ffffff;--surface:#f5f5f3;--text-primary:#0d0d0d;--text-secondary:#777;--text-tertiary:#aaa;--logo-wordmark:#363e47;--accent:#e64036;--red:#e64036;--red-bright:#ff493f;}<\/style>\n  <title id=\"title\">Eagle Smoke Strike<\/title>\n  <desc id=\"desc\">A coral strike aircraft crosses a dark field behind a white smoke cloud.<\/desc>\n  <defs>\n    <clipPath id=\"smoke-occlusion\" clipPathUnits=\"userSpaceOnUse\">\n      <use href=\"#smoke-outline\"/>\n    <\/clipPath>\n  <\/defs>\n\n  <rect id=\"icon-bg\" width=\"256\" height=\"256\" fill=\"#dc6455\"/>\n  <rect id=\"field\" x=\"14\" y=\"14\" width=\"228\" height=\"228\" fill=\"#190301\"/>\n\n  <g id=\"aircraft\" fill=\"#dc6455\">\n    <path id=\"aircraft-core\" clip-path=\"url(#smoke-occlusion)\"\n      d=\"M156 36 184 50 184 118 220 220 192 214 136 158 50 184 36 158 121 121Z\"/>\n    <path id=\"aircraft-wing-nw\" d=\"M99 36 112 48 112 75 107 79 104 85 98 85 91 88 84 95 80 109 74 109 69 112 47 112 36 101 36 99 84 84Z\"/>\n    <path id=\"aircraft-wing-ne\" d=\"M156 36 184 50 184 91 175 85 168 85 165 79 157 71 150 67 144 66Z\"/>\n    <path id=\"aircraft-wing-sw\" d=\"M59 146 62 146 67 152 71 154 80 155 84 169 95 178 104 179 107 184 50 184 36 159 36 156Z\"/>\n    <path id=\"aircraft-wing-se\" d=\"M188 167 188 169 181 176 174 179 168 179 164 186 192 214 220 220 214 192Z\"/>\n  <\/g>\n\n  <g id=\"smoke-cloud\">\n    <path id=\"smoke-outline\"\n      d=\"M134 72\n         C144 72 151 75 156 82\n         C158 84 159 85 159 85\n         C156 87 153 89 151 92\n         H170\n         C178 92 183 98 184 106\n         C184 110 182 113 179 116\n         H198\n         C204 116 208 123 208 132\n         C208 141 203 147 194 148\n         H173\n         C177 151 181 154 184 156\n         C184 164 178 169 170 172\n         H149\n         C152 175 156 178 159 180\n         C154 188 146 192 136 192\n         C126 192 117 188 113 180\n         C116 178 120 175 123 172\n         H102\n         C94 172 88 166 88 158\n         C89 153 93 150 99 148\n         H74\n         C68 147 64 141 64 133\n         C64 125 68 119 76 116\n         H99\n         C96 113 92 110 88 109\n         C88 101 94 95 102 92\n         H123\n         C120 89 116 86 113 84\n         C118 76 125 72 134 72Z\"\n      fill=\"#ffffee\" stroke=\"#190301\" stroke-width=\"8\" stroke-linejoin=\"round\" paint-order=\"stroke fill\"/>\n  <\/g>\n\n  <g id=\"smoke-follow-through\" fill=\"#ffffee\">\n    <ellipse id=\"puff-left\" cx=\"70\" cy=\"134\" rx=\"12\" ry=\"9\" opacity=\"0\"/>\n    <ellipse id=\"puff-right\" cx=\"202\" cy=\"132\" rx=\"12\" ry=\"9\" opacity=\"0\"/>\n    <ellipse id=\"puff-top\" cx=\"136\" cy=\"77\" rx=\"10\" ry=\"8\" opacity=\"0\"/>\n  <\/g>\n<\/svg>\n";
+    const SVG_URI = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(SVG_TEXT);
+    const DURATION = 1600;
+
+    let playbackRate = 0.45;
+    let pulseRaf = null;
+    let arcRaf = null;
+    window.__p2mReady = false;
+
+    function createSvgNode(node) {
+      const element = document.createElementNS(SVG_NS, node.tag);
+      for (const [name, value] of Object.entries(node.attrs || {})) {
+        element.setAttribute(name, value);
+      }
+      if (node.text) {
+        element.appendChild(document.createTextNode(node.text));
+      }
+      for (const child of node.children || []) {
+        element.appendChild(createSvgNode(child));
+      }
+      return element;
+    }
+
+    function heroAnimations() {
+      const root = document.getElementById("logo-root");
+      if (root.getAnimations) return root.getAnimations({ subtree: true });
+      return document.getAnimations().filter(animation => {
+        const target = animation.effect && animation.effect.target;
+        return target && root.contains(target);
+      });
+    }
+
+    function applyPlaybackRate() {
+      for (const animation of heroAnimations()) {
+        if (animation.updatePlaybackRate) animation.updatePlaybackRate(playbackRate);
+        else animation.playbackRate = playbackRate;
+      }
+    }
+
+    function renderHero() {
+      const root = document.getElementById("logo-root");
+      root.replaceChildren(createSvgNode(LOGO));
+      const svg = root.querySelector("svg");
+      if (svg) {
+        svg.removeAttribute("width");
+        svg.removeAttribute("height");
+        svg.style.width = "100%";
+        svg.style.height = "auto";
+        svg.style.overflow = "visible";
+      }
+      requestAnimationFrame(() => requestAnimationFrame(applyPlaybackRate));
+    }
+
+    function flashPills(...names) {
+      document.querySelectorAll(".pill").forEach(pill => pill.classList.remove("active"));
+      names.forEach(name => {
+        const pill = document.querySelector(`[data-p="${name}"]`);
+        if (pill) pill.classList.add("active");
+      });
+    }
+
+    function cyclePrinciples() {
+      const phases = [
+        ["staging", "timing"],
+        ["anticipation", "squashstretch"],
+        ["arc", "slowinout"],
+        ["overlap", "followthrough"],
+        ["appeal"]
+      ];
+      let i = 0;
+      flashPills(...phases[0]);
+      return setInterval(() => {
+        i = (i + 1) % phases.length;
+        flashPills(...phases[i]);
+      }, Math.max(240, DURATION / phases.length / Math.max(playbackRate, 0.25)));
+    }
+
+    let pillTimer = null;
+    function replayMain() {
+      clearInterval(pillTimer);
+      renderHero();
+      pillTimer = cyclePrinciples();
+      setTimeout(() => {
+        clearInterval(pillTimer);
+        document.querySelectorAll(".pill").forEach(pill => pill.classList.remove("active"));
+      }, DURATION / Math.max(playbackRate, 0.25) + 600);
+    }
+
+    function formatSpeed(rate) {
+      return `${rate.toFixed(2)}x`;
+    }
+
+    function updateSpeedUI() {
+      const slider = document.getElementById("speedSlider");
+      const value = Number(slider.value);
+      const min = Number(slider.min);
+      const max = Number(slider.max);
+      const progress = ((value - min) / (max - min)) * 100;
+      document.getElementById("speedValue").textContent = formatSpeed(value);
+      slider.style.setProperty("--speed-progress", `${progress}%`);
+      const slow = value <= 0.251;
+      const btnSlow = document.getElementById("btnSlow");
+      btnSlow.textContent = slow ? "Normal speed" : "Slow motion";
+      btnSlow.style.background = slow ? "var(--surface)" : "";
+      btnSlow.style.borderColor = slow ? "var(--text-secondary)" : "";
+    }
+
+    function setPlaybackRate(rate, replay = false) {
+      const slider = document.getElementById("speedSlider");
+      const min = Number(slider.min);
+      const max = Number(slider.max);
+      playbackRate = Math.min(max, Math.max(min, Number(rate)));
+      slider.value = String(playbackRate);
+      updateSpeedUI();
+      applyPlaybackRate();
+      if (replay) replayMain();
+    }
+
+    function setupAtomImages() {
+      document.querySelectorAll(".atom-stage").forEach(stage => {
+        const img = new Image();
+        img.src = SVG_URI;
+        img.alt = "";
+        stage.appendChild(img);
+      });
+    }
+
+    function setupAtoms() {
+      const hover = document.querySelector('[data-atom="hover"] img');
+      const pulse = document.querySelector('[data-atom="pulse"] img');
+      const arc = document.querySelector('[data-atom="arc"] img');
+      const press = document.querySelector('[data-atom="press"] img');
+
+      hover.parentElement.addEventListener("mouseenter", () => {
+        flashPills("squashstretch", "appeal");
+        hover.style.transform = "scale(1.08) rotate(-1.5deg)";
+      });
+      hover.parentElement.addEventListener("mouseleave", () => {
+        hover.style.transform = "scale(1)";
+      });
+
+      function pulseTick(ts) {
+        const p = (Math.sin(ts / 900) + 1) / 2;
+        pulse.style.transform = `scale(${1 + 0.1 * p})`;
+        pulseRaf = requestAnimationFrame(pulseTick);
+      }
+      if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        pulseRaf = requestAnimationFrame(pulseTick);
+      }
+
+      let arcAngle = -14;
+      let arcVel = 0;
+      function arcTick() {
+        arcVel += (0 - arcAngle) * 0.08;
+        arcVel *= 0.86;
+        arcAngle += arcVel;
+        arc.style.transform = `rotate(${arcAngle}deg)`;
+        arcRaf = requestAnimationFrame(arcTick);
+      }
+      arc.parentElement.addEventListener("mouseenter", () => {
+        flashPills("arc", "anticipation", "appeal");
+        cancelAnimationFrame(arcRaf);
+        arcAngle = 28;
+        arcVel = 0;
+        arcTick();
+      });
+      arc.parentElement.addEventListener("mouseleave", () => {
+        arcAngle = 0;
+      });
+
+      press.parentElement.addEventListener("mousedown", () => {
+        flashPills("squashstretch", "anticipation");
+        press.style.transform = "scaleX(1.10) scaleY(0.88)";
+      });
+      ["mouseup", "mouseleave"].forEach(ev => {
+        press.parentElement.addEventListener(ev, () => {
+          press.style.transform = "scale(1)";
+        });
+      });
+    }
+
+    function applyQaMode() {
+      const params = new URLSearchParams(location.search);
+      const seekMs = params.get("t");
+      const staticMode = params.get("static");
+      if (seekMs === null && staticMode === null) {
+        requestAnimationFrame(() => requestAnimationFrame(() => {
+          applyPlaybackRate();
+          window.__p2mReady = true;
+        }));
+        return;
+      }
+
+      document.documentElement.classList.add("p2m-chromeless");
+      cancelAnimationFrame(pulseRaf);
+      cancelAnimationFrame(arcRaf);
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        for (const animation of heroAnimations()) {
+          if (staticMode !== null) {
+            try {
+              animation.finish();
+            } catch (err) {
+              animation.cancel();
+            }
+          } else {
+            animation.pause();
+            animation.currentTime = Number(seekMs);
+          }
+        }
+        window.__p2mReady = true;
+      }));
+    }
+
+    document.getElementById("btnReplay").addEventListener("click", replayMain);
+    document.getElementById("logo-root").addEventListener("click", replayMain);
+    document.getElementById("speedSlider").addEventListener("input", event => {
+      setPlaybackRate(event.target.value, false);
+    });
+    document.getElementById("btnSlow").addEventListener("click", () => {
+      const slow = Number(document.getElementById("speedSlider").value) <= 0.251;
+      setPlaybackRate(slow ? 0.45 : 0.25, true);
+    });
+
+    setupAtomImages();
+    setupAtoms();
+    setPlaybackRate(0.45, false);
+    renderHero();
+    applyQaMode();
+  </script>
+</body>
+</html>

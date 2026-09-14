@@ -1,0 +1,837 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MD-8 Gas Mines Motion</title>
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --bg: #e9ecd9;
+      --surface: #f5f5f3;
+      --border: rgba(0,0,0,0.08);
+      --text-primary: #0d0d0d;
+      --text-secondary: #777;
+      --text-tertiary: #aaa;
+      --accent: #e64036;
+      --speed-progress: 9%;
+    }
+
+    html, body {
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--text-primary);
+      font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2rem;
+      padding: 2rem;
+    }
+
+    #logo-root {
+      width: min(92vw, 179.2px);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow: visible;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    #logo-root svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      overflow: visible;
+      text-rendering: geometricPrecision;
+    }
+
+    .atomic-motions {
+      display: flex;
+      gap: 1.5rem;
+      align-items: flex-end;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .atom {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .atom-stage {
+      width: 74px;
+      height: 74px;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .atom-stage img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      transition: transform 260ms cubic-bezier(0.34,1.56,0.64,1);
+      transform-origin: center;
+    }
+
+    .atom-label {
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-tertiary);
+      white-space: nowrap;
+    }
+
+    .principles {
+      max-width: 760px;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .pill {
+      font-size: 11px;
+      line-height: 1;
+      padding: 5px 10px;
+      border: 0.5px solid var(--border);
+      border-radius: 999px;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .pill.active {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .controls {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    button {
+      font: 12px/1.2 inherit;
+      letter-spacing: 0.04em;
+      padding: 8px 18px;
+      border: 0.5px solid var(--border);
+      border-radius: 999px;
+      background: transparent;
+      color: var(--text-primary);
+      cursor: pointer;
+    }
+
+    button.primary {
+      color: var(--bg);
+      background: var(--text-primary);
+      border-color: var(--text-primary);
+    }
+
+    .speed-control {
+      width: min(340px, 80vw);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 12px;
+      border: 0.5px solid var(--border);
+      border-radius: 999px;
+      color: var(--text-secondary);
+    }
+
+    .speed-caption,
+    .speed-value {
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .speed-value {
+      min-width: 46px;
+      text-align: right;
+      color: var(--text-primary);
+      text-transform: none;
+      font-variant-numeric: tabular-nums;
+    }
+
+    input[type="range"] {
+      flex: 1;
+      min-width: 120px;
+      height: 24px;
+      appearance: none;
+      -webkit-appearance: none;
+      background: transparent;
+      cursor: grab;
+      accent-color: var(--accent);
+    }
+
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 3px;
+      border-radius: 999px;
+      background: linear-gradient(to right, var(--accent) 0%, var(--accent) var(--speed-progress), var(--border) var(--speed-progress), var(--border) 100%);
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 16px;
+      height: 16px;
+      margin-top: -6.5px;
+      border-radius: 50%;
+      border: 2px solid var(--bg);
+      background: var(--accent);
+      box-shadow: 0 1px 6px rgba(0,0,0,0.18);
+    }
+
+    .footer {
+      font-size: 11px;
+      color: var(--text-tertiary);
+      text-align: center;
+      line-height: 1.7;
+    }
+
+    .p2m-chromeless .atomic-motions,
+    .p2m-chromeless .principles,
+    .p2m-chromeless .controls,
+    .p2m-chromeless .footer {
+      display: none;
+    }
+
+    @media not all {
+      * {
+        animation: none !important;
+        transition: none !important;
+      }
+    }
+
+    @media all {
+      :root {
+        --p2m-duration: 2400ms;
+        --p2m-ease-enter: cubic-bezier(0.16, 1, 0.3, 1);
+        --p2m-ease-settle: cubic-bezier(0.34, 1.56, 0.64, 1);
+        --p2m-ease-narrative: cubic-bezier(0.34, 0, 0.14, 1);
+        --p2m-ivory: #ffffee;
+        --p2m-green: #699655;
+      }
+
+      #scene,
+      #terrain,
+      #mine-chassis,
+      #mine-body,
+      #mine-cap,
+      #status-lamp,
+      #hazard-emblem,
+      #toxic-cloud,
+      #gas-1,
+      #gas-2,
+      #gas-3,
+      #gas-4,
+      #gas-5,
+      #gas-6,
+      #impact-ring-a,
+      #impact-ring-b,
+      #warning-scan,
+      #scan-tip {
+        transform-box: view-box;
+        will-change: transform, opacity;
+      }
+
+      #scene {
+        transform-origin: 128px 206px;
+        animation: gas-scene var(--p2m-duration) linear both;
+      }
+
+      #terrain {
+        transform-origin: 128px 220px;
+        animation: gas-terrain var(--p2m-duration) linear both;
+      }
+
+      #mine-chassis {
+        transform-origin: 128px 202px;
+        animation: gas-chassis var(--p2m-duration) linear both;
+      }
+
+      #mine-cap {
+        transform-origin: 128px 176px;
+        animation: gas-cap var(--p2m-duration) linear both;
+      }
+
+      #status-lamp {
+        transform-origin: 128px 148px;
+        animation: gas-lamp var(--p2m-duration) linear both;
+      }
+
+      #lamp-flare {
+        animation: gas-lamp-flare var(--p2m-duration) linear both;
+      }
+
+      #hazard-emblem {
+        transform-origin: 128px 104px;
+        animation: gas-hazard var(--p2m-duration) linear both;
+      }
+
+      #toxic-cloud {
+        animation: gas-cloud var(--p2m-duration) linear both;
+      }
+
+      #gas-1 { animation: gas-particle-1 var(--p2m-duration) linear both; }
+      #gas-2 { animation: gas-particle-2 var(--p2m-duration) linear both; }
+      #gas-3 { animation: gas-particle-3 var(--p2m-duration) linear both; }
+      #gas-4 { animation: gas-particle-4 var(--p2m-duration) linear both; }
+      #gas-5 { animation: gas-particle-5 var(--p2m-duration) linear both; }
+      #gas-6 { animation: gas-particle-6 var(--p2m-duration) linear both; }
+
+      #impact-fx {
+        animation: gas-impact-fx var(--p2m-duration) linear both;
+      }
+
+      #impact-ring-a {
+        transform-origin: 128px 203px;
+        animation: gas-ring-a var(--p2m-duration) linear both;
+      }
+
+      #impact-ring-b {
+        transform-origin: 128px 203px;
+        animation: gas-ring-b var(--p2m-duration) linear both;
+      }
+
+      #warning-scan {
+        animation: gas-warning-scan var(--p2m-duration) linear both;
+      }
+
+      #scan-arc {
+        stroke-dasharray: 1 1;
+        stroke-dashoffset: 1;
+        animation: gas-scan-arc var(--p2m-duration) linear both;
+      }
+
+      #scan-tip {
+        transform-origin: 128px 126px;
+        animation: gas-scan-tip var(--p2m-duration) linear both;
+      }
+
+      @keyframes gas-scene {
+        0%, 37% {
+          transform: translate(0, 0);
+          animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        40% {
+          transform: translate(-2px, 1px);
+          animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+        42% {
+          transform: translate(3px, -1px);
+          animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+        44% {
+          transform: translate(-1px, 1px);
+          animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        50%, 100% { transform: translate(0, 0); }
+      }
+
+      @keyframes gas-terrain {
+        0%, 35% {
+          transform: scale(1);
+          animation-timing-function: cubic-bezier(0.34, 0, 0.14, 1);
+        }
+        40% {
+          transform: scale(1.025, .94);
+          animation-timing-function: cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        47% {
+          transform: scale(.995, 1.012);
+          animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        56%, 100% { transform: scale(1); }
+      }
+
+      @keyframes gas-chassis {
+        0% {
+          opacity: 0;
+          transform: translate(0, -92px) scale(.88, 1.12);
+          animation-timing-function: cubic-bezier(0.34, 0, 0.14, 1);
+        }
+        20% {
+          opacity: 1;
+          transform: translate(0, -72px) scale(.9, 1.1);
+          animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        39% {
+          opacity: 1;
+          transform: translate(0, 3px) scale(1.08, .82);
+          animation-timing-function: cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        48% {
+          transform: translate(0, -4px) scale(.98, 1.035);
+          animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        60%, 100% {
+          opacity: 1;
+          transform: translate(0, 0) scale(1);
+        }
+      }
+
+      @keyframes gas-cap {
+        0%, 38% { transform: translateY(-7px); }
+        46% {
+          transform: translateY(3px);
+          animation-timing-function: cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        58%, 100% { transform: translateY(0); }
+      }
+
+      @keyframes gas-lamp {
+        0%, 41% {
+          opacity: 0;
+          transform: translateY(18px) scale(.4);
+          animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        52% {
+          opacity: 1;
+          transform: translateY(-3px) scale(1.18, .84);
+          animation-timing-function: cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        62% {
+          transform: translateY(0) scale(.96, 1.05);
+          animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        72%, 100% {
+          opacity: 1;
+          transform: translateY(0) scale(1);
+        }
+      }
+
+      @keyframes gas-lamp-flare {
+        0%, 49% { opacity: 0; }
+        53% {
+          opacity: .85;
+          animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        58%, 100% { opacity: 0; }
+      }
+
+      @keyframes gas-hazard {
+        0%, 47% {
+          opacity: 0;
+          transform: translateY(28px) scale(.54) rotate(-4deg);
+          animation-timing-function: cubic-bezier(0.34, 0, 0.14, 1);
+        }
+        61% {
+          opacity: 1;
+          transform: translateY(-5px) scale(1.09) rotate(2deg);
+          animation-timing-function: cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        71% {
+          transform: translateY(2px) scale(.98) rotate(-1deg);
+          animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        84%, 100% {
+          opacity: 1;
+          transform: translateY(0) scale(1) rotate(0);
+        }
+      }
+
+      @keyframes gas-cloud {
+        0%, 56% {
+          opacity: 0;
+          animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        66% { opacity: .65; }
+        82% {
+          opacity: .25;
+          animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        94%, 100% { opacity: 0; }
+      }
+
+      @keyframes gas-particle-1 {
+        0%, 56% { transform: translate(20px, 24px) scale(.2); }
+        72% { transform: translate(-10px, -18px) scale(1.25); }
+        100% { transform: translate(-18px, -30px) scale(.4); }
+      }
+      @keyframes gas-particle-2 {
+        0%, 58% { transform: translate(-22px, 28px) scale(.2); }
+        76% { transform: translate(12px, -16px) scale(1.1); }
+        100% { transform: translate(21px, -27px) scale(.4); }
+      }
+      @keyframes gas-particle-3 {
+        0%, 60% { transform: translate(28px, 9px) scale(.15); }
+        78% { transform: translate(-15px, -4px) scale(1.2); }
+        100% { transform: translate(-25px, -13px) scale(.3); }
+      }
+      @keyframes gas-particle-4 {
+        0%, 58% { transform: translate(-30px, 11px) scale(.15); }
+        75% { transform: translate(17px, -7px) scale(1.3); }
+        100% { transform: translate(27px, -16px) scale(.35); }
+      }
+      @keyframes gas-particle-5 {
+        0%, 62% { transform: translate(12px, 35px) scale(.1); }
+        80% { transform: translate(-7px, -16px) scale(1.1); }
+        100% { transform: translate(-12px, -27px) scale(.35); }
+      }
+      @keyframes gas-particle-6 {
+        0%, 61% { transform: translate(-13px, 34px) scale(.1); }
+        79% { transform: translate(8px, -17px) scale(1.15); }
+        100% { transform: translate(14px, -29px) scale(.35); }
+      }
+
+      @keyframes gas-impact-fx {
+        0%, 37% { opacity: 0; }
+        41% { opacity: 1; }
+        57%, 100% { opacity: 0; }
+      }
+
+      @keyframes gas-ring-a {
+        0%, 37% {
+          transform: scale(.12);
+          animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        50% { transform: scale(1.45); }
+        100% { transform: scale(1); }
+      }
+
+      @keyframes gas-ring-b {
+        0%, 39% {
+          transform: scale(.08);
+          animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        56% { transform: scale(1.28); }
+        100% { transform: scale(1); }
+      }
+
+      @keyframes gas-warning-scan {
+        0%, 63% { opacity: 0; }
+        68%, 80% { opacity: .8; }
+        89%, 100% { opacity: 0; }
+      }
+
+      @keyframes gas-scan-arc {
+        0%, 63% {
+          stroke-dashoffset: 1;
+          animation-timing-function: cubic-bezier(0.34, 0, 0.14, 1);
+        }
+        82%, 100% { stroke-dashoffset: 0; }
+      }
+
+      @keyframes gas-scan-tip {
+        0%, 63% { transform: rotate(0deg); }
+        82%, 100% { transform: rotate(180deg); }
+      }
+    }
+  </style>
+<!-- Android terminal embedding: retain only the authored animated emblem. -->
+<style id="android-terminal-embed">
+html, body { width: 100% !important; height: 100% !important; min-height: 0 !important; margin: 0 !important; padding: 0 !important; overflow: hidden !important; background: transparent !important; }
+body * { visibility: hidden !important; }
+#logo-root, #logo-root * { visibility: visible !important; }
+#logo-root { position: fixed !important; inset: 0 !important; z-index: 2147483647 !important; width: 100% !important; height: 100% !important; min-height: 0 !important; margin: 0 !important; padding: 0 !important; display: grid !important; place-items: center !important; overflow: visible !important; background: transparent !important; }
+#logo-root > svg { width: min(100vw, 100vh) !important; height: min(100vw, 100vh) !important; max-width: 100% !important; max-height: 100% !important; display: block !important; }
+</style><!-- A user explicitly invoked this one-shot effect, so do not let the device's
+     reduced-motion preference silently replace it with a static emblem. -->
+<script>
+(() => {
+  const nativeMatchMedia = window.matchMedia.bind(window);
+  window.matchMedia = query => {
+    if (/prefers-reduced-motion/i.test(query)) {
+      return {
+        matches: false,
+        media: query,
+        onchange: null,
+        addListener: () => {}, removeListener: () => {},
+        addEventListener: () => {}, removeEventListener: () => {},
+        dispatchEvent: () => false
+      };
+    }
+    return nativeMatchMedia(query);
+  };
+
+})();
+</script></head>
+<body>
+  <main id="logo-root" aria-label="Animated logo" data-p2m-duration="2400"></main>
+
+  <section class="atomic-motions" aria-label="Atomic motion studies">
+    <div class="atom" data-atom="hover"><div class="atom-stage"></div><span class="atom-label">Hover</span></div>
+    <div class="atom" data-atom="pulse"><div class="atom-stage"></div><span class="atom-label">Pulse</span></div>
+    <div class="atom" data-atom="arc"><div class="atom-stage"></div><span class="atom-label">Arc</span></div>
+    <div class="atom" data-atom="press"><div class="atom-stage"></div><span class="atom-label">Press</span></div>
+  </section>
+
+  <div class="principles" id="principlesRow">
+    <span class="pill" data-p="squashstretch">Squash &amp; stretch</span>
+    <span class="pill" data-p="anticipation">Anticipation</span>
+    <span class="pill" data-p="staging">Staging</span>
+    <span class="pill" data-p="followthrough">Follow through</span>
+    <span class="pill" data-p="overlap">Overlapping</span>
+    <span class="pill" data-p="slowinout">Slow in / out</span>
+    <span class="pill" data-p="arc">Arc</span>
+    <span class="pill" data-p="secondary">Secondary action</span>
+    <span class="pill" data-p="timing">Timing</span>
+    <span class="pill" data-p="appeal">Appeal</span>
+  </div>
+
+  <div class="controls">
+    <button class="primary" id="btnReplay" type="button">Replay</button>
+    <button id="btnSlow" type="button">Slow motion</button>
+    <label class="speed-control" for="speedSlider">
+      <span class="speed-caption">Speed</span>
+      <input id="speedSlider" type="range" min="0.25" max="2.5" step="0.05" value="0.45" aria-label="Animation speed">
+      <span class="speed-value" id="speedValue">0.45x</span>
+    </label>
+  </div>
+
+  <p class="footer">Click the main logo to replay | Drag speed | Try atomic motions</p>
+
+  <script>
+    const SVG_NS = "http://www.w3.org/2000/svg";
+    const LOGO = {"tag":"svg","attrs":{"width":"256","height":"256","viewBox":"0 0 256 256","role":"img","aria-labelledby":"title desc","shape-rendering":"crispEdges"},"children":[{"tag":"title","attrs":{"id":"title"},"children":[],"text":"MD-8 Gas Mines"},{"tag":"desc","attrs":{"id":"desc"},"children":[],"text":"Helldivers-style gas mine stratagem icon, separated into terrain, mine chassis, status lamp, hazard emblem, gas and impact actors."},{"tag":"defs","attrs":{},"children":[{"tag":"filter","attrs":{"id":"gas-soften","x":"-80%","y":"-80%","width":"260%","height":"260%"},"children":[{"tag":"feGaussianBlur","attrs":{"stdDeviation":"2.4"},"children":[]}]},{"tag":"clipPath","attrs":{"id":"panel-clip"},"children":[{"tag":"rect","attrs":{"x":"14","y":"14","width":"228","height":"228"},"children":[]}]}]},{"tag":"rect","attrs":{"id":"outer-field","width":"256","height":"256","fill":"#699655"},"children":[]},{"tag":"rect","attrs":{"id":"panel","x":"14","y":"14","width":"228","height":"228","fill":"#081901"},"children":[]},{"tag":"g","attrs":{"id":"scene","clip-path":"url(#panel-clip)"},"children":[{"tag":"g","attrs":{"id":"terrain"},"children":[{"tag":"path","attrs":{"id":"ground","d":"M16 222 L18 222 L18 221 L20 221 L20 220 L23 220 L23 219 L25 219 L25 218 L27 218 L27 217 L29 217 L29 216 L32 216 L32 215 L34 215 L34 214 L36 214 L36 213 L38 213 L38 212 L41 212 L41 211 L43 211 L43 210 L45 210 L45 209 L47 209 L47 208 L50 208 L50 207 L52 207 L52 206 L54 206 L54 205 L58 205 L58 206 L60 206 L60 207 L62 207 L62 208 L65 208 L65 209 L67 209 L67 210 L69 210 L69 211 L71 211 L71 212 L74 212 L74 213 L76 213 L76 214 L78 214 L78 215 L80 215 L80 216 L83 216 L83 217 L85 217 L85 218 L87 218 L87 219 L89 219 L89 220 L95 220 L95 219 L97 219 L97 218 L99 218 L99 217 L101 217 L101 216 L104 216 L104 215 L106 215 L106 214 L108 214 L108 213 L110 213 L110 212 L113 212 L113 211 L115 211 L115 210 L117 210 L117 209 L119 209 L119 208 L122 208 L122 207 L124 207 L124 206 L126 206 L126 205 L130 205 L130 206 L132 206 L132 207 L134 207 L134 208 L137 208 L137 209 L139 209 L139 210 L141 210 L141 211 L143 211 L143 212 L146 212 L146 213 L148 213 L148 214 L150 214 L150 215 L152 215 L152 216 L155 216 L155 217 L157 217 L157 218 L159 218 L159 219 L161 219 L161 220 L167 220 L167 219 L169 219 L169 218 L171 218 L171 217 L173 217 L173 216 L176 216 L176 215 L178 215 L178 214 L180 214 L180 213 L182 213 L182 212 L185 212 L185 211 L187 211 L187 210 L189 210 L189 209 L191 209 L191 208 L194 208 L194 207 L196 207 L196 206 L198 206 L198 205 L202 205 L202 206 L204 206 L204 207 L206 207 L206 208 L209 208 L209 209 L211 209 L211 210 L213 210 L213 211 L215 211 L215 212 L218 212 L218 213 L220 213 L220 214 L222 214 L222 215 L224 215 L224 216 L227 216 L227 217 L229 217 L229 218 L231 218 L231 219 L233 219 L233 220 L236 220 L236 221 L238 221 L238 222 L240 222 L240 240 L16 240 Z","fill":"#699655","fill-rule":"evenodd"},"children":[]}]},{"tag":"g","attrs":{"id":"impact-fx","fill":"none","stroke":"#ffffee","opacity":"0"},"children":[{"tag":"ellipse","attrs":{"id":"impact-ring-a","cx":"128","cy":"203","rx":"36","ry":"10","stroke-width":"3"},"children":[]},{"tag":"ellipse","attrs":{"id":"impact-ring-b","cx":"128","cy":"203","rx":"58","ry":"16","stroke-width":"2"},"children":[]}]},{"tag":"g","attrs":{"id":"mine-chassis","fill":"#ffffee"},"children":[{"tag":"path","attrs":{"id":"mine-body","class":"mine-part","d":"M68 184 L187 184 L187 201 L184 201 L184 202 L182 202 L182 203 L180 203 L180 204 L178 204 L178 205 L175 205 L175 206 L173 206 L173 207 L171 207 L171 208 L169 208 L169 209 L166 209 L166 210 L162 210 L162 209 L159 209 L159 208 L157 208 L157 207 L155 207 L155 206 L153 206 L153 205 L150 205 L150 204 L148 204 L148 203 L146 203 L146 202 L144 202 L144 201 L141 201 L141 200 L139 200 L139 199 L137 199 L137 198 L135 198 L135 197 L132 197 L132 196 L130 196 L130 195 L126 195 L126 196 L124 196 L124 197 L121 197 L121 198 L119 198 L119 199 L117 199 L117 200 L115 200 L115 201 L112 201 L112 202 L110 202 L110 203 L108 203 L108 204 L106 204 L106 205 L103 205 L103 206 L101 206 L101 207 L99 207 L99 208 L97 208 L97 209 L94 209 L94 210 L90 210 L90 209 L87 209 L87 208 L85 208 L85 207 L83 207 L83 206 L81 206 L81 205 L78 205 L78 204 L76 204 L76 203 L74 203 L74 202 L72 202 L72 201 L69 201 L69 200 L68 200 Z","fill":"#ffffee","fill-rule":"evenodd"},"children":[]},{"tag":"path","attrs":{"id":"mine-cap","class":"mine-part","d":"M84 164 L85 164 L85 162 L86 162 L86 161 L88 161 L88 160 L168 160 L168 161 L170 161 L170 162 L171 162 L171 164 L172 164 L172 176 L84 176 Z","fill":"#ffffee","fill-rule":"evenodd"},"children":[]}]},{"tag":"g","attrs":{"id":"status-lamp"},"children":[{"tag":"path","attrs":{"id":"lamp","d":"M120 144 L136 144 L136 152 L120 152 Z","fill":"#ffffee","fill-rule":"evenodd"},"children":[]},{"tag":"rect","attrs":{"id":"lamp-flare","x":"116","y":"140","width":"24","height":"16","fill":"#ffffee","opacity":"0"},"children":[]}]},{"tag":"g","attrs":{"id":"hazard-emblem"},"children":[{"tag":"path","attrs":{"id":"hazard-mark","d":"M93 63 L100 63 L100 57 L101 57 L101 54 L102 54 L102 52 L103 52 L103 50 L104 50 L104 49 L105 49 L105 48 L106 48 L106 47 L107 47 L107 46 L108 46 L108 45 L109 45 L109 44 L110 44 L110 43 L111 43 L111 42 L113 42 L113 41 L115 41 L115 40 L117 40 L117 39 L120 39 L120 38 L136 38 L136 39 L139 39 L139 40 L141 40 L141 41 L143 41 L143 42 L145 42 L145 43 L146 43 L146 44 L147 44 L147 45 L148 45 L148 46 L149 46 L149 47 L150 47 L150 48 L151 48 L151 49 L152 49 L152 50 L153 50 L153 52 L154 52 L154 54 L155 54 L155 57 L156 57 L156 63 L162 63 L162 88 L161 88 L161 89 L160 89 L160 90 L159 90 L159 91 L158 91 L158 92 L157 92 L157 93 L156 93 L156 94 L155 94 L155 95 L154 95 L154 96 L153 96 L153 97 L152 97 L152 98 L151 98 L151 99 L150 99 L150 100 L149 100 L149 101 L148 101 L148 102 L147 102 L147 103 L146 103 L146 104 L145 104 L145 105 L144 105 L144 106 L143 106 L143 108 L144 108 L144 109 L145 109 L145 110 L146 110 L146 111 L148 111 L148 110 L149 110 L149 109 L150 109 L150 108 L151 108 L151 107 L152 107 L152 106 L153 106 L153 105 L155 105 L155 106 L156 106 L156 107 L157 107 L157 108 L158 108 L158 109 L159 109 L159 111 L158 111 L158 112 L157 112 L157 113 L156 113 L156 114 L155 114 L155 115 L154 115 L154 116 L153 116 L153 117 L152 117 L152 118 L151 118 L151 119 L150 119 L150 120 L149 120 L149 121 L148 121 L148 122 L147 122 L147 123 L146 123 L146 124 L145 124 L145 125 L144 125 L144 126 L143 126 L143 127 L142 127 L142 128 L141 128 L141 129 L139 129 L139 128 L138 128 L138 127 L137 127 L137 126 L136 126 L136 125 L135 125 L135 123 L136 123 L136 122 L137 122 L137 121 L138 121 L138 120 L139 120 L139 119 L140 119 L140 118 L141 118 L141 117 L142 117 L142 115 L141 115 L141 114 L140 114 L140 113 L139 113 L139 112 L137 112 L137 113 L135 113 L135 114 L134 114 L134 115 L132 115 L132 116 L124 116 L124 115 L122 115 L122 114 L121 114 L121 113 L119 113 L119 112 L118 112 L118 111 L117 111 L117 112 L116 112 L116 113 L115 113 L115 114 L114 114 L114 115 L113 115 L113 117 L114 117 L114 118 L115 118 L115 119 L116 119 L116 120 L117 120 L117 121 L118 121 L118 122 L119 122 L119 123 L120 123 L120 125 L119 125 L119 126 L118 126 L118 127 L117 127 L117 128 L116 128 L116 129 L114 129 L114 128 L113 128 L113 127 L112 127 L112 126 L111 126 L111 125 L110 125 L110 124 L109 124 L109 123 L108 123 L108 122 L107 122 L107 121 L106 121 L106 120 L105 120 L105 119 L104 119 L104 118 L103 118 L103 117 L102 117 L102 116 L101 116 L101 115 L100 115 L100 114 L99 114 L99 113 L98 113 L98 112 L97 112 L97 111 L96 111 L96 109 L97 109 L97 108 L98 108 L98 107 L99 107 L99 106 L100 106 L100 105 L102 105 L102 106 L103 106 L103 107 L104 107 L104 108 L105 108 L105 109 L106 109 L106 110 L107 110 L107 111 L109 111 L109 110 L110 110 L110 109 L111 109 L111 108 L112 108 L112 107 L113 107 L113 106 L112 106 L112 105 L111 105 L111 104 L110 104 L110 103 L109 103 L109 102 L108 102 L108 101 L107 101 L107 100 L106 100 L106 99 L105 99 L105 98 L104 98 L104 97 L103 97 L103 96 L102 96 L102 95 L101 95 L101 94 L100 94 L100 93 L99 93 L99 92 L98 92 L98 91 L97 91 L97 90 L96 90 L96 89 L95 89 L95 88 L94 88 L94 87 L93 87 Z M105 63 L105 82 L106 82 L106 83 L107 83 L107 84 L108 84 L108 85 L110 85 L110 86 L111 86 L111 87 L112 87 L112 88 L116 88 L116 87 L118 87 L118 86 L119 86 L119 85 L121 85 L121 84 L122 84 L122 83 L124 83 L124 82 L125 82 L125 81 L127 81 L127 80 L129 80 L129 81 L131 81 L131 82 L132 82 L132 83 L134 83 L134 84 L135 84 L135 85 L137 85 L137 86 L139 86 L139 87 L140 87 L140 88 L144 88 L144 87 L145 87 L145 86 L146 86 L146 85 L148 85 L148 84 L149 84 L149 83 L150 83 L150 63 Z M116 90 L116 96 L122 96 L122 90 Z M116 101 L116 107 L122 107 L122 101 Z M125 84 L125 90 L131 90 L131 84 Z M125 95 L125 101 L131 101 L131 95 Z M125 106 L125 112 L131 112 L131 106 Z M134 90 L134 96 L140 96 L140 90 Z M134 101 L134 107 L140 107 L140 101 Z","fill":"#ffffee","fill-rule":"evenodd"},"children":[]}]},{"tag":"g","attrs":{"id":"toxic-cloud","fill":"#ffffee","opacity":"0","filter":"url(#gas-soften)"},"children":[{"tag":"circle","attrs":{"id":"gas-1","cx":"103","cy":"92","r":"5"},"children":[]},{"tag":"circle","attrs":{"id":"gas-2","cx":"153","cy":"89","r":"7"},"children":[]},{"tag":"circle","attrs":{"id":"gas-3","cx":"94","cy":"116","r":"7"},"children":[]},{"tag":"circle","attrs":{"id":"gas-4","cx":"164","cy":"116","r":"5"},"children":[]},{"tag":"circle","attrs":{"id":"gas-5","cx":"113","cy":"72","r":"4"},"children":[]},{"tag":"circle","attrs":{"id":"gas-6","cx":"143","cy":"68","r":"4"},"children":[]}]},{"tag":"g","attrs":{"id":"warning-scan","opacity":"0"},"children":[{"tag":"path","attrs":{"id":"scan-arc","d":"M84 126 A50 50 0 0 1 172 126","fill":"none","stroke":"#ffffee","stroke-width":"3","stroke-linecap":"butt","pathLength":"1"},"children":[]},{"tag":"circle","attrs":{"id":"scan-tip","cx":"84","cy":"126","r":"3","fill":"#ffffee"},"children":[]}]}]}]};
+    const SVG_TEXT = "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"256\" height=\"256\" viewBox=\"0 0 256 256\" role=\"img\" aria-labelledby=\"title desc\" shape-rendering=\"crispEdges\"><style>:root,svg{--bg:#ffffff;--surface:#f5f5f3;--text-primary:#0d0d0d;--text-secondary:#777;--text-tertiary:#aaa;--logo-wordmark:#363e47;--accent:#e64036;--red:#e64036;--red-bright:#ff493f;}<\/style>\n  <title id=\"title\">MD-8 Gas Mines<\/title>\n  <desc id=\"desc\">Helldivers-style gas mine stratagem icon, separated into terrain, mine chassis, status lamp, hazard emblem, gas and impact actors.<\/desc>\n  <defs>\n    <filter id=\"gas-soften\" x=\"-80%\" y=\"-80%\" width=\"260%\" height=\"260%\">\n      <feGaussianBlur stdDeviation=\"2.4\"/>\n    <\/filter>\n    <clipPath id=\"panel-clip\">\n      <rect x=\"14\" y=\"14\" width=\"228\" height=\"228\"/>\n    <\/clipPath>\n  <\/defs>\n\n  <rect id=\"outer-field\" width=\"256\" height=\"256\" fill=\"#699655\"/>\n  <rect id=\"panel\" x=\"14\" y=\"14\" width=\"228\" height=\"228\" fill=\"#081901\"/>\n\n  <g id=\"scene\" clip-path=\"url(#panel-clip)\">\n    <g id=\"terrain\">\n      <path id=\"ground\" d=\"M16 222 L18 222 L18 221 L20 221 L20 220 L23 220 L23 219 L25 219 L25 218 L27 218 L27 217 L29 217 L29 216 L32 216 L32 215 L34 215 L34 214 L36 214 L36 213 L38 213 L38 212 L41 212 L41 211 L43 211 L43 210 L45 210 L45 209 L47 209 L47 208 L50 208 L50 207 L52 207 L52 206 L54 206 L54 205 L58 205 L58 206 L60 206 L60 207 L62 207 L62 208 L65 208 L65 209 L67 209 L67 210 L69 210 L69 211 L71 211 L71 212 L74 212 L74 213 L76 213 L76 214 L78 214 L78 215 L80 215 L80 216 L83 216 L83 217 L85 217 L85 218 L87 218 L87 219 L89 219 L89 220 L95 220 L95 219 L97 219 L97 218 L99 218 L99 217 L101 217 L101 216 L104 216 L104 215 L106 215 L106 214 L108 214 L108 213 L110 213 L110 212 L113 212 L113 211 L115 211 L115 210 L117 210 L117 209 L119 209 L119 208 L122 208 L122 207 L124 207 L124 206 L126 206 L126 205 L130 205 L130 206 L132 206 L132 207 L134 207 L134 208 L137 208 L137 209 L139 209 L139 210 L141 210 L141 211 L143 211 L143 212 L146 212 L146 213 L148 213 L148 214 L150 214 L150 215 L152 215 L152 216 L155 216 L155 217 L157 217 L157 218 L159 218 L159 219 L161 219 L161 220 L167 220 L167 219 L169 219 L169 218 L171 218 L171 217 L173 217 L173 216 L176 216 L176 215 L178 215 L178 214 L180 214 L180 213 L182 213 L182 212 L185 212 L185 211 L187 211 L187 210 L189 210 L189 209 L191 209 L191 208 L194 208 L194 207 L196 207 L196 206 L198 206 L198 205 L202 205 L202 206 L204 206 L204 207 L206 207 L206 208 L209 208 L209 209 L211 209 L211 210 L213 210 L213 211 L215 211 L215 212 L218 212 L218 213 L220 213 L220 214 L222 214 L222 215 L224 215 L224 216 L227 216 L227 217 L229 217 L229 218 L231 218 L231 219 L233 219 L233 220 L236 220 L236 221 L238 221 L238 222 L240 222 L240 240 L16 240 Z\" fill=\"#699655\" fill-rule=\"evenodd\"/>\n    <\/g>\n\n    <g id=\"impact-fx\" fill=\"none\" stroke=\"#ffffee\" opacity=\"0\">\n      <ellipse id=\"impact-ring-a\" cx=\"128\" cy=\"203\" rx=\"36\" ry=\"10\" stroke-width=\"3\"/>\n      <ellipse id=\"impact-ring-b\" cx=\"128\" cy=\"203\" rx=\"58\" ry=\"16\" stroke-width=\"2\"/>\n    <\/g>\n\n    <g id=\"mine-chassis\" fill=\"#ffffee\">\n      <path id=\"mine-body\" class=\"mine-part\" d=\"M68 184 L187 184 L187 201 L184 201 L184 202 L182 202 L182 203 L180 203 L180 204 L178 204 L178 205 L175 205 L175 206 L173 206 L173 207 L171 207 L171 208 L169 208 L169 209 L166 209 L166 210 L162 210 L162 209 L159 209 L159 208 L157 208 L157 207 L155 207 L155 206 L153 206 L153 205 L150 205 L150 204 L148 204 L148 203 L146 203 L146 202 L144 202 L144 201 L141 201 L141 200 L139 200 L139 199 L137 199 L137 198 L135 198 L135 197 L132 197 L132 196 L130 196 L130 195 L126 195 L126 196 L124 196 L124 197 L121 197 L121 198 L119 198 L119 199 L117 199 L117 200 L115 200 L115 201 L112 201 L112 202 L110 202 L110 203 L108 203 L108 204 L106 204 L106 205 L103 205 L103 206 L101 206 L101 207 L99 207 L99 208 L97 208 L97 209 L94 209 L94 210 L90 210 L90 209 L87 209 L87 208 L85 208 L85 207 L83 207 L83 206 L81 206 L81 205 L78 205 L78 204 L76 204 L76 203 L74 203 L74 202 L72 202 L72 201 L69 201 L69 200 L68 200 Z\" fill=\"#ffffee\" fill-rule=\"evenodd\"/>\n      <path id=\"mine-cap\" class=\"mine-part\" d=\"M84 164 L85 164 L85 162 L86 162 L86 161 L88 161 L88 160 L168 160 L168 161 L170 161 L170 162 L171 162 L171 164 L172 164 L172 176 L84 176 Z\" fill=\"#ffffee\" fill-rule=\"evenodd\"/>\n    <\/g>\n\n    <g id=\"status-lamp\">\n      <path id=\"lamp\" d=\"M120 144 L136 144 L136 152 L120 152 Z\" fill=\"#ffffee\" fill-rule=\"evenodd\"/>\n      <rect id=\"lamp-flare\" x=\"116\" y=\"140\" width=\"24\" height=\"16\" fill=\"#ffffee\" opacity=\"0\"/>\n    <\/g>\n\n    <g id=\"hazard-emblem\">\n      <path id=\"hazard-mark\" d=\"M93 63 L100 63 L100 57 L101 57 L101 54 L102 54 L102 52 L103 52 L103 50 L104 50 L104 49 L105 49 L105 48 L106 48 L106 47 L107 47 L107 46 L108 46 L108 45 L109 45 L109 44 L110 44 L110 43 L111 43 L111 42 L113 42 L113 41 L115 41 L115 40 L117 40 L117 39 L120 39 L120 38 L136 38 L136 39 L139 39 L139 40 L141 40 L141 41 L143 41 L143 42 L145 42 L145 43 L146 43 L146 44 L147 44 L147 45 L148 45 L148 46 L149 46 L149 47 L150 47 L150 48 L151 48 L151 49 L152 49 L152 50 L153 50 L153 52 L154 52 L154 54 L155 54 L155 57 L156 57 L156 63 L162 63 L162 88 L161 88 L161 89 L160 89 L160 90 L159 90 L159 91 L158 91 L158 92 L157 92 L157 93 L156 93 L156 94 L155 94 L155 95 L154 95 L154 96 L153 96 L153 97 L152 97 L152 98 L151 98 L151 99 L150 99 L150 100 L149 100 L149 101 L148 101 L148 102 L147 102 L147 103 L146 103 L146 104 L145 104 L145 105 L144 105 L144 106 L143 106 L143 108 L144 108 L144 109 L145 109 L145 110 L146 110 L146 111 L148 111 L148 110 L149 110 L149 109 L150 109 L150 108 L151 108 L151 107 L152 107 L152 106 L153 106 L153 105 L155 105 L155 106 L156 106 L156 107 L157 107 L157 108 L158 108 L158 109 L159 109 L159 111 L158 111 L158 112 L157 112 L157 113 L156 113 L156 114 L155 114 L155 115 L154 115 L154 116 L153 116 L153 117 L152 117 L152 118 L151 118 L151 119 L150 119 L150 120 L149 120 L149 121 L148 121 L148 122 L147 122 L147 123 L146 123 L146 124 L145 124 L145 125 L144 125 L144 126 L143 126 L143 127 L142 127 L142 128 L141 128 L141 129 L139 129 L139 128 L138 128 L138 127 L137 127 L137 126 L136 126 L136 125 L135 125 L135 123 L136 123 L136 122 L137 122 L137 121 L138 121 L138 120 L139 120 L139 119 L140 119 L140 118 L141 118 L141 117 L142 117 L142 115 L141 115 L141 114 L140 114 L140 113 L139 113 L139 112 L137 112 L137 113 L135 113 L135 114 L134 114 L134 115 L132 115 L132 116 L124 116 L124 115 L122 115 L122 114 L121 114 L121 113 L119 113 L119 112 L118 112 L118 111 L117 111 L117 112 L116 112 L116 113 L115 113 L115 114 L114 114 L114 115 L113 115 L113 117 L114 117 L114 118 L115 118 L115 119 L116 119 L116 120 L117 120 L117 121 L118 121 L118 122 L119 122 L119 123 L120 123 L120 125 L119 125 L119 126 L118 126 L118 127 L117 127 L117 128 L116 128 L116 129 L114 129 L114 128 L113 128 L113 127 L112 127 L112 126 L111 126 L111 125 L110 125 L110 124 L109 124 L109 123 L108 123 L108 122 L107 122 L107 121 L106 121 L106 120 L105 120 L105 119 L104 119 L104 118 L103 118 L103 117 L102 117 L102 116 L101 116 L101 115 L100 115 L100 114 L99 114 L99 113 L98 113 L98 112 L97 112 L97 111 L96 111 L96 109 L97 109 L97 108 L98 108 L98 107 L99 107 L99 106 L100 106 L100 105 L102 105 L102 106 L103 106 L103 107 L104 107 L104 108 L105 108 L105 109 L106 109 L106 110 L107 110 L107 111 L109 111 L109 110 L110 110 L110 109 L111 109 L111 108 L112 108 L112 107 L113 107 L113 106 L112 106 L112 105 L111 105 L111 104 L110 104 L110 103 L109 103 L109 102 L108 102 L108 101 L107 101 L107 100 L106 100 L106 99 L105 99 L105 98 L104 98 L104 97 L103 97 L103 96 L102 96 L102 95 L101 95 L101 94 L100 94 L100 93 L99 93 L99 92 L98 92 L98 91 L97 91 L97 90 L96 90 L96 89 L95 89 L95 88 L94 88 L94 87 L93 87 Z M105 63 L105 82 L106 82 L106 83 L107 83 L107 84 L108 84 L108 85 L110 85 L110 86 L111 86 L111 87 L112 87 L112 88 L116 88 L116 87 L118 87 L118 86 L119 86 L119 85 L121 85 L121 84 L122 84 L122 83 L124 83 L124 82 L125 82 L125 81 L127 81 L127 80 L129 80 L129 81 L131 81 L131 82 L132 82 L132 83 L134 83 L134 84 L135 84 L135 85 L137 85 L137 86 L139 86 L139 87 L140 87 L140 88 L144 88 L144 87 L145 87 L145 86 L146 86 L146 85 L148 85 L148 84 L149 84 L149 83 L150 83 L150 63 Z M116 90 L116 96 L122 96 L122 90 Z M116 101 L116 107 L122 107 L122 101 Z M125 84 L125 90 L131 90 L131 84 Z M125 95 L125 101 L131 101 L131 95 Z M125 106 L125 112 L131 112 L131 106 Z M134 90 L134 96 L140 96 L140 90 Z M134 101 L134 107 L140 107 L140 101 Z\" fill=\"#ffffee\" fill-rule=\"evenodd\"/>\n    <\/g>\n\n    <g id=\"toxic-cloud\" fill=\"#ffffee\" opacity=\"0\" filter=\"url(#gas-soften)\">\n      <circle id=\"gas-1\" cx=\"103\" cy=\"92\" r=\"5\"/>\n      <circle id=\"gas-2\" cx=\"153\" cy=\"89\" r=\"7\"/>\n      <circle id=\"gas-3\" cx=\"94\" cy=\"116\" r=\"7\"/>\n      <circle id=\"gas-4\" cx=\"164\" cy=\"116\" r=\"5\"/>\n      <circle id=\"gas-5\" cx=\"113\" cy=\"72\" r=\"4\"/>\n      <circle id=\"gas-6\" cx=\"143\" cy=\"68\" r=\"4\"/>\n    <\/g>\n\n    <g id=\"warning-scan\" opacity=\"0\">\n      <path id=\"scan-arc\" d=\"M84 126 A50 50 0 0 1 172 126\" fill=\"none\" stroke=\"#ffffee\" stroke-width=\"3\" stroke-linecap=\"butt\" pathLength=\"1\"/>\n      <circle id=\"scan-tip\" cx=\"84\" cy=\"126\" r=\"3\" fill=\"#ffffee\"/>\n    <\/g>\n  <\/g>\n<\/svg>\n";
+    const SVG_URI = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(SVG_TEXT);
+    const DURATION = 2400;
+
+    let playbackRate = 0.45;
+    let pulseRaf = null;
+    let arcRaf = null;
+    window.__p2mReady = false;
+
+    function createSvgNode(node) {
+      const element = document.createElementNS(SVG_NS, node.tag);
+      for (const [name, value] of Object.entries(node.attrs || {})) {
+        element.setAttribute(name, value);
+      }
+      if (node.text) {
+        element.appendChild(document.createTextNode(node.text));
+      }
+      for (const child of node.children || []) {
+        element.appendChild(createSvgNode(child));
+      }
+      return element;
+    }
+
+    function heroAnimations() {
+      const root = document.getElementById("logo-root");
+      if (root.getAnimations) return root.getAnimations({ subtree: true });
+      return document.getAnimations().filter(animation => {
+        const target = animation.effect && animation.effect.target;
+        return target && root.contains(target);
+      });
+    }
+
+    function applyPlaybackRate() {
+      for (const animation of heroAnimations()) {
+        if (animation.updatePlaybackRate) animation.updatePlaybackRate(playbackRate);
+        else animation.playbackRate = playbackRate;
+      }
+    }
+
+    function renderHero() {
+      const root = document.getElementById("logo-root");
+      root.replaceChildren(createSvgNode(LOGO));
+      const svg = root.querySelector("svg");
+      if (svg) {
+        svg.removeAttribute("width");
+        svg.removeAttribute("height");
+        svg.style.width = "100%";
+        svg.style.height = "auto";
+        svg.style.overflow = "visible";
+      }
+      requestAnimationFrame(() => requestAnimationFrame(applyPlaybackRate));
+    }
+
+    function flashPills(...names) {
+      document.querySelectorAll(".pill").forEach(pill => pill.classList.remove("active"));
+      names.forEach(name => {
+        const pill = document.querySelector(`[data-p="${name}"]`);
+        if (pill) pill.classList.add("active");
+      });
+    }
+
+    function cyclePrinciples() {
+      const phases = [
+        ["staging", "timing"],
+        ["anticipation", "squashstretch"],
+        ["arc", "slowinout"],
+        ["overlap", "followthrough"],
+        ["appeal"]
+      ];
+      let i = 0;
+      flashPills(...phases[0]);
+      return setInterval(() => {
+        i = (i + 1) % phases.length;
+        flashPills(...phases[i]);
+      }, Math.max(240, DURATION / phases.length / Math.max(playbackRate, 0.25)));
+    }
+
+    let pillTimer = null;
+    function replayMain() {
+      clearInterval(pillTimer);
+      renderHero();
+      pillTimer = cyclePrinciples();
+      setTimeout(() => {
+        clearInterval(pillTimer);
+        document.querySelectorAll(".pill").forEach(pill => pill.classList.remove("active"));
+      }, DURATION / Math.max(playbackRate, 0.25) + 600);
+    }
+
+    function formatSpeed(rate) {
+      return `${rate.toFixed(2)}x`;
+    }
+
+    function updateSpeedUI() {
+      const slider = document.getElementById("speedSlider");
+      const value = Number(slider.value);
+      const min = Number(slider.min);
+      const max = Number(slider.max);
+      const progress = ((value - min) / (max - min)) * 100;
+      document.getElementById("speedValue").textContent = formatSpeed(value);
+      slider.style.setProperty("--speed-progress", `${progress}%`);
+      const slow = value <= 0.251;
+      const btnSlow = document.getElementById("btnSlow");
+      btnSlow.textContent = slow ? "Normal speed" : "Slow motion";
+      btnSlow.style.background = slow ? "var(--surface)" : "";
+      btnSlow.style.borderColor = slow ? "var(--text-secondary)" : "";
+    }
+
+    function setPlaybackRate(rate, replay = false) {
+      const slider = document.getElementById("speedSlider");
+      const min = Number(slider.min);
+      const max = Number(slider.max);
+      playbackRate = Math.min(max, Math.max(min, Number(rate)));
+      slider.value = String(playbackRate);
+      updateSpeedUI();
+      applyPlaybackRate();
+      if (replay) replayMain();
+    }
+
+    function setupAtomImages() {
+      document.querySelectorAll(".atom-stage").forEach(stage => {
+        const img = new Image();
+        img.src = SVG_URI;
+        img.alt = "";
+        stage.appendChild(img);
+      });
+    }
+
+    function setupAtoms() {
+      const hover = document.querySelector('[data-atom="hover"] img');
+      const pulse = document.querySelector('[data-atom="pulse"] img');
+      const arc = document.querySelector('[data-atom="arc"] img');
+      const press = document.querySelector('[data-atom="press"] img');
+
+      hover.parentElement.addEventListener("mouseenter", () => {
+        flashPills("squashstretch", "appeal");
+        hover.style.transform = "scale(1.08) rotate(-1.5deg)";
+      });
+      hover.parentElement.addEventListener("mouseleave", () => {
+        hover.style.transform = "scale(1)";
+      });
+
+      function pulseTick(ts) {
+        const p = (Math.sin(ts / 900) + 1) / 2;
+        pulse.style.transform = `scale(${1 + 0.1 * p})`;
+        pulseRaf = requestAnimationFrame(pulseTick);
+      }
+      if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        pulseRaf = requestAnimationFrame(pulseTick);
+      }
+
+      let arcAngle = -14;
+      let arcVel = 0;
+      function arcTick() {
+        arcVel += (0 - arcAngle) * 0.08;
+        arcVel *= 0.86;
+        arcAngle += arcVel;
+        arc.style.transform = `rotate(${arcAngle}deg)`;
+        arcRaf = requestAnimationFrame(arcTick);
+      }
+      arc.parentElement.addEventListener("mouseenter", () => {
+        flashPills("arc", "anticipation", "appeal");
+        cancelAnimationFrame(arcRaf);
+        arcAngle = 28;
+        arcVel = 0;
+        arcTick();
+      });
+      arc.parentElement.addEventListener("mouseleave", () => {
+        arcAngle = 0;
+      });
+
+      press.parentElement.addEventListener("mousedown", () => {
+        flashPills("squashstretch", "anticipation");
+        press.style.transform = "scaleX(1.10) scaleY(0.88)";
+      });
+      ["mouseup", "mouseleave"].forEach(ev => {
+        press.parentElement.addEventListener(ev, () => {
+          press.style.transform = "scale(1)";
+        });
+      });
+    }
+
+    function applyQaMode() {
+      const params = new URLSearchParams(location.search);
+      const seekMs = params.get("t");
+      const staticMode = params.get("static");
+      if (seekMs === null && staticMode === null) {
+        requestAnimationFrame(() => requestAnimationFrame(() => {
+          applyPlaybackRate();
+          window.__p2mReady = true;
+        }));
+        return;
+      }
+
+      document.documentElement.classList.add("p2m-chromeless");
+      cancelAnimationFrame(pulseRaf);
+      cancelAnimationFrame(arcRaf);
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        for (const animation of heroAnimations()) {
+          if (staticMode !== null) {
+            try {
+              animation.finish();
+            } catch (err) {
+              animation.cancel();
+            }
+          } else {
+            animation.pause();
+            animation.currentTime = Number(seekMs);
+          }
+        }
+        window.__p2mReady = true;
+      }));
+    }
+
+    document.getElementById("btnReplay").addEventListener("click", replayMain);
+    document.getElementById("logo-root").addEventListener("click", replayMain);
+    document.getElementById("speedSlider").addEventListener("input", event => {
+      setPlaybackRate(event.target.value, false);
+    });
+    document.getElementById("btnSlow").addEventListener("click", () => {
+      const slow = Number(document.getElementById("speedSlider").value) <= 0.251;
+      setPlaybackRate(slow ? 0.45 : 0.25, true);
+    });
+
+    setupAtomImages();
+    setupAtoms();
+    setPlaybackRate(0.45, false);
+    renderHero();
+    applyQaMode();
+  </script>
+</body>
+</html>

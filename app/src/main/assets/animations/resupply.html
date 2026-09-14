@@ -1,0 +1,718 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Resupply — Pixel2Motion</title>
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --bg: #11130f;
+      --surface: #f5f5f3;
+      --border: rgba(0,0,0,0.08);
+      --text-primary: #0d0d0d;
+      --text-secondary: #777;
+      --text-tertiary: #aaa;
+      --accent: #e64036;
+      --speed-progress: 9%;
+    }
+
+    html, body {
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--text-primary);
+      font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2rem;
+      padding: 2rem;
+    }
+
+    #logo-root {
+      width: min(92vw, 179.2px);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow: visible;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    #logo-root svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      overflow: visible;
+      text-rendering: geometricPrecision;
+    }
+
+    .atomic-motions {
+      display: flex;
+      gap: 1.5rem;
+      align-items: flex-end;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .atom {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .atom-stage {
+      width: 74px;
+      height: 74px;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .atom-stage img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      transition: transform 260ms cubic-bezier(0.34,1.56,0.64,1);
+      transform-origin: center;
+    }
+
+    .atom-label {
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-tertiary);
+      white-space: nowrap;
+    }
+
+    .principles {
+      max-width: 760px;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .pill {
+      font-size: 11px;
+      line-height: 1;
+      padding: 5px 10px;
+      border: 0.5px solid var(--border);
+      border-radius: 999px;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .pill.active {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .controls {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    button {
+      font: 12px/1.2 inherit;
+      letter-spacing: 0.04em;
+      padding: 8px 18px;
+      border: 0.5px solid var(--border);
+      border-radius: 999px;
+      background: transparent;
+      color: var(--text-primary);
+      cursor: pointer;
+    }
+
+    button.primary {
+      color: var(--bg);
+      background: var(--text-primary);
+      border-color: var(--text-primary);
+    }
+
+    .speed-control {
+      width: min(340px, 80vw);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 12px;
+      border: 0.5px solid var(--border);
+      border-radius: 999px;
+      color: var(--text-secondary);
+    }
+
+    .speed-caption,
+    .speed-value {
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .speed-value {
+      min-width: 46px;
+      text-align: right;
+      color: var(--text-primary);
+      text-transform: none;
+      font-variant-numeric: tabular-nums;
+    }
+
+    input[type="range"] {
+      flex: 1;
+      min-width: 120px;
+      height: 24px;
+      appearance: none;
+      -webkit-appearance: none;
+      background: transparent;
+      cursor: grab;
+      accent-color: var(--accent);
+    }
+
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 3px;
+      border-radius: 999px;
+      background: linear-gradient(to right, var(--accent) 0%, var(--accent) var(--speed-progress), var(--border) var(--speed-progress), var(--border) 100%);
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 16px;
+      height: 16px;
+      margin-top: -6.5px;
+      border-radius: 50%;
+      border: 2px solid var(--bg);
+      background: var(--accent);
+      box-shadow: 0 1px 6px rgba(0,0,0,0.18);
+    }
+
+    .footer {
+      font-size: 11px;
+      color: var(--text-tertiary);
+      text-align: center;
+      line-height: 1.7;
+    }
+
+    .p2m-chromeless .atomic-motions,
+    .p2m-chromeless .principles,
+    .p2m-chromeless .controls,
+    .p2m-chromeless .footer {
+      display: none;
+    }
+
+    @media not all {
+      * {
+        animation: none !important;
+        transition: none !important;
+      }
+    }
+
+    @media all {
+      :root {
+        --p2m-duration: 1500ms;
+        --p2m-ease-drop: cubic-bezier(0.16, 1, 0.3, 1);
+        --p2m-ease-impact: cubic-bezier(0.2, 0, 0.8, 0.2);
+        --p2m-ease-rebound: cubic-bezier(0.34, 1.56, 0.64, 1);
+        --p2m-ease-settle: cubic-bezier(0.22, 1, 0.36, 1);
+        --p2m-squash: 0.12;
+        --p2m-overshoot: 1.055;
+      }
+
+      #logo-root svg {
+        overflow: visible;
+      }
+
+      #logo-root #drop-carriage,
+      #logo-root #crate-left,
+      #logo-root #crate-right,
+      #logo-root #drop-indicator,
+      #logo-root #impact-pulse {
+        transform-box: fill-box;
+        transform-origin: center;
+        will-change: transform, opacity;
+      }
+
+      #logo-root #impact-pulse {
+        transform-box: view-box;
+        transform-origin: 128px 166px;
+      }
+
+      #logo-root #drop-carriage {
+        animation: p2m-carriage-drop var(--p2m-duration) linear both;
+      }
+
+      #logo-root #crate-left {
+        animation: p2m-crate-left var(--p2m-duration) linear both;
+      }
+
+      #logo-root #crate-right {
+        animation: p2m-crate-right var(--p2m-duration) linear both;
+      }
+
+      #logo-root #drop-indicator {
+        animation: p2m-indicator var(--p2m-duration) linear both;
+      }
+
+      #logo-root #impact-pulse {
+        animation: p2m-impact-pulse var(--p2m-duration) linear both;
+      }
+
+      /* Heavy upper deployment carriage: brief suspension, accelerating drop, impact,
+         one restrained rebound, then a long confident settle. */
+      @keyframes p2m-carriage-drop {
+        0% {
+          opacity: 0;
+          transform: translateY(-34px) scaleX(0.99) scaleY(1.02);
+          animation-timing-function: cubic-bezier(0.34, 0, 0.14, 1); /* narrative */
+        }
+        12% {
+          opacity: 1;
+          transform: translateY(-34px) scaleX(0.99) scaleY(1.02);
+          animation-timing-function: cubic-bezier(0.4, 0, 0.8, 0.2); /* weight gathers */
+        }
+        20% {
+          opacity: 1;
+          transform: translateY(-38px) scaleX(0.98) scaleY(1.04);
+          animation-timing-function: cubic-bezier(0.2, 0, 0.8, 0.2); /* impact acceleration */
+        }
+        48% {
+          opacity: 1;
+          transform: translateY(4px) scaleX(1.035) scaleY(0.92);
+          animation-timing-function: cubic-bezier(0.34, 1.56, 0.64, 1); /* rebound */
+        }
+        58% {
+          opacity: 1;
+          transform: translateY(-4px) scaleX(0.99) scaleY(1.025);
+          animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); /* settle */
+        }
+        78% {
+          opacity: 1;
+          transform: translateY(0) scale(1);
+          animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); /* settle */
+        }
+        100% {
+          opacity: 1;
+          transform: translateY(0) scale(1);
+        }
+      }
+
+      /* The left supply crate lands first, establishing the reading direction. */
+      @keyframes p2m-crate-left {
+        0%, 23% {
+          opacity: 0;
+          transform: translateY(-26px) rotate(-1.5deg) scaleX(0.98) scaleY(1.02);
+          animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1); /* enter */
+        }
+        30% {
+          opacity: 1;
+          transform: translateY(-22px) rotate(-1deg) scaleX(0.985) scaleY(1.015);
+          animation-timing-function: cubic-bezier(0.2, 0, 0.8, 0.2); /* impact acceleration */
+        }
+        55% {
+          opacity: 1;
+          transform: translateY(3px) rotate(0deg) scaleX(1.07) scaleY(0.89);
+          animation-timing-function: cubic-bezier(0.34, 1.56, 0.64, 1); /* rebound */
+        }
+        64% {
+          opacity: 1;
+          transform: translateY(-3px) scaleX(0.985) scaleY(1.025);
+          animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); /* settle */
+        }
+        80%, 100% {
+          opacity: 1;
+          transform: translateY(0) rotate(0deg) scale(1);
+        }
+      }
+
+      /* The right crate follows four frames later: overlap, not lockstep. */
+      @keyframes p2m-crate-right {
+        0%, 29% {
+          opacity: 0;
+          transform: translateY(-30px) rotate(1.5deg) scaleX(0.98) scaleY(1.02);
+          animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1); /* enter */
+        }
+        36% {
+          opacity: 1;
+          transform: translateY(-25px) rotate(1deg) scaleX(0.985) scaleY(1.015);
+          animation-timing-function: cubic-bezier(0.2, 0, 0.8, 0.2); /* impact acceleration */
+        }
+        61% {
+          opacity: 1;
+          transform: translateY(3px) rotate(0deg) scaleX(1.07) scaleY(0.89);
+          animation-timing-function: cubic-bezier(0.34, 1.56, 0.64, 1); /* rebound */
+        }
+        70% {
+          opacity: 1;
+          transform: translateY(-3px) scaleX(0.985) scaleY(1.025);
+          animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); /* settle */
+        }
+        86%, 100% {
+          opacity: 1;
+          transform: translateY(0) rotate(0deg) scale(1);
+        }
+      }
+
+      /* The landing indicator waits for both crates, then presses downward. */
+      @keyframes p2m-indicator {
+        0%, 54% {
+          opacity: 0;
+          transform: translateY(-7px) scaleX(0.8) scaleY(0.55);
+          animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1); /* enter */
+        }
+        61% {
+          opacity: 1;
+          transform: translateY(-4px) scaleX(0.92) scaleY(0.8);
+          animation-timing-function: cubic-bezier(0.2, 0, 0.8, 0.2); /* late press */
+        }
+        69% {
+          opacity: 1;
+          transform: translateY(7px) scaleX(1.08) scaleY(0.78);
+          animation-timing-function: cubic-bezier(0.34, 1.56, 0.64, 1); /* recoil */
+        }
+        78% {
+          opacity: 1;
+          transform: translateY(-2px) scaleX(0.98) scaleY(1.035);
+          animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); /* settle */
+        }
+        91%, 100% {
+          opacity: 1;
+          transform: translateY(0) scale(1);
+        }
+      }
+
+      /* Secondary action: one low-amplitude tactical landing shock ring. */
+      @keyframes p2m-impact-pulse {
+        0%, 66% {
+          opacity: 0;
+          transform: scale(0.35);
+          animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1); /* explosive out */
+        }
+        71% {
+          opacity: 0.78;
+          transform: scale(0.68);
+          animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); /* settle */
+        }
+        82% {
+          opacity: 0;
+          transform: scale(1.35);
+          animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); /* settle */
+        }
+        100% {
+          opacity: 0;
+          transform: scale(1);
+        }
+      }
+    }
+  </style>
+<!-- Android terminal embedding: retain only the authored animated emblem. -->
+<style id="android-terminal-embed">
+html, body { width: 100% !important; height: 100% !important; min-height: 0 !important; margin: 0 !important; padding: 0 !important; overflow: hidden !important; background: transparent !important; }
+body * { visibility: hidden !important; }
+#logo-root, #logo-root * { visibility: visible !important; }
+#logo-root { position: fixed !important; inset: 0 !important; z-index: 2147483647 !important; width: 100% !important; height: 100% !important; min-height: 0 !important; margin: 0 !important; padding: 0 !important; display: grid !important; place-items: center !important; overflow: visible !important; background: transparent !important; }
+#logo-root > svg { width: min(100vw, 100vh) !important; height: min(100vw, 100vh) !important; max-width: 100% !important; max-height: 100% !important; display: block !important; }
+</style><!-- A user explicitly invoked this one-shot effect, so do not let the device's
+     reduced-motion preference silently replace it with a static emblem. -->
+<script>
+(() => {
+  const nativeMatchMedia = window.matchMedia.bind(window);
+  window.matchMedia = query => {
+    if (/prefers-reduced-motion/i.test(query)) {
+      return {
+        matches: false,
+        media: query,
+        onchange: null,
+        addListener: () => {}, removeListener: () => {},
+        addEventListener: () => {}, removeEventListener: () => {},
+        dispatchEvent: () => false
+      };
+    }
+    return nativeMatchMedia(query);
+  };
+
+})();
+</script></head>
+<body>
+  <main id="logo-root" aria-label="Animated logo" data-p2m-duration="1500"></main>
+
+  <section class="atomic-motions" aria-label="Atomic motion studies">
+    <div class="atom" data-atom="hover"><div class="atom-stage"></div><span class="atom-label">Hover</span></div>
+    <div class="atom" data-atom="pulse"><div class="atom-stage"></div><span class="atom-label">Pulse</span></div>
+    <div class="atom" data-atom="arc"><div class="atom-stage"></div><span class="atom-label">Arc</span></div>
+    <div class="atom" data-atom="press"><div class="atom-stage"></div><span class="atom-label">Press</span></div>
+  </section>
+
+  <div class="principles" id="principlesRow">
+    <span class="pill" data-p="squashstretch">Squash &amp; stretch</span>
+    <span class="pill" data-p="anticipation">Anticipation</span>
+    <span class="pill" data-p="staging">Staging</span>
+    <span class="pill" data-p="followthrough">Follow through</span>
+    <span class="pill" data-p="overlap">Overlapping</span>
+    <span class="pill" data-p="slowinout">Slow in / out</span>
+    <span class="pill" data-p="arc">Arc</span>
+    <span class="pill" data-p="secondary">Secondary action</span>
+    <span class="pill" data-p="timing">Timing</span>
+    <span class="pill" data-p="appeal">Appeal</span>
+  </div>
+
+  <div class="controls">
+    <button class="primary" id="btnReplay" type="button">Replay</button>
+    <button id="btnSlow" type="button">Slow motion</button>
+    <label class="speed-control" for="speedSlider">
+      <span class="speed-caption">Speed</span>
+      <input id="speedSlider" type="range" min="0.25" max="2.5" step="0.05" value="0.45" aria-label="Animation speed">
+      <span class="speed-value" id="speedValue">0.45x</span>
+    </label>
+  </div>
+
+  <p class="footer">Click the main logo to replay | Drag speed | Try atomic motions</p>
+
+  <script>
+    const SVG_NS = "http://www.w3.org/2000/svg";
+    const LOGO = {"tag":"svg","attrs":{"width":"256","height":"256","viewBox":"0 0 256 256","role":"img","aria-labelledby":"title desc"},"children":[{"tag":"title","attrs":{"id":"title"},"children":[],"text":"Resupply stratagem"},{"tag":"desc","attrs":{"id":"desc"},"children":[],"text":"A Super Earth resupply drop: upper deployment carriage, two supply crates, landing indicator, and tactical frame."},{"tag":"g","attrs":{"id":"field"},"children":[{"tag":"rect","attrs":{"id":"outer-field","width":"256","height":"256","fill":"#c9b269"},"children":[]},{"tag":"rect","attrs":{"id":"inner-field","x":"14","y":"14","width":"228","height":"228","fill":"#363426"},"children":[]},{"tag":"g","attrs":{"id":"corner-guides","fill":"#c9b269"},"children":[{"tag":"path","attrs":{"id":"corner-nw","d":"M24 24H55L24 55Z"},"children":[]},{"tag":"path","attrs":{"id":"corner-ne","d":"M232 24H201L232 55Z"},"children":[]},{"tag":"path","attrs":{"id":"corner-sw","d":"M24 232H55L24 201Z"},"children":[]},{"tag":"path","attrs":{"id":"corner-se","d":"M232 232H201L232 201Z"},"children":[]}]}]},{"tag":"g","attrs":{"id":"drop-carriage"},"children":[{"tag":"g","attrs":{"id":"drop-shell","fill":"#c9b269"},"children":[{"tag":"path","attrs":{"id":"shell-left","d":"M43.5 60H96V108H72Z"},"children":[]},{"tag":"path","attrs":{"id":"shell-right","d":"M160 60H212.5L184 108H160Z"},"children":[]}]},{"tag":"path","attrs":{"id":"crate-upper","fill":"#ffffee","d":"M104 60H120V76H136V60H152V108H104Z"},"children":[]}]},{"tag":"path","attrs":{"id":"crate-left","fill":"#ffffee","d":"M76 116H92V132H108V116H124V164H76Z"},"children":[]},{"tag":"path","attrs":{"id":"crate-right","fill":"#ffffee","d":"M132 116H148V132H164V116H180V164H132Z"},"children":[]},{"tag":"path","attrs":{"id":"drop-indicator","fill":"#c9b269","d":"M107.5 172H148.5L128 208Z"},"children":[]},{"tag":"ellipse","attrs":{"id":"impact-pulse","cx":"128","cy":"166","rx":"48","ry":"12","fill":"none","stroke":"#ffffee","stroke-width":"4","opacity":"0","pathLength":"1","vector-effect":"non-scaling-stroke"},"children":[]}]};
+    const SVG_TEXT = "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"256\" height=\"256\" viewBox=\"0 0 256 256\" role=\"img\" aria-labelledby=\"title desc\"><style>:root,svg{--bg:#ffffff;--surface:#f5f5f3;--text-primary:#0d0d0d;--text-secondary:#777;--text-tertiary:#aaa;--logo-wordmark:#363e47;--accent:#e64036;--red:#e64036;--red-bright:#ff493f;}<\/style>\n  <title id=\"title\">Resupply stratagem<\/title>\n  <desc id=\"desc\">A Super Earth resupply drop: upper deployment carriage, two supply crates, landing indicator, and tactical frame.<\/desc>\n  <g id=\"field\">\n    <rect id=\"outer-field\" width=\"256\" height=\"256\" fill=\"#c9b269\"/>\n    <rect id=\"inner-field\" x=\"14\" y=\"14\" width=\"228\" height=\"228\" fill=\"#363426\"/>\n    <g id=\"corner-guides\" fill=\"#c9b269\">\n      <path id=\"corner-nw\" d=\"M24 24H55L24 55Z\"/>\n      <path id=\"corner-ne\" d=\"M232 24H201L232 55Z\"/>\n      <path id=\"corner-sw\" d=\"M24 232H55L24 201Z\"/>\n      <path id=\"corner-se\" d=\"M232 232H201L232 201Z\"/>\n    <\/g>\n  <\/g>\n\n  <g id=\"drop-carriage\">\n    <g id=\"drop-shell\" fill=\"#c9b269\">\n      <path id=\"shell-left\" d=\"M43.5 60H96V108H72Z\"/>\n      <path id=\"shell-right\" d=\"M160 60H212.5L184 108H160Z\"/>\n    <\/g>\n    <path id=\"crate-upper\" fill=\"#ffffee\" d=\"M104 60H120V76H136V60H152V108H104Z\"/>\n  <\/g>\n\n  <path id=\"crate-left\" fill=\"#ffffee\" d=\"M76 116H92V132H108V116H124V164H76Z\"/>\n  <path id=\"crate-right\" fill=\"#ffffee\" d=\"M132 116H148V132H164V116H180V164H132Z\"/>\n  <path id=\"drop-indicator\" fill=\"#c9b269\" d=\"M107.5 172H148.5L128 208Z\"/>\n\n  <ellipse id=\"impact-pulse\" cx=\"128\" cy=\"166\" rx=\"48\" ry=\"12\"\n           fill=\"none\" stroke=\"#ffffee\" stroke-width=\"4\" opacity=\"0\"\n           pathLength=\"1\" vector-effect=\"non-scaling-stroke\"/>\n<\/svg>\n";
+    const SVG_URI = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(SVG_TEXT);
+    const DURATION = 1500;
+
+    let playbackRate = 0.45;
+    let pulseRaf = null;
+    let arcRaf = null;
+    window.__p2mReady = false;
+
+    function createSvgNode(node) {
+      const element = document.createElementNS(SVG_NS, node.tag);
+      for (const [name, value] of Object.entries(node.attrs || {})) {
+        element.setAttribute(name, value);
+      }
+      if (node.text) {
+        element.appendChild(document.createTextNode(node.text));
+      }
+      for (const child of node.children || []) {
+        element.appendChild(createSvgNode(child));
+      }
+      return element;
+    }
+
+    function heroAnimations() {
+      const root = document.getElementById("logo-root");
+      if (root.getAnimations) return root.getAnimations({ subtree: true });
+      return document.getAnimations().filter(animation => {
+        const target = animation.effect && animation.effect.target;
+        return target && root.contains(target);
+      });
+    }
+
+    function applyPlaybackRate() {
+      for (const animation of heroAnimations()) {
+        if (animation.updatePlaybackRate) animation.updatePlaybackRate(playbackRate);
+        else animation.playbackRate = playbackRate;
+      }
+    }
+
+    function renderHero() {
+      const root = document.getElementById("logo-root");
+      root.replaceChildren(createSvgNode(LOGO));
+      const svg = root.querySelector("svg");
+      if (svg) {
+        svg.removeAttribute("width");
+        svg.removeAttribute("height");
+        svg.style.width = "100%";
+        svg.style.height = "auto";
+        svg.style.overflow = "visible";
+      }
+      requestAnimationFrame(() => requestAnimationFrame(applyPlaybackRate));
+    }
+
+    function flashPills(...names) {
+      document.querySelectorAll(".pill").forEach(pill => pill.classList.remove("active"));
+      names.forEach(name => {
+        const pill = document.querySelector(`[data-p="${name}"]`);
+        if (pill) pill.classList.add("active");
+      });
+    }
+
+    function cyclePrinciples() {
+      const phases = [
+        ["staging", "timing"],
+        ["anticipation", "squashstretch"],
+        ["arc", "slowinout"],
+        ["overlap", "followthrough"],
+        ["appeal"]
+      ];
+      let i = 0;
+      flashPills(...phases[0]);
+      return setInterval(() => {
+        i = (i + 1) % phases.length;
+        flashPills(...phases[i]);
+      }, Math.max(240, DURATION / phases.length / Math.max(playbackRate, 0.25)));
+    }
+
+    let pillTimer = null;
+    function replayMain() {
+      clearInterval(pillTimer);
+      renderHero();
+      pillTimer = cyclePrinciples();
+      setTimeout(() => {
+        clearInterval(pillTimer);
+        document.querySelectorAll(".pill").forEach(pill => pill.classList.remove("active"));
+      }, DURATION / Math.max(playbackRate, 0.25) + 600);
+    }
+
+    function formatSpeed(rate) {
+      return `${rate.toFixed(2)}x`;
+    }
+
+    function updateSpeedUI() {
+      const slider = document.getElementById("speedSlider");
+      const value = Number(slider.value);
+      const min = Number(slider.min);
+      const max = Number(slider.max);
+      const progress = ((value - min) / (max - min)) * 100;
+      document.getElementById("speedValue").textContent = formatSpeed(value);
+      slider.style.setProperty("--speed-progress", `${progress}%`);
+      const slow = value <= 0.251;
+      const btnSlow = document.getElementById("btnSlow");
+      btnSlow.textContent = slow ? "Normal speed" : "Slow motion";
+      btnSlow.style.background = slow ? "var(--surface)" : "";
+      btnSlow.style.borderColor = slow ? "var(--text-secondary)" : "";
+    }
+
+    function setPlaybackRate(rate, replay = false) {
+      const slider = document.getElementById("speedSlider");
+      const min = Number(slider.min);
+      const max = Number(slider.max);
+      playbackRate = Math.min(max, Math.max(min, Number(rate)));
+      slider.value = String(playbackRate);
+      updateSpeedUI();
+      applyPlaybackRate();
+      if (replay) replayMain();
+    }
+
+    function setupAtomImages() {
+      document.querySelectorAll(".atom-stage").forEach(stage => {
+        const img = new Image();
+        img.src = SVG_URI;
+        img.alt = "";
+        stage.appendChild(img);
+      });
+    }
+
+    function setupAtoms() {
+      const hover = document.querySelector('[data-atom="hover"] img');
+      const pulse = document.querySelector('[data-atom="pulse"] img');
+      const arc = document.querySelector('[data-atom="arc"] img');
+      const press = document.querySelector('[data-atom="press"] img');
+
+      hover.parentElement.addEventListener("mouseenter", () => {
+        flashPills("squashstretch", "appeal");
+        hover.style.transform = "scale(1.08) rotate(-1.5deg)";
+      });
+      hover.parentElement.addEventListener("mouseleave", () => {
+        hover.style.transform = "scale(1)";
+      });
+
+      function pulseTick(ts) {
+        const p = (Math.sin(ts / 900) + 1) / 2;
+        pulse.style.transform = `scale(${1 + 0.1 * p})`;
+        pulseRaf = requestAnimationFrame(pulseTick);
+      }
+      if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        pulseRaf = requestAnimationFrame(pulseTick);
+      }
+
+      let arcAngle = -14;
+      let arcVel = 0;
+      function arcTick() {
+        arcVel += (0 - arcAngle) * 0.08;
+        arcVel *= 0.86;
+        arcAngle += arcVel;
+        arc.style.transform = `rotate(${arcAngle}deg)`;
+        arcRaf = requestAnimationFrame(arcTick);
+      }
+      arc.parentElement.addEventListener("mouseenter", () => {
+        flashPills("arc", "anticipation", "appeal");
+        cancelAnimationFrame(arcRaf);
+        arcAngle = 28;
+        arcVel = 0;
+        arcTick();
+      });
+      arc.parentElement.addEventListener("mouseleave", () => {
+        arcAngle = 0;
+      });
+
+      press.parentElement.addEventListener("mousedown", () => {
+        flashPills("squashstretch", "anticipation");
+        press.style.transform = "scaleX(1.10) scaleY(0.88)";
+      });
+      ["mouseup", "mouseleave"].forEach(ev => {
+        press.parentElement.addEventListener(ev, () => {
+          press.style.transform = "scale(1)";
+        });
+      });
+    }
+
+    function applyQaMode() {
+      const params = new URLSearchParams(location.search);
+      const seekMs = params.get("t");
+      const staticMode = params.get("static");
+      if (seekMs === null && staticMode === null) {
+        requestAnimationFrame(() => requestAnimationFrame(() => {
+          applyPlaybackRate();
+          window.__p2mReady = true;
+        }));
+        return;
+      }
+
+      document.documentElement.classList.add("p2m-chromeless");
+      cancelAnimationFrame(pulseRaf);
+      cancelAnimationFrame(arcRaf);
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        for (const animation of heroAnimations()) {
+          if (staticMode !== null) {
+            try {
+              animation.finish();
+            } catch (err) {
+              animation.cancel();
+            }
+          } else {
+            animation.pause();
+            animation.currentTime = Number(seekMs);
+          }
+        }
+        window.__p2mReady = true;
+      }));
+    }
+
+    document.getElementById("btnReplay").addEventListener("click", replayMain);
+    document.getElementById("logo-root").addEventListener("click", replayMain);
+    document.getElementById("speedSlider").addEventListener("input", event => {
+      setPlaybackRate(event.target.value, false);
+    });
+    document.getElementById("btnSlow").addEventListener("click", () => {
+      const slow = Number(document.getElementById("speedSlider").value) <= 0.251;
+      setPlaybackRate(slow ? 0.45 : 0.25, true);
+    });
+
+    setupAtomImages();
+    setupAtoms();
+    setPlaybackRate(0.45, false);
+    renderHero();
+    applyQaMode();
+  </script>
+</body>
+</html>

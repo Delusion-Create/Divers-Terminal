@@ -1,0 +1,986 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LAS-99 Quasar Cannon — Charge & Release</title>
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --bg: #07171c;
+      --surface: #102a31;
+      --border: rgba(255,255,255,0.16);
+      --text-primary: #f4fbfc;
+      --text-secondary: #a8c0c6;
+      --text-tertiary: #70949d;
+      --accent: #55b9d2;
+      --speed-progress: 9%;
+    }
+
+    html, body {
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--text-primary);
+      font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2rem;
+      padding: 2rem;
+    }
+
+    #logo-root {
+      width: min(92vw, 179.2px);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow: visible;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    #logo-root svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      overflow: visible;
+      text-rendering: geometricPrecision;
+    }
+
+    .atomic-motions {
+      display: flex;
+      gap: 1.5rem;
+      align-items: flex-end;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .atom {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .atom-stage {
+      width: 74px;
+      height: 74px;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .atom-stage img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      transition: transform 260ms cubic-bezier(0.34,1.56,0.64,1);
+      transform-origin: center;
+    }
+
+    .atom-label {
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-tertiary);
+      white-space: nowrap;
+    }
+
+    .principles {
+      max-width: 760px;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .pill {
+      font-size: 11px;
+      line-height: 1;
+      padding: 5px 10px;
+      border: 0.5px solid var(--border);
+      border-radius: 999px;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .pill.active {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .controls {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    button {
+      font: 12px/1.2 inherit;
+      letter-spacing: 0.04em;
+      padding: 8px 18px;
+      border: 0.5px solid var(--border);
+      border-radius: 999px;
+      background: transparent;
+      color: var(--text-primary);
+      cursor: pointer;
+    }
+
+    button.primary {
+      color: var(--bg);
+      background: var(--text-primary);
+      border-color: var(--text-primary);
+    }
+
+    .speed-control {
+      width: min(340px, 80vw);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 12px;
+      border: 0.5px solid var(--border);
+      border-radius: 999px;
+      color: var(--text-secondary);
+    }
+
+    .speed-caption,
+    .speed-value {
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .speed-value {
+      min-width: 46px;
+      text-align: right;
+      color: var(--text-primary);
+      text-transform: none;
+      font-variant-numeric: tabular-nums;
+    }
+
+    input[type="range"] {
+      flex: 1;
+      min-width: 120px;
+      height: 24px;
+      appearance: none;
+      -webkit-appearance: none;
+      background: transparent;
+      cursor: grab;
+      accent-color: var(--accent);
+    }
+
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 3px;
+      border-radius: 999px;
+      background: linear-gradient(to right, var(--accent) 0%, var(--accent) var(--speed-progress), var(--border) var(--speed-progress), var(--border) 100%);
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 16px;
+      height: 16px;
+      margin-top: -6.5px;
+      border-radius: 50%;
+      border: 2px solid var(--bg);
+      background: var(--accent);
+      box-shadow: 0 1px 6px rgba(0,0,0,0.18);
+    }
+
+    .footer {
+      font-size: 11px;
+      color: var(--text-tertiary);
+      text-align: center;
+      line-height: 1.7;
+    }
+
+    .p2m-chromeless .atomic-motions,
+    .p2m-chromeless .principles,
+    .p2m-chromeless .controls,
+    .p2m-chromeless .footer {
+      display: none;
+    }
+
+    @media not all {
+      * {
+        animation: none !important;
+        transition: none !important;
+      }
+    }
+
+    @media all {
+      :root {
+        --p2m-duration: 2400ms;
+        --p2m-ease-enter: cubic-bezier(0.16, 1, 0.3, 1);
+        --p2m-ease-settle: cubic-bezier(0.34, 1.56, 0.64, 1);
+        --p2m-ease-narrative: cubic-bezier(0.34, 0, 0.14, 1);
+        --p2m-ice: #ffffee;
+        --p2m-cyan: #55b9d2;
+      }
+
+      #scene-panel,
+      #cannon,
+      #cannon-ghost,
+      #emblem-core,
+      #emblem-rays,
+      #muzzle-energy,
+      #release-beam,
+      #shockwave-1,
+      #shockwave-2,
+      #charge-stripes,
+      #particle-1,
+      #particle-2,
+      #particle-3,
+      #particle-4,
+      #particle-5 {
+        transform-box: view-box;
+        will-change: transform, opacity;
+      }
+
+      #scene-panel {
+        transform-origin: 128px 128px;
+        animation: p2m-scene-impact var(--p2m-duration) linear both;
+      }
+
+      #cannon {
+        transform-origin: 42px 173px;
+        animation: p2m-cannon-cycle var(--p2m-duration) linear both;
+      }
+
+      #cannon-ghost {
+        transform-origin: 42px 173px;
+        animation: p2m-cannon-ghost var(--p2m-duration) linear both;
+      }
+
+      #emblem-core {
+        transform-origin: 160px 80px;
+        animation: p2m-core-charge var(--p2m-duration) linear both;
+      }
+
+      #emblem-rays {
+        transform-origin: 160px 80px;
+        animation: p2m-rays-charge var(--p2m-duration) linear both;
+      }
+
+      #energy-tether {
+        stroke-dasharray: 1 1;
+        stroke-dashoffset: 1;
+        animation: p2m-tether var(--p2m-duration) linear both;
+      }
+
+      #charge-field {
+        animation: p2m-charge-field var(--p2m-duration) linear both;
+      }
+
+      #particle-1 {
+        animation: p2m-particle-1 var(--p2m-duration) linear both;
+      }
+
+      #particle-2 {
+        animation: p2m-particle-2 var(--p2m-duration) linear both;
+      }
+
+      #particle-3 {
+        animation: p2m-particle-3 var(--p2m-duration) linear both;
+      }
+
+      #particle-4 {
+        animation: p2m-particle-4 var(--p2m-duration) linear both;
+      }
+
+      #particle-5 {
+        animation: p2m-particle-5 var(--p2m-duration) linear both;
+      }
+
+      #charge-stripes {
+        animation: p2m-charge-stripes var(--p2m-duration) linear both;
+      }
+
+      #muzzle-energy {
+        transform-origin: 0 0;
+        animation: p2m-muzzle-energy var(--p2m-duration) linear both;
+      }
+
+      #muzzle-halo {
+        animation: p2m-muzzle-halo var(--p2m-duration) linear both;
+      }
+
+      #muzzle-core {
+        animation: p2m-muzzle-core var(--p2m-duration) linear both;
+      }
+
+      #release-beam {
+        transform-origin: 229px 173px;
+        animation: p2m-release-beam var(--p2m-duration) linear both;
+      }
+
+      #impact-wash {
+        animation: p2m-impact-wash var(--p2m-duration) linear both;
+      }
+
+      #shockwaves {
+        animation: p2m-shockwaves var(--p2m-duration) linear both;
+      }
+
+      #shockwave-1 {
+        transform-origin: 230px 173px;
+        animation: p2m-shockwave-1 var(--p2m-duration) linear both;
+      }
+
+      #shockwave-2 {
+        transform-origin: 230px 173px;
+        animation: p2m-shockwave-2 var(--p2m-duration) linear both;
+      }
+
+      @keyframes p2m-scene-impact {
+        0%, 62% {
+          transform: translate(0, 0);
+          animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1); /* enter */
+        }
+        64% {
+          transform: translate(-2px, 1px);
+          animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+        65.5% {
+          transform: translate(3px, -2px);
+          animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+        67% {
+          transform: translate(-2px, 1px);
+          animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+        69% {
+          transform: translate(1px, -1px);
+          animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); /* settle */
+        }
+        74%, 100% {
+          transform: translate(0, 0);
+        }
+      }
+
+      @keyframes p2m-cannon-cycle {
+        0% {
+          transform: translate(0, 0) scale(1);
+          animation-timing-function: cubic-bezier(0.34, 0, 0.14, 1); /* narrative */
+        }
+        20% {
+          transform: translate(-1px, 0) scale(1);
+          animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        45% {
+          transform: translate(-3px, 0) scale(.99, 1.015);
+          animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        58%, 62% {
+          transform: translate(-5px, 0) scale(.97, 1.03);
+          animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1); /* explosive out */
+        }
+        65.5% {
+          transform: translate(-15px, 0) scale(1.055, .94);
+          animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        73% {
+          transform: translate(-6px, 0) scale(.99, 1.012);
+          animation-timing-function: cubic-bezier(0.34, 1.56, 0.64, 1); /* bounce */
+        }
+        82% {
+          transform: translate(2px, 0) scale(1.01, .99);
+          animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        92% {
+          transform: translate(-1px, 0) scale(1);
+          animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        100% {
+          transform: translate(0, 0) scale(1);
+        }
+      }
+
+      @keyframes p2m-cannon-ghost {
+        0%, 62% {
+          opacity: 0;
+          transform: translate(0, 0) scale(1);
+          animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        65.5% {
+          opacity: .55;
+          transform: translate(5px, 0) scale(1.02, .96);
+          animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        72% {
+          opacity: 0;
+          transform: translate(-8px, 0) scale(1.06, .94);
+        }
+        100% {
+          opacity: 0;
+          transform: translate(0, 0) scale(1);
+        }
+      }
+
+      @keyframes p2m-core-charge {
+        0% {
+          transform: scale(1);
+          filter: brightness(1);
+          animation-timing-function: cubic-bezier(0.34, 0, 0.14, 1);
+        }
+        20% {
+          transform: scale(.92);
+          filter: brightness(1.05);
+          animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        43% {
+          transform: scale(1.12);
+          filter: brightness(1.3);
+          animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        56% {
+          transform: scale(.82);
+          filter: brightness(1.8);
+          animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        65% {
+          transform: scale(1.28);
+          filter: brightness(2.2);
+          animation-timing-function: cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        76% {
+          transform: scale(.96);
+          filter: brightness(1);
+          animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        100% {
+          transform: scale(1);
+          filter: brightness(1);
+        }
+      }
+
+      @keyframes p2m-rays-charge {
+        0% {
+          transform: rotate(0deg) scale(1);
+          animation-timing-function: cubic-bezier(0.34, 0, 0.14, 1);
+        }
+        24% {
+          transform: rotate(-4deg) scale(.94);
+          animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        58% {
+          transform: rotate(8deg) scale(.84);
+          animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        65% {
+          transform: rotate(18deg) scale(1.16);
+          animation-timing-function: cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        82% {
+          transform: rotate(-2deg) scale(.98);
+          animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        100% {
+          transform: rotate(0deg) scale(1);
+        }
+      }
+
+      @keyframes p2m-tether {
+        0%, 12% {
+          opacity: 0;
+          stroke-dashoffset: 1;
+          animation-timing-function: cubic-bezier(0.34, 0, 0.14, 1);
+        }
+        24% {
+          opacity: .2;
+          stroke-dashoffset: .78;
+          animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        52% {
+          opacity: .88;
+          stroke-dashoffset: .16;
+          animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        61% {
+          opacity: 1;
+          stroke-dashoffset: 0;
+          animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        66% {
+          opacity: 0;
+          stroke-dashoffset: 0;
+        }
+        100% {
+          opacity: 0;
+          stroke-dashoffset: 0;
+        }
+      }
+
+      @keyframes p2m-charge-field {
+        0%, 17% {
+          opacity: 0;
+          animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        24%, 59% {
+          opacity: 1;
+          animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        66%, 100% {
+          opacity: 0;
+        }
+      }
+
+      @keyframes p2m-particle-1 {
+        0%, 18% { transform: translate(18px, -34px) scale(.7); animation-timing-function: cubic-bezier(0.34, 0, 0.14, 1); }
+        60% { transform: translate(0, 0) scale(1.1); animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1); }
+        66%, 100% { transform: translate(-12px, 0) scale(0); }
+      }
+
+      @keyframes p2m-particle-2 {
+        0%, 20% { transform: translate(-30px, -18px) scale(.8); animation-timing-function: cubic-bezier(0.34, 0, 0.14, 1); }
+        62% { transform: translate(0, 0) scale(1.25); animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1); }
+        67%, 100% { transform: translate(-14px, 3px) scale(0); }
+      }
+
+      @keyframes p2m-particle-3 {
+        0%, 24% { transform: translate(15px, 29px) scale(.6); animation-timing-function: cubic-bezier(0.34, 0, 0.14, 1); }
+        61% { transform: translate(0, 0) scale(1.35); animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1); }
+        66%, 100% { transform: translate(-10px, -3px) scale(0); }
+      }
+
+      @keyframes p2m-particle-4 {
+        0%, 22% { transform: translate(-22px, 31px) scale(.65); animation-timing-function: cubic-bezier(0.34, 0, 0.14, 1); }
+        59% { transform: translate(0, 0) scale(1.2); animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1); }
+        65.5%, 100% { transform: translate(-18px, 2px) scale(0); }
+      }
+
+      @keyframes p2m-particle-5 {
+        0%, 27% { transform: translate(28px, 5px) scale(.7); animation-timing-function: cubic-bezier(0.34, 0, 0.14, 1); }
+        62% { transform: translate(0, 0) scale(1.45); animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1); }
+        67%, 100% { transform: translate(-16px, 0) scale(0); }
+      }
+
+      @keyframes p2m-charge-stripes {
+        0%, 16% {
+          opacity: 0;
+          transform: translateX(-90px);
+          animation-timing-function: cubic-bezier(0.34, 0, 0.14, 1);
+        }
+        25% {
+          opacity: .18;
+          transform: translateX(-58px);
+          animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        56% {
+          opacity: .82;
+          transform: translateX(96px);
+          animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        62% {
+          opacity: 1;
+          transform: translateX(116px);
+          animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        66%, 100% {
+          opacity: 0;
+          transform: translateX(154px);
+        }
+      }
+
+      @keyframes p2m-muzzle-energy {
+        0%, 14% {
+          transform: translate(232px, 173px) scale(.05);
+          animation-timing-function: cubic-bezier(0.34, 0, 0.14, 1);
+        }
+        42% {
+          transform: translate(232px, 173px) scale(.62);
+          animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        58% {
+          transform: translate(232px, 173px) scale(1.05);
+          animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        63% {
+          transform: translate(232px, 173px) scale(1.55);
+          animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        67% {
+          transform: translate(232px, 173px) scale(.12);
+          animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        100% {
+          transform: translate(232px, 173px) scale(1);
+        }
+      }
+
+      @keyframes p2m-muzzle-halo {
+        0%, 15% { opacity: 0; animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1); }
+        38% { opacity: .32; animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1); }
+        61% { opacity: .82; animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1); }
+        66%, 100% { opacity: 0; }
+      }
+
+      @keyframes p2m-muzzle-core {
+        0%, 20% { opacity: 0; animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1); }
+        44% { opacity: .7; animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1); }
+        62% { opacity: 1; animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1); }
+        68%, 100% { opacity: 0; }
+      }
+
+      @keyframes p2m-release-beam {
+        0%, 62.5% {
+          opacity: 0;
+          transform: scaleX(.01) scaleY(.25);
+          animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        64.5% {
+          opacity: 1;
+          transform: scaleX(1) scaleY(1.18);
+          animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        67% {
+          opacity: .96;
+          transform: scaleX(1) scaleY(.86);
+          animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        71% {
+          opacity: 0;
+          transform: scaleX(1) scaleY(.12);
+        }
+        100% {
+          opacity: 0;
+          transform: scaleX(1) scaleY(1);
+        }
+      }
+
+      @keyframes p2m-impact-wash {
+        0%, 63% { opacity: 0; animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1); }
+        64.5% { opacity: .68; animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1); }
+        67.5%, 100% { opacity: 0; }
+      }
+
+      @keyframes p2m-shockwaves {
+        0%, 63% { opacity: 0; animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1); }
+        66% { opacity: 1; animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); }
+        79%, 100% { opacity: 0; }
+      }
+
+      @keyframes p2m-shockwave-1 {
+        0%, 63% { transform: scale(.1); animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1); }
+        74% { transform: scale(1.12); animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); }
+        100% { transform: scale(1); }
+      }
+
+      @keyframes p2m-shockwave-2 {
+        0%, 65% { transform: scale(.08); animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1); }
+        79% { transform: scale(1.08); animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); }
+        100% { transform: scale(1); }
+      }
+    }
+  </style>
+<!-- Android terminal embedding: retain only the authored animated emblem. -->
+<style id="android-terminal-embed">
+html, body { width: 100% !important; height: 100% !important; min-height: 0 !important; margin: 0 !important; padding: 0 !important; overflow: hidden !important; background: transparent !important; }
+body * { visibility: hidden !important; }
+#logo-root, #logo-root * { visibility: visible !important; }
+#logo-root { position: fixed !important; inset: 0 !important; z-index: 2147483647 !important; width: 100% !important; height: 100% !important; min-height: 0 !important; margin: 0 !important; padding: 0 !important; display: grid !important; place-items: center !important; overflow: visible !important; background: transparent !important; }
+#logo-root > svg { width: min(100vw, 100vh) !important; height: min(100vw, 100vh) !important; max-width: 100% !important; max-height: 100% !important; display: block !important; }
+</style><!-- A user explicitly invoked this one-shot effect, so do not let the device's
+     reduced-motion preference silently replace it with a static emblem. -->
+<script>
+(() => {
+  const nativeMatchMedia = window.matchMedia.bind(window);
+  window.matchMedia = query => {
+    if (/prefers-reduced-motion/i.test(query)) {
+      return {
+        matches: false,
+        media: query,
+        onchange: null,
+        addListener: () => {}, removeListener: () => {},
+        addEventListener: () => {}, removeEventListener: () => {},
+        dispatchEvent: () => false
+      };
+    }
+    return nativeMatchMedia(query);
+  };
+
+})();
+</script></head>
+<body>
+  <main id="logo-root" aria-label="LAS-99 类星体加农炮蓄力释放动画" data-p2m-duration="2400"></main>
+
+  <section class="atomic-motions" aria-label="Atomic motion studies">
+    <div class="atom" data-atom="hover"><div class="atom-stage"></div><span class="atom-label">反冲</span></div>
+    <div class="atom" data-atom="pulse"><div class="atom-stage"></div><span class="atom-label">临界脉冲</span></div>
+    <div class="atom" data-atom="arc"><div class="atom-stage"></div><span class="atom-label">能量弧</span></div>
+    <div class="atom" data-atom="press"><div class="atom-stage"></div><span class="atom-label">预压</span></div>
+  </section>
+
+  <div class="principles" id="principlesRow">
+    <span class="pill" data-p="squashstretch">挤压与拉伸</span>
+    <span class="pill" data-p="anticipation">预备动作</span>
+    <span class="pill" data-p="staging">舞台调度</span>
+    <span class="pill" data-p="followthrough">跟随动作</span>
+    <span class="pill" data-p="overlap">重叠动作</span>
+    <span class="pill" data-p="slowinout">渐入 / 渐出</span>
+    <span class="pill" data-p="arc">弧线运动</span>
+    <span class="pill" data-p="secondary">次要动作</span>
+    <span class="pill" data-p="timing">时机</span>
+    <span class="pill" data-p="appeal">感染力</span>
+  </div>
+
+  <div class="controls">
+    <button class="primary" id="btnReplay" type="button">重播</button>
+    <button id="btnSlow" type="button">慢动作</button>
+    <label class="speed-control" for="speedSlider">
+      <span class="speed-caption">速度</span>
+      <input id="speedSlider" type="range" min="0.25" max="2.5" step="0.05" value="0.45" aria-label="Animation speed">
+      <span class="speed-value" id="speedValue">0.45x</span>
+    </label>
+  </div>
+
+  <p class="footer">点击主图重播｜拖动调速｜尝试原子动作</p>
+
+  <script>
+    const SVG_NS = "http://www.w3.org/2000/svg";
+    const LOGO = {"tag":"svg","attrs":{"width":"256","height":"256","viewBox":"0 0 256 256","role":"img","aria-labelledby":"title desc","shape-rendering":"crispEdges"},"children":[{"tag":"title","attrs":{"id":"title"},"children":[],"text":"LAS-99 Quasar Cannon"},{"tag":"desc","attrs":{"id":"desc"},"children":[],"text":"Pixel-art quasar cannon emblem, structured for charge and release motion."},{"tag":"defs","attrs":{},"children":[{"tag":"path","attrs":{"id":"cannon-shape","d":"M25 162 L26 162 L26 160 L27 160 L27 159 L29 159 L29 158 L39 158 L39 139 L48 139 L48 140 L49 140 L49 141 L54 141 L54 140 L80 140 L80 141 L84 141 L84 140 L89 140 L89 141 L94 141 L94 140 L95 140 L95 139 L104 139 L104 157 L115 157 L115 158 L116 158 L116 159 L117 159 L117 160 L118 160 L118 161 L123 161 L123 162 L133 162 L133 161 L135 161 L135 160 L137 160 L137 159 L139 159 L139 158 L153 158 L153 159 L155 159 L155 160 L157 160 L157 161 L159 161 L159 162 L164 162 L164 161 L169 161 L169 162 L191 162 L191 163 L193 163 L193 162 L195 162 L195 163 L196 163 L196 162 L198 162 L198 163 L199 163 L199 162 L201 162 L201 163 L202 163 L202 162 L204 162 L204 163 L205 163 L205 162 L207 162 L207 163 L208 163 L208 162 L210 162 L210 163 L222 163 L222 162 L224 162 L224 163 L225 163 L225 162 L227 162 L227 165 L228 165 L228 167 L229 167 L229 170 L230 170 L230 173 L231 173 L231 179 L230 179 L230 180 L229 180 L229 182 L227 182 L227 181 L226 181 L226 182 L224 182 L224 181 L210 181 L210 182 L208 182 L208 181 L207 181 L207 182 L205 182 L205 181 L204 181 L204 182 L202 182 L202 181 L201 181 L201 182 L199 182 L199 181 L198 181 L198 182 L196 182 L196 181 L195 181 L195 182 L193 182 L193 181 L191 181 L191 182 L189 182 L189 184 L191 184 L191 185 L190 185 L190 186 L181 186 L181 187 L180 187 L180 188 L167 188 L167 190 L165 190 L165 204 L164 204 L164 205 L163 205 L163 206 L161 206 L161 205 L160 205 L160 204 L159 204 L159 190 L157 190 L157 188 L155 188 L155 192 L138 192 L138 198 L139 198 L139 199 L137 199 L137 200 L138 200 L138 201 L133 201 L133 203 L132 203 L132 204 L131 204 L131 205 L130 205 L130 206 L129 206 L129 212 L128 212 L128 213 L126 213 L126 212 L124 212 L124 211 L122 211 L122 210 L120 210 L120 209 L119 209 L119 208 L120 208 L120 207 L121 207 L121 205 L122 205 L122 204 L123 204 L123 203 L124 203 L124 201 L125 201 L125 200 L126 200 L126 199 L127 199 L127 192 L126 192 L126 191 L122 191 L122 186 L119 186 L119 188 L111 188 L111 190 L110 190 L110 191 L109 191 L109 192 L108 192 L108 193 L107 193 L107 194 L96 194 L96 195 L95 195 L95 209 L94 209 L94 210 L90 210 L90 211 L89 211 L89 212 L87 212 L87 211 L86 211 L86 205 L85 205 L85 202 L84 202 L84 199 L83 199 L83 197 L82 197 L82 196 L81 196 L81 194 L80 194 L80 193 L79 193 L79 192 L77 192 L77 191 L69 191 L69 188 L63 188 L63 186 L29 186 L29 185 L27 185 L27 184 L26 184 L26 182 L25 182 Z"},"children":[]},{"tag":"clipPath","attrs":{"id":"cannon-clip"},"children":[{"tag":"use","attrs":{"href":"#cannon-shape"},"children":[]}]},{"tag":"filter","attrs":{"id":"soft-glow","x":"-80%","y":"-80%","width":"260%","height":"260%"},"children":[{"tag":"feGaussianBlur","attrs":{"stdDeviation":"3.2","result":"blur"},"children":[]},{"tag":"feMerge","attrs":{},"children":[{"tag":"feMergeNode","attrs":{"in":"blur"},"children":[]},{"tag":"feMergeNode","attrs":{"in":"SourceGraphic"},"children":[]}]}]},{"tag":"filter","attrs":{"id":"hard-glow","x":"-120%","y":"-120%","width":"340%","height":"340%"},"children":[{"tag":"feGaussianBlur","attrs":{"stdDeviation":"5.5","result":"blur"},"children":[]},{"tag":"feMerge","attrs":{},"children":[{"tag":"feMergeNode","attrs":{"in":"blur"},"children":[]},{"tag":"feMergeNode","attrs":{"in":"blur"},"children":[]},{"tag":"feMergeNode","attrs":{"in":"SourceGraphic"},"children":[]}]}]}]},{"tag":"rect","attrs":{"id":"outer-field","width":"256","height":"256","fill":"#55b9d2"},"children":[]},{"tag":"g","attrs":{"id":"scene-panel"},"children":[{"tag":"rect","attrs":{"id":"panel","x":"14","y":"14","width":"228","height":"228","fill":"#011419"},"children":[]},{"tag":"rect","attrs":{"id":"impact-wash","x":"14","y":"14","width":"228","height":"228","fill":"#ffffee","opacity":"0"},"children":[]},{"tag":"g","attrs":{"id":"energy-emblem","fill":"#ffffee"},"children":[{"tag":"path","attrs":{"id":"emblem-beam","d":"M57 76 L144 76 L144 84 L57 84 Z","fill":"#ffffee"},"children":[]},{"tag":"g","attrs":{"id":"emblem-core"},"children":[{"tag":"path","attrs":{"id":"emblem-core-shape","d":"M144 76 L145 76 L145 75 L146 75 L146 73 L147 73 L147 71 L148 71 L148 70 L149 70 L149 69 L150 69 L150 68 L151 68 L151 67 L153 67 L153 66 L155 66 L155 65 L165 65 L165 66 L167 66 L167 67 L169 67 L169 68 L170 68 L170 69 L171 69 L171 70 L172 70 L172 71 L173 71 L173 73 L174 73 L174 75 L175 75 L175 85 L174 85 L174 87 L173 87 L173 89 L172 89 L172 90 L171 90 L171 91 L170 91 L170 92 L169 92 L169 93 L167 93 L167 94 L165 94 L165 95 L155 95 L155 94 L153 94 L153 93 L151 93 L151 92 L150 92 L150 91 L149 91 L149 90 L148 90 L148 89 L147 89 L147 87 L146 87 L146 85 L145 85 L145 84 L144 84 Z","fill":"#ffffee"},"children":[]}]},{"tag":"g","attrs":{"id":"emblem-rays"},"children":[{"tag":"path","attrs":{"id":"ray-right","d":"M185 76 L200 76 L200 84 L185 84 Z","fill":"#ffffee","class":"emblem-ray"},"children":[]},{"tag":"path","attrs":{"id":"ray-top","d":"M157 40 L164 40 L164 56 L157 56 Z","fill":"#ffffee","class":"emblem-ray"},"children":[]},{"tag":"path","attrs":{"id":"ray-bottom","d":"M157 104 L164 104 L164 120 L157 120 Z","fill":"#ffffee","class":"emblem-ray"},"children":[]},{"tag":"path","attrs":{"id":"ray-nw","d":"M130 54 L131 54 L131 53 L132 53 L132 52 L133 52 L133 51 L134 51 L134 50 L135 50 L135 51 L136 51 L136 52 L137 52 L137 53 L138 53 L138 54 L139 54 L139 55 L140 55 L140 56 L141 56 L141 57 L142 57 L142 58 L143 58 L143 59 L144 59 L144 60 L145 60 L145 61 L144 61 L144 62 L143 62 L143 63 L142 63 L142 64 L141 64 L141 65 L140 65 L140 64 L139 64 L139 63 L138 63 L138 62 L137 62 L137 61 L136 61 L136 60 L135 60 L135 59 L134 59 L134 58 L133 58 L133 57 L132 57 L132 56 L131 56 L131 55 L130 55 Z","fill":"#ffffee","class":"emblem-ray"},"children":[]},{"tag":"path","attrs":{"id":"ray-ne","d":"M175 60 L176 60 L176 59 L177 59 L177 58 L178 58 L178 57 L179 57 L179 56 L180 56 L180 55 L181 55 L181 54 L182 54 L182 53 L183 53 L183 52 L184 52 L184 51 L185 51 L185 50 L186 50 L186 51 L187 51 L187 52 L188 52 L188 53 L189 53 L189 54 L190 54 L190 55 L189 55 L189 56 L188 56 L188 57 L187 57 L187 58 L186 58 L186 59 L185 59 L185 60 L184 60 L184 61 L183 61 L183 62 L182 62 L182 63 L181 63 L181 64 L180 64 L180 65 L179 65 L179 64 L178 64 L178 63 L177 63 L177 62 L176 62 L176 61 L175 61 Z","fill":"#ffffee","class":"emblem-ray"},"children":[]},{"tag":"path","attrs":{"id":"ray-sw","d":"M130 105 L131 105 L131 104 L132 104 L132 103 L133 103 L133 102 L134 102 L134 101 L135 101 L135 100 L136 100 L136 99 L137 99 L137 98 L138 98 L138 97 L139 97 L139 96 L140 96 L140 95 L141 95 L141 96 L142 96 L142 97 L143 97 L143 98 L144 98 L144 99 L145 99 L145 100 L144 100 L144 101 L143 101 L143 102 L142 102 L142 103 L141 103 L141 104 L140 104 L140 105 L139 105 L139 106 L138 106 L138 107 L137 107 L137 108 L136 108 L136 109 L135 109 L135 110 L134 110 L134 109 L133 109 L133 108 L132 108 L132 107 L131 107 L131 106 L130 106 Z","fill":"#ffffee","class":"emblem-ray"},"children":[]},{"tag":"path","attrs":{"id":"ray-se","d":"M175 99 L176 99 L176 98 L177 98 L177 97 L178 97 L178 96 L179 96 L179 95 L180 95 L180 96 L181 96 L181 97 L182 97 L182 98 L183 98 L183 99 L184 99 L184 100 L185 100 L185 101 L186 101 L186 102 L187 102 L187 103 L188 103 L188 104 L189 104 L189 105 L190 105 L190 106 L189 106 L189 107 L188 107 L188 108 L187 108 L187 109 L186 109 L186 110 L185 110 L185 109 L184 109 L184 108 L183 108 L183 107 L182 107 L182 106 L181 106 L181 105 L180 105 L180 104 L179 104 L179 103 L178 103 L178 102 L177 102 L177 101 L176 101 L176 100 L175 100 Z","fill":"#ffffee","class":"emblem-ray"},"children":[]}]}]},{"tag":"path","attrs":{"id":"energy-tether","d":"M160 96 C160 121 173 141 200 160 C213 169 224 173 232 173","fill":"none","stroke":"#ffffee","stroke-width":"2","stroke-linecap":"butt","pathLength":"1","opacity":"0"},"children":[]},{"tag":"g","attrs":{"id":"charge-field","fill":"#ffffee","opacity":"0"},"children":[{"tag":"circle","attrs":{"id":"particle-1","cx":"232","cy":"173","r":"2"},"children":[]},{"tag":"circle","attrs":{"id":"particle-2","cx":"232","cy":"173","r":"1.5"},"children":[]},{"tag":"circle","attrs":{"id":"particle-3","cx":"232","cy":"173","r":"1"},"children":[]},{"tag":"circle","attrs":{"id":"particle-4","cx":"232","cy":"173","r":"1.5"},"children":[]},{"tag":"circle","attrs":{"id":"particle-5","cx":"232","cy":"173","r":"1"},"children":[]}]},{"tag":"g","attrs":{"id":"cannon-ghost","fill":"#55b9d2","opacity":"0"},"children":[{"tag":"use","attrs":{"href":"#cannon-shape"},"children":[]}]},{"tag":"g","attrs":{"id":"cannon"},"children":[{"tag":"use","attrs":{"id":"cannon-body","href":"#cannon-shape","fill":"#55b9d2"},"children":[]},{"tag":"g","attrs":{"id":"charge-stripes","clip-path":"url(#cannon-clip)","opacity":"0"},"children":[{"tag":"rect","attrs":{"x":"40","y":"136","width":"7","height":"82","fill":"#ffffee"},"children":[]},{"tag":"rect","attrs":{"x":"78","y":"136","width":"4","height":"82","fill":"#ffffee"},"children":[]},{"tag":"rect","attrs":{"x":"111","y":"136","width":"3","height":"82","fill":"#ffffee"},"children":[]},{"tag":"rect","attrs":{"x":"139","y":"136","width":"2","height":"82","fill":"#ffffee"},"children":[]}]}]},{"tag":"g","attrs":{"id":"muzzle-energy","transform":"translate(232 173)"},"children":[{"tag":"circle","attrs":{"id":"muzzle-halo","r":"17","fill":"#55b9d2","opacity":"0","filter":"url(#soft-glow)"},"children":[]},{"tag":"circle","attrs":{"id":"muzzle-core","r":"6","fill":"#ffffee","opacity":"0","filter":"url(#hard-glow)"},"children":[]}]},{"tag":"g","attrs":{"id":"release-beam","opacity":"0","filter":"url(#hard-glow)"},"children":[{"tag":"path","attrs":{"id":"beam-halo","d":"M229 163 L256 151 L256 195 L229 183 Z","fill":"#55b9d2","opacity":".85"},"children":[]},{"tag":"path","attrs":{"id":"beam-core","d":"M229 169 L256 165 L256 181 L229 177 Z","fill":"#ffffee"},"children":[]}]},{"tag":"g","attrs":{"id":"shockwaves","fill":"none","stroke":"#ffffee","opacity":"0"},"children":[{"tag":"circle","attrs":{"id":"shockwave-1","cx":"230","cy":"173","r":"12","stroke-width":"2"},"children":[]},{"tag":"circle","attrs":{"id":"shockwave-2","cx":"230","cy":"173","r":"18","stroke-width":"1"},"children":[]}]}]}]};
+    const SVG_TEXT = "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"256\" height=\"256\" viewBox=\"0 0 256 256\" role=\"img\" aria-labelledby=\"title desc\" shape-rendering=\"crispEdges\"><style>:root,svg{--bg:#ffffff;--surface:#f5f5f3;--text-primary:#0d0d0d;--text-secondary:#777;--text-tertiary:#aaa;--logo-wordmark:#363e47;--accent:#e64036;--red:#e64036;--red-bright:#ff493f;}<\/style>\n  <title id=\"title\">LAS-99 Quasar Cannon<\/title>\n  <desc id=\"desc\">Pixel-art quasar cannon emblem, structured for charge and release motion.<\/desc>\n  <defs>\n    <path id=\"cannon-shape\" d=\"M25 162 L26 162 L26 160 L27 160 L27 159 L29 159 L29 158 L39 158 L39 139 L48 139 L48 140 L49 140 L49 141 L54 141 L54 140 L80 140 L80 141 L84 141 L84 140 L89 140 L89 141 L94 141 L94 140 L95 140 L95 139 L104 139 L104 157 L115 157 L115 158 L116 158 L116 159 L117 159 L117 160 L118 160 L118 161 L123 161 L123 162 L133 162 L133 161 L135 161 L135 160 L137 160 L137 159 L139 159 L139 158 L153 158 L153 159 L155 159 L155 160 L157 160 L157 161 L159 161 L159 162 L164 162 L164 161 L169 161 L169 162 L191 162 L191 163 L193 163 L193 162 L195 162 L195 163 L196 163 L196 162 L198 162 L198 163 L199 163 L199 162 L201 162 L201 163 L202 163 L202 162 L204 162 L204 163 L205 163 L205 162 L207 162 L207 163 L208 163 L208 162 L210 162 L210 163 L222 163 L222 162 L224 162 L224 163 L225 163 L225 162 L227 162 L227 165 L228 165 L228 167 L229 167 L229 170 L230 170 L230 173 L231 173 L231 179 L230 179 L230 180 L229 180 L229 182 L227 182 L227 181 L226 181 L226 182 L224 182 L224 181 L210 181 L210 182 L208 182 L208 181 L207 181 L207 182 L205 182 L205 181 L204 181 L204 182 L202 182 L202 181 L201 181 L201 182 L199 182 L199 181 L198 181 L198 182 L196 182 L196 181 L195 181 L195 182 L193 182 L193 181 L191 181 L191 182 L189 182 L189 184 L191 184 L191 185 L190 185 L190 186 L181 186 L181 187 L180 187 L180 188 L167 188 L167 190 L165 190 L165 204 L164 204 L164 205 L163 205 L163 206 L161 206 L161 205 L160 205 L160 204 L159 204 L159 190 L157 190 L157 188 L155 188 L155 192 L138 192 L138 198 L139 198 L139 199 L137 199 L137 200 L138 200 L138 201 L133 201 L133 203 L132 203 L132 204 L131 204 L131 205 L130 205 L130 206 L129 206 L129 212 L128 212 L128 213 L126 213 L126 212 L124 212 L124 211 L122 211 L122 210 L120 210 L120 209 L119 209 L119 208 L120 208 L120 207 L121 207 L121 205 L122 205 L122 204 L123 204 L123 203 L124 203 L124 201 L125 201 L125 200 L126 200 L126 199 L127 199 L127 192 L126 192 L126 191 L122 191 L122 186 L119 186 L119 188 L111 188 L111 190 L110 190 L110 191 L109 191 L109 192 L108 192 L108 193 L107 193 L107 194 L96 194 L96 195 L95 195 L95 209 L94 209 L94 210 L90 210 L90 211 L89 211 L89 212 L87 212 L87 211 L86 211 L86 205 L85 205 L85 202 L84 202 L84 199 L83 199 L83 197 L82 197 L82 196 L81 196 L81 194 L80 194 L80 193 L79 193 L79 192 L77 192 L77 191 L69 191 L69 188 L63 188 L63 186 L29 186 L29 185 L27 185 L27 184 L26 184 L26 182 L25 182 Z\"/>\n    <clipPath id=\"cannon-clip\">\n      <use href=\"#cannon-shape\"/>\n    <\/clipPath>\n    <filter id=\"soft-glow\" x=\"-80%\" y=\"-80%\" width=\"260%\" height=\"260%\">\n      <feGaussianBlur stdDeviation=\"3.2\" result=\"blur\"/>\n      <feMerge>\n        <feMergeNode in=\"blur\"/>\n        <feMergeNode in=\"SourceGraphic\"/>\n      <\/feMerge>\n    <\/filter>\n    <filter id=\"hard-glow\" x=\"-120%\" y=\"-120%\" width=\"340%\" height=\"340%\">\n      <feGaussianBlur stdDeviation=\"5.5\" result=\"blur\"/>\n      <feMerge>\n        <feMergeNode in=\"blur\"/>\n        <feMergeNode in=\"blur\"/>\n        <feMergeNode in=\"SourceGraphic\"/>\n      <\/feMerge>\n    <\/filter>\n  <\/defs>\n\n  <rect id=\"outer-field\" width=\"256\" height=\"256\" fill=\"#55b9d2\"/>\n  <g id=\"scene-panel\">\n    <rect id=\"panel\" x=\"14\" y=\"14\" width=\"228\" height=\"228\" fill=\"#011419\"/>\n    <rect id=\"impact-wash\" x=\"14\" y=\"14\" width=\"228\" height=\"228\" fill=\"#ffffee\" opacity=\"0\"/>\n\n    <g id=\"energy-emblem\" fill=\"#ffffee\">\n      <path id=\"emblem-beam\" d=\"M57 76 L144 76 L144 84 L57 84 Z\" fill=\"#ffffee\" />\n      <g id=\"emblem-core\">\n        <path id=\"emblem-core-shape\" d=\"M144 76 L145 76 L145 75 L146 75 L146 73 L147 73 L147 71 L148 71 L148 70 L149 70 L149 69 L150 69 L150 68 L151 68 L151 67 L153 67 L153 66 L155 66 L155 65 L165 65 L165 66 L167 66 L167 67 L169 67 L169 68 L170 68 L170 69 L171 69 L171 70 L172 70 L172 71 L173 71 L173 73 L174 73 L174 75 L175 75 L175 85 L174 85 L174 87 L173 87 L173 89 L172 89 L172 90 L171 90 L171 91 L170 91 L170 92 L169 92 L169 93 L167 93 L167 94 L165 94 L165 95 L155 95 L155 94 L153 94 L153 93 L151 93 L151 92 L150 92 L150 91 L149 91 L149 90 L148 90 L148 89 L147 89 L147 87 L146 87 L146 85 L145 85 L145 84 L144 84 Z\" fill=\"#ffffee\" />\n      <\/g>\n      <g id=\"emblem-rays\">\n        <path id=\"ray-right\" d=\"M185 76 L200 76 L200 84 L185 84 Z\" fill=\"#ffffee\" class=\"emblem-ray\"/>\n      <path id=\"ray-top\" d=\"M157 40 L164 40 L164 56 L157 56 Z\" fill=\"#ffffee\" class=\"emblem-ray\"/>\n      <path id=\"ray-bottom\" d=\"M157 104 L164 104 L164 120 L157 120 Z\" fill=\"#ffffee\" class=\"emblem-ray\"/>\n      <path id=\"ray-nw\" d=\"M130 54 L131 54 L131 53 L132 53 L132 52 L133 52 L133 51 L134 51 L134 50 L135 50 L135 51 L136 51 L136 52 L137 52 L137 53 L138 53 L138 54 L139 54 L139 55 L140 55 L140 56 L141 56 L141 57 L142 57 L142 58 L143 58 L143 59 L144 59 L144 60 L145 60 L145 61 L144 61 L144 62 L143 62 L143 63 L142 63 L142 64 L141 64 L141 65 L140 65 L140 64 L139 64 L139 63 L138 63 L138 62 L137 62 L137 61 L136 61 L136 60 L135 60 L135 59 L134 59 L134 58 L133 58 L133 57 L132 57 L132 56 L131 56 L131 55 L130 55 Z\" fill=\"#ffffee\" class=\"emblem-ray\"/>\n      <path id=\"ray-ne\" d=\"M175 60 L176 60 L176 59 L177 59 L177 58 L178 58 L178 57 L179 57 L179 56 L180 56 L180 55 L181 55 L181 54 L182 54 L182 53 L183 53 L183 52 L184 52 L184 51 L185 51 L185 50 L186 50 L186 51 L187 51 L187 52 L188 52 L188 53 L189 53 L189 54 L190 54 L190 55 L189 55 L189 56 L188 56 L188 57 L187 57 L187 58 L186 58 L186 59 L185 59 L185 60 L184 60 L184 61 L183 61 L183 62 L182 62 L182 63 L181 63 L181 64 L180 64 L180 65 L179 65 L179 64 L178 64 L178 63 L177 63 L177 62 L176 62 L176 61 L175 61 Z\" fill=\"#ffffee\" class=\"emblem-ray\"/>\n      <path id=\"ray-sw\" d=\"M130 105 L131 105 L131 104 L132 104 L132 103 L133 103 L133 102 L134 102 L134 101 L135 101 L135 100 L136 100 L136 99 L137 99 L137 98 L138 98 L138 97 L139 97 L139 96 L140 96 L140 95 L141 95 L141 96 L142 96 L142 97 L143 97 L143 98 L144 98 L144 99 L145 99 L145 100 L144 100 L144 101 L143 101 L143 102 L142 102 L142 103 L141 103 L141 104 L140 104 L140 105 L139 105 L139 106 L138 106 L138 107 L137 107 L137 108 L136 108 L136 109 L135 109 L135 110 L134 110 L134 109 L133 109 L133 108 L132 108 L132 107 L131 107 L131 106 L130 106 Z\" fill=\"#ffffee\" class=\"emblem-ray\"/>\n      <path id=\"ray-se\" d=\"M175 99 L176 99 L176 98 L177 98 L177 97 L178 97 L178 96 L179 96 L179 95 L180 95 L180 96 L181 96 L181 97 L182 97 L182 98 L183 98 L183 99 L184 99 L184 100 L185 100 L185 101 L186 101 L186 102 L187 102 L187 103 L188 103 L188 104 L189 104 L189 105 L190 105 L190 106 L189 106 L189 107 L188 107 L188 108 L187 108 L187 109 L186 109 L186 110 L185 110 L185 109 L184 109 L184 108 L183 108 L183 107 L182 107 L182 106 L181 106 L181 105 L180 105 L180 104 L179 104 L179 103 L178 103 L178 102 L177 102 L177 101 L176 101 L176 100 L175 100 Z\" fill=\"#ffffee\" class=\"emblem-ray\"/>\n      <\/g>\n    <\/g>\n\n    <path id=\"energy-tether\" d=\"M160 96 C160 121 173 141 200 160 C213 169 224 173 232 173\" fill=\"none\" stroke=\"#ffffee\" stroke-width=\"2\" stroke-linecap=\"butt\" pathLength=\"1\" opacity=\"0\"/>\n\n    <g id=\"charge-field\" fill=\"#ffffee\" opacity=\"0\">\n      <circle id=\"particle-1\" cx=\"232\" cy=\"173\" r=\"2\"/>\n      <circle id=\"particle-2\" cx=\"232\" cy=\"173\" r=\"1.5\"/>\n      <circle id=\"particle-3\" cx=\"232\" cy=\"173\" r=\"1\"/>\n      <circle id=\"particle-4\" cx=\"232\" cy=\"173\" r=\"1.5\"/>\n      <circle id=\"particle-5\" cx=\"232\" cy=\"173\" r=\"1\"/>\n    <\/g>\n\n    <g id=\"cannon-ghost\" fill=\"#55b9d2\" opacity=\"0\">\n      <use href=\"#cannon-shape\"/>\n    <\/g>\n\n    <g id=\"cannon\">\n      <use id=\"cannon-body\" href=\"#cannon-shape\" fill=\"#55b9d2\"/>\n      <g id=\"charge-stripes\" clip-path=\"url(#cannon-clip)\" opacity=\"0\">\n        <rect x=\"40\" y=\"136\" width=\"7\" height=\"82\" fill=\"#ffffee\"/>\n        <rect x=\"78\" y=\"136\" width=\"4\" height=\"82\" fill=\"#ffffee\"/>\n        <rect x=\"111\" y=\"136\" width=\"3\" height=\"82\" fill=\"#ffffee\"/>\n        <rect x=\"139\" y=\"136\" width=\"2\" height=\"82\" fill=\"#ffffee\"/>\n      <\/g>\n    <\/g>\n\n    <g id=\"muzzle-energy\" transform=\"translate(232 173)\">\n      <circle id=\"muzzle-halo\" r=\"17\" fill=\"#55b9d2\" opacity=\"0\" filter=\"url(#soft-glow)\"/>\n      <circle id=\"muzzle-core\" r=\"6\" fill=\"#ffffee\" opacity=\"0\" filter=\"url(#hard-glow)\"/>\n    <\/g>\n\n    <g id=\"release-beam\" opacity=\"0\" filter=\"url(#hard-glow)\">\n      <path id=\"beam-halo\" d=\"M229 163 L256 151 L256 195 L229 183 Z\" fill=\"#55b9d2\" opacity=\".85\"/>\n      <path id=\"beam-core\" d=\"M229 169 L256 165 L256 181 L229 177 Z\" fill=\"#ffffee\"/>\n    <\/g>\n\n    <g id=\"shockwaves\" fill=\"none\" stroke=\"#ffffee\" opacity=\"0\">\n      <circle id=\"shockwave-1\" cx=\"230\" cy=\"173\" r=\"12\" stroke-width=\"2\"/>\n      <circle id=\"shockwave-2\" cx=\"230\" cy=\"173\" r=\"18\" stroke-width=\"1\"/>\n    <\/g>\n  <\/g>\n<\/svg>\n";
+    const SVG_URI = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(SVG_TEXT);
+    const DURATION = 2400;
+
+    let playbackRate = 0.45;
+    let pulseRaf = null;
+    let arcRaf = null;
+    window.__p2mReady = false;
+
+    function createSvgNode(node) {
+      const element = document.createElementNS(SVG_NS, node.tag);
+      for (const [name, value] of Object.entries(node.attrs || {})) {
+        element.setAttribute(name, value);
+      }
+      if (node.text) {
+        element.appendChild(document.createTextNode(node.text));
+      }
+      for (const child of node.children || []) {
+        element.appendChild(createSvgNode(child));
+      }
+      return element;
+    }
+
+    function heroAnimations() {
+      const root = document.getElementById("logo-root");
+      if (root.getAnimations) return root.getAnimations({ subtree: true });
+      return document.getAnimations().filter(animation => {
+        const target = animation.effect && animation.effect.target;
+        return target && root.contains(target);
+      });
+    }
+
+    function applyPlaybackRate() {
+      for (const animation of heroAnimations()) {
+        if (animation.updatePlaybackRate) animation.updatePlaybackRate(playbackRate);
+        else animation.playbackRate = playbackRate;
+      }
+    }
+
+    function renderHero() {
+      const root = document.getElementById("logo-root");
+      root.replaceChildren(createSvgNode(LOGO));
+      const svg = root.querySelector("svg");
+      if (svg) {
+        svg.removeAttribute("width");
+        svg.removeAttribute("height");
+        svg.style.width = "100%";
+        svg.style.height = "auto";
+        svg.style.overflow = "visible";
+      }
+      requestAnimationFrame(() => requestAnimationFrame(applyPlaybackRate));
+    }
+
+    function flashPills(...names) {
+      document.querySelectorAll(".pill").forEach(pill => pill.classList.remove("active"));
+      names.forEach(name => {
+        const pill = document.querySelector(`[data-p="${name}"]`);
+        if (pill) pill.classList.add("active");
+      });
+    }
+
+    function cyclePrinciples() {
+      const phases = [
+        ["staging", "timing"],
+        ["anticipation", "squashstretch"],
+        ["arc", "slowinout"],
+        ["overlap", "followthrough"],
+        ["appeal"]
+      ];
+      let i = 0;
+      flashPills(...phases[0]);
+      return setInterval(() => {
+        i = (i + 1) % phases.length;
+        flashPills(...phases[i]);
+      }, Math.max(240, DURATION / phases.length / Math.max(playbackRate, 0.25)));
+    }
+
+    let pillTimer = null;
+    function replayMain() {
+      clearInterval(pillTimer);
+      renderHero();
+      pillTimer = cyclePrinciples();
+      setTimeout(() => {
+        clearInterval(pillTimer);
+        document.querySelectorAll(".pill").forEach(pill => pill.classList.remove("active"));
+      }, DURATION / Math.max(playbackRate, 0.25) + 600);
+    }
+
+    function formatSpeed(rate) {
+      return `${rate.toFixed(2)}x`;
+    }
+
+    function updateSpeedUI() {
+      const slider = document.getElementById("speedSlider");
+      const value = Number(slider.value);
+      const min = Number(slider.min);
+      const max = Number(slider.max);
+      const progress = ((value - min) / (max - min)) * 100;
+      document.getElementById("speedValue").textContent = formatSpeed(value);
+      slider.style.setProperty("--speed-progress", `${progress}%`);
+      const slow = value <= 0.251;
+      const btnSlow = document.getElementById("btnSlow");
+      btnSlow.textContent = slow ? "正常速度" : "慢动作";
+      btnSlow.style.background = slow ? "var(--surface)" : "";
+      btnSlow.style.borderColor = slow ? "var(--text-secondary)" : "";
+    }
+
+    function setPlaybackRate(rate, replay = false) {
+      const slider = document.getElementById("speedSlider");
+      const min = Number(slider.min);
+      const max = Number(slider.max);
+      playbackRate = Math.min(max, Math.max(min, Number(rate)));
+      slider.value = String(playbackRate);
+      updateSpeedUI();
+      applyPlaybackRate();
+      if (replay) replayMain();
+    }
+
+    function setupAtomImages() {
+      document.querySelectorAll(".atom-stage").forEach(stage => {
+        const img = new Image();
+        img.src = SVG_URI;
+        img.alt = "";
+        stage.appendChild(img);
+      });
+    }
+
+    function setupAtoms() {
+      const hover = document.querySelector('[data-atom="hover"] img');
+      const pulse = document.querySelector('[data-atom="pulse"] img');
+      const arc = document.querySelector('[data-atom="arc"] img');
+      const press = document.querySelector('[data-atom="press"] img');
+
+      hover.parentElement.addEventListener("mouseenter", () => {
+        flashPills("squashstretch", "appeal");
+        hover.style.transform = "scale(1.08) rotate(-1.5deg)";
+      });
+      hover.parentElement.addEventListener("mouseleave", () => {
+        hover.style.transform = "scale(1)";
+      });
+
+      function pulseTick(ts) {
+        const p = (Math.sin(ts / 900) + 1) / 2;
+        pulse.style.transform = `scale(${1 + 0.1 * p})`;
+        pulseRaf = requestAnimationFrame(pulseTick);
+      }
+      if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        pulseRaf = requestAnimationFrame(pulseTick);
+      }
+
+      let arcAngle = -14;
+      let arcVel = 0;
+      function arcTick() {
+        arcVel += (0 - arcAngle) * 0.08;
+        arcVel *= 0.86;
+        arcAngle += arcVel;
+        arc.style.transform = `rotate(${arcAngle}deg)`;
+        arcRaf = requestAnimationFrame(arcTick);
+      }
+      arc.parentElement.addEventListener("mouseenter", () => {
+        flashPills("arc", "anticipation", "appeal");
+        cancelAnimationFrame(arcRaf);
+        arcAngle = 28;
+        arcVel = 0;
+        arcTick();
+      });
+      arc.parentElement.addEventListener("mouseleave", () => {
+        arcAngle = 0;
+      });
+
+      press.parentElement.addEventListener("mousedown", () => {
+        flashPills("squashstretch", "anticipation");
+        press.style.transform = "scaleX(1.10) scaleY(0.88)";
+      });
+      ["mouseup", "mouseleave"].forEach(ev => {
+        press.parentElement.addEventListener(ev, () => {
+          press.style.transform = "scale(1)";
+        });
+      });
+    }
+
+    function applyQaMode() {
+      const params = new URLSearchParams(location.search);
+      const seekMs = params.get("t");
+      const staticMode = params.get("static");
+      if (seekMs === null && staticMode === null) {
+        requestAnimationFrame(() => requestAnimationFrame(() => {
+          applyPlaybackRate();
+          window.__p2mReady = true;
+        }));
+        return;
+      }
+
+      document.documentElement.classList.add("p2m-chromeless");
+      cancelAnimationFrame(pulseRaf);
+      cancelAnimationFrame(arcRaf);
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        for (const animation of heroAnimations()) {
+          if (staticMode !== null) {
+            try {
+              animation.finish();
+            } catch (err) {
+              animation.cancel();
+            }
+          } else {
+            animation.pause();
+            animation.currentTime = Number(seekMs);
+          }
+        }
+        window.__p2mReady = true;
+      }));
+    }
+
+    document.getElementById("btnReplay").addEventListener("click", replayMain);
+    document.getElementById("logo-root").addEventListener("click", replayMain);
+    document.getElementById("speedSlider").addEventListener("input", event => {
+      setPlaybackRate(event.target.value, false);
+    });
+    document.getElementById("btnSlow").addEventListener("click", () => {
+      const slow = Number(document.getElementById("speedSlider").value) <= 0.251;
+      setPlaybackRate(slow ? 0.45 : 0.25, true);
+    });
+
+    setupAtomImages();
+    setupAtoms();
+    setPlaybackRate(0.45, false);
+    renderHero();
+    applyQaMode();
+  </script>
+</body>
+</html>
