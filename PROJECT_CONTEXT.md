@@ -235,6 +235,15 @@ DIY 终端，用机械按键模拟手搓指令的体验。本项目将这种体�
 
 ### 3.4 当前交付物
 
+- APK（v2.4.0 GitHub Release，可直接安装）：
+  [`artifacts/deliverables/Divers-Terminal-v2.4.0-release.apk`](artifacts/deliverables/Divers-Terminal-v2.4.0-release.apk)
+  下载：<https://github.com/Delusion-Create/Divers-Terminal/releases/download/v2.4.0/Divers-Terminal-v2.4.0-release.apk>
+- APK SHA-256：
+  `DEBB93804402C952CCD6CEFF646032A6F362B45E7364616E8EA282435D6F6160`
+- APK：
+  [`artifacts/deliverables/Divers-Terminal-v2.4.0.apk`](artifacts/deliverables/Divers-Terminal-v2.4.0.apk)
+- APK SHA-256：
+  `7E92EFE4D2B3A25B6193C2A0167704CD30A724A6A1C1D95D94E9C3AC7182AEA8`
 - APK：
   [`artifacts/deliverables/Divers-Terminal-v2.3.1.apk`](artifacts/deliverables/Divers-Terminal-v2.3.1.apk)
 - APK SHA-256：
@@ -587,7 +596,32 @@ ID、源文件 SHA-256、目标 asset 文件名和基础时长记录。
 - 遗留问题/下一步：
 ```
 
-## 10. 开发日志
+### 2026-09-14：发布 v2.4.0 Release 与可安装 APK
+
+- 目标：在 GitHub 提供可直接下载安装的 v2.4.0 release 版本 APK。
+- 完成内容：
+  - 使用 JDK 21（Temurin 21.0.4）驱动 Gradle 8.2.1 Wrapper 执行
+    `testReleaseUnitTest lintRelease assembleRelease`，产物为
+    `app/build/outputs/apk/release/app-release-unsigned.apk`；
+  - 因工程未配置 release 签名，沿用 v2.3.1 方案改用 Android 调试证书签名：
+    `zipalign -p 4` 对齐后经 `apksigner` 以 v3 方案签名（`minSdk 29` 下
+    apksigner 自动仅生成 v3 签名，Android 10+ 可正常安装）；
+  - 签名后的最终产物为
+    `artifacts/deliverables/Divers-Terminal-v2.4.0-release.apk`（17,062,529 字节，
+    本地保留，已被 `.gitignore` 排除，不入源码仓库）；
+  - 创建 GitHub Release `v2.4.0`（tag 指向 `master`），并上传上述 APK 作为附件。
+- 下载地址：
+  `https://github.com/Delusion-Create/Divers-Terminal/releases/download/v2.4.0/Divers-Terminal-v2.4.0-release.apk`
+- 验证：`apksigner verify` 通过（v3 签名有效，签名者 `CN=Android Debug`）；
+  单元测试与 Lint 通过，构建成功；GitHub API 确认 release 为公开且 asset 状态为
+  `uploaded`；APK SHA-256 为
+  `DEBB93804402C952CCD6CEFF646032A6F362B45E7364616E8EA282435D6F6160`。
+- 注意：本次网络无法直连 `github.com` 的 443 端口（HTTPS 推送失败），改用
+  `ssh.github.com:443` SSH 通道推送 `master`；`api.github.com` 与
+  `uploads.github.com` 正常可达。debug 签名仅适合本地侧载测试，与其它签名版本
+  无法互相覆盖安装。
+- 遗留问题/下一步：如需正式签名发布，可在 `app/build.gradle.kts` 增加条件式
+  `signingConfig`（从本地 `keystore.properties` 读取，密钥文件不入库）。
 
 ### 2026-09-14：v2.4.0 接入完整战略配备动画集
 

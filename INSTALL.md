@@ -2,7 +2,9 @@
 
 ## 手机直接安装
 
-1. 将 `Divers-Terminal-v2.4.0.apk` 发送到 Android 手机。
+1. 将 `Divers-Terminal-v2.4.0-release.apk` 发送到 Android 手机。
+   （可从 GitHub Releases 下载：
+   `https://github.com/Delusion-Create/Divers-Terminal/releases/download/v2.4.0/Divers-Terminal-v2.4.0-release.apk`）
 2. 在手机文件管理器中点击 APK。
 3. 如果系统拦截，允许当前文件管理器“安装未知应用”。
 4. 完成安装后，桌面名称为“Divers-Terminal”。
@@ -12,7 +14,7 @@
 ## ADB 安装
 
 ```powershell
-adb install -r Divers-Terminal-v2.4.0.apk
+adb install -r Divers-Terminal-v2.4.0-release.apk
 ```
 
 ## 基本操作
